@@ -10994,13 +10994,10 @@ const jabzyBootTask=restoreJabzyLoginSession().catch(error=>{
 const jabzyBootTimeout=new Promise(resolve=>setTimeout(()=>{
   if(jabzyBootFinished)return;
   if(window.jabzyLoginInProgress){resolve();return;}
-  window.jabzyBootTimedOut=true;
-  me=null;
-  document.body.classList.remove("jabzy-authenticated");
-  document.getElementById("app")?.classList.add("hidden");
-  showAuthScreen("welcome");
+  // A slow/offline connection must never discard an existing Supabase login.
+  // Let session restoration continue in the background instead of showing Login.
   const statusBox=document.getElementById("status");
-  if(statusBox)statusBox.innerText="Connection slow hai. Aap dobara Login ya Continue with Google try kar sakte hain.";
+  if(statusBox&&!me)statusBox.innerText="Connection slow hai. Aapka login session check ho raha hai; internet aate hi app khul jayega.";
   resolve();
 },10000));
 Promise.race([jabzyBootTask,jabzyBootTimeout]).finally(()=>{
