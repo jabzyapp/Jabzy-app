@@ -2,6 +2,14 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
+<script>
+/* Keep OAuth callback fragments and sessions on the current JABZY origin after the GitHub username change. */
+(function(){
+  if(location.hostname==="jabirkhan07812-oss.github.io"){
+    location.replace("https://jabzyapp.github.io"+location.pathname+location.search+location.hash);
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#21152f">
