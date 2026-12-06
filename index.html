@@ -8305,7 +8305,7 @@ async function setupVoiceCallListener(){
       if(error||!call||call.status!=="ringing"||call.callee_id!==me.id)return;
       const {data:callerProfile}=await db.from("profiles").select("username,photo_url").eq("id",payload.callerId).maybeSingle();
       jabzyVoiceIncomingCall={...payload,mediaType:call.media_type||payload.mediaType||"audio",callerName:callerProfile?.username||payload.callerName||"JABZY user",callerPhoto:callerProfile?.photo_url||null};
-      voiceCallPanel(payload.mediaType==="video"?"Incoming video call":"Incoming voice call",payload.mediaType==="video"?"Incoming video call":"Incoming voice call",[
+      voiceCallPanel(jabzyVoiceIncomingCall.mediaType==="video"?"Incoming video call":"Incoming voice call",jabzyVoiceIncomingCall.mediaType==="video"?"Incoming video call":"Incoming voice call",[
         {label:"Accept",icon:"✓",onClick:()=>acceptVoiceCall()},
         {label:"Decline",icon:"×",onClick:()=>rejectVoiceCall()}
       ],jabzyVoiceIncomingCall.callerPhoto,jabzyVoiceIncomingCall.callerName);
