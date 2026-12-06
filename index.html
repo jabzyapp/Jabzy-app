@@ -4221,7 +4221,7 @@ async function sendAccountPasswordReset(){
   const button=document.getElementById("accountForgotPassword");
   button.disabled=true;
   try{
-    const {error}=await db.auth.resetPasswordForEmail(me.email,{redirectTo:"https://jabirkhan07812-oss.github.io/Jabzy-app/"});
+    const {error}=await db.auth.resetPasswordForEmail(me.email,{redirectTo:"https://jabzyapp.github.io/Jabzy-app/"});
     if(error)throw error;
     appStatus("Password reset link registered email par bhej diya. Inbox check karein.");
   }catch(error){appStatus("Reset email nahi bheja gaya: "+(error.message||error));}
@@ -4466,7 +4466,7 @@ async function signinWithGoogle(){
  status("Google login khul raha hai…");
  try{
   if(!db?.auth)throw new Error("Login service load nahi hui. Page refresh karke dobara try karein.");
-  const {data,error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://jabirkhan07812-oss.github.io/Jabzy-app/",queryParams:{prompt:"select_account"}}});
+  const {data,error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://jabzyapp.github.io/Jabzy-app/",queryParams:{prompt:"select_account"}}});
   if(error)throw error;
   if(!data?.url)throw new Error("Google sign-in URL nahi mila. Supabase Google provider settings check karein.");
  }catch(error){
@@ -4607,7 +4607,7 @@ async function createJabzyAccount(){
         username:username,date_of_birth:dob,bio:bio,
         privacy_accepted:true,privacy_accepted_at:new Date().toISOString()
       },
-      emailRedirectTo:"https://jabirkhan07812-oss.github.io/Jabzy-app/"
+      emailRedirectTo:"https://jabzyapp.github.io/Jabzy-app/"
     }
   });
   if(error)throw error;
@@ -4673,7 +4673,7 @@ return;
 }
 
 const {error}=await db.auth.resetPasswordForEmail(email,{
-redirectTo:"https://jabirkhan07812-oss.github.io/Jabzy-app/"
+redirectTo:"https://jabzyapp.github.io/Jabzy-app/"
 });
 
 if(error){
