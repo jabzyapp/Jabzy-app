@@ -8301,10 +8301,10 @@ async function setupVoiceCallListener(){
     .on("broadcast",{event:"incoming-call"},async({payload})=>{
       if(!payload?.callId||!payload?.callerId||payload.calleeId!==me.id)return;
       if(jabzyVoiceCall||jabzyVoiceIncomingCall)return;
-      const {data:call,error}=await db.from("voice_calls").select("id,status,caller_id,callee_id").eq("id",payload.callId).maybeSingle();
+      const {data:call,error}=await db.from("voice_calls").select("id,status,caller_id,callee_id,media_type").eq("id",payload.callId).maybeSingle();
       if(error||!call||call.status!=="ringing"||call.callee_id!==me.id)return;
       const {data:callerProfile}=await db.from("profiles").select("username,photo_url").eq("id",payload.callerId).maybeSingle();
-      jabzyVoiceIncomingCall={...payload,callerName:callerProfile?.username||payload.callerName||"JABZY user",callerPhoto:callerProfile?.photo_url||null};
+      jabzyVoiceIncomingCall={...payload,mediaType:call.media_type||payload.mediaType||"audio",callerName:callerProfile?.username||payload.callerName||"JABZY user",callerPhoto:callerProfile?.photo_url||null};
       voiceCallPanel(payload.mediaType==="video"?"Incoming video call":"Incoming voice call",payload.mediaType==="video"?"Incoming video call":"Incoming voice call",[
         {label:"Accept",icon:"✓",onClick:()=>acceptVoiceCall()},
         {label:"Decline",icon:"×",onClick:()=>rejectVoiceCall()}
@@ -8322,12 +8322,12 @@ async function startCall(mediaType="audio"){
     const blocked=await getBlockedIds();
     if(blocked.has(calleeId)){appStatus("Blocked user ko call nahi kar sakte.");return;}
     const {data:profile}=await db.from("profiles").select("username,photo_url").eq("id",me.id).maybeSingle();
-    const {data:createdCall,error}=await db.rpc("create_voice_call",{p_callee_id:calleeId});
+    const {data:createdCall,error}=await db.rpc("create_voice_call",{p_callee_id:calleeId,p_media_type:mediaType});
     if(error)throw error;
     const callRow=Array.isArray(createdCall)?createdCall[0]:createdCall;
     if(!callRow?.call_id)throw new Error("Call record create nahi hua.");
     if(callRow.call_status==="missed"){
-      appStatus("User offline hai. Missed call save ho gayi; online aane par call ring nahi karegi.");
+      appStatus((mediaType==="video"?"Video":"Voice")+" call missed. User online aane par call ring nahi karegi.");
       await loadMessages(true,false);
       await loadChatList();
       return;
@@ -8335,7 +8335,7 @@ async function startCall(mediaType="audio"){
     const call={id:callRow.call_id};
     const channel=db.channel("jabzy-voice-call:"+call.id,{config:{broadcast:{self:false}}});
     jabzyVoiceCall={id:call.id,peerId:calleeId,peerName:profile?.username||"JABZY user",peerPhoto:profile?.photo_url||null,mediaType,channel,pc:null,stream:null,role:"caller",connected:false};
-    voiceCallPanel("Calling…","Calling…",[
+    voiceCallPanel("Calling…",mediaType==="video"?"Video call":"Voice call",[
       {label:"Cancel",icon:"×",onClick:()=>endVoiceCall("ended")}
     ],profile?.photo_url||null,profile?.username||"JABZY user");
     channel.on("broadcast",{event:"signal"},({payload})=>handleVoiceCallSignal(payload));
@@ -9649,7 +9649,7 @@ if(roomInviteError){
 }
 
   const {data:callHistory,error:callHistoryError}=await db.from("voice_calls")
-    .select("id,caller_id,callee_id,status,created_at,connected_at,ended_at,duration_seconds")
+    .select("id,caller_id,callee_id,status,media_type,created_at,connected_at,ended_at,duration_seconds")
     .or("and(caller_id.eq."+me.id+",callee_id.eq."+chatUserId+"),and(caller_id.eq."+chatUserId+",callee_id.eq."+me.id+")")
     .order("created_at",{ascending:true}).limit(100);
   if(callHistoryError)console.warn("Call history load:",callHistoryError.message);
@@ -9665,7 +9665,9 @@ if(roomInviteError){
     card.dataset.createdAt=call.created_at;
     card.setAttribute("role","button");
     card.setAttribute("tabindex","0");
-    card.setAttribute("aria-label","Voice call. Tap to call back.");
+    const isVideo=call.media_type==="video";
+    const callType=isVideo?"Video call":"Voice call";
+    card.setAttribute("aria-label",callType+". Tap to call back.");
     const isLight=document.body.classList.contains("light-theme");
     const bubbleBg=outgoing?"#58318b":(isLight?"#f0edf3":"#302b37");
     const bubbleText=outgoing?"#ffffff":(isLight?"#30243a":"#f5f0f8");
@@ -9676,17 +9678,17 @@ if(roomInviteError){
     const top=document.createElement("div");
     top.style.cssText="display:flex;align-items:center;gap:10px;";
     const icon=document.createElement("div");
-    icon.textContent="☎";
+    icon.textContent=isVideo?"▣":"☎";
     icon.style.cssText="width:36px;height:36px;min-width:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:"+iconBg+";color:#fff;font-size:19px;";
     const info=document.createElement("div");
     info.style.cssText="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;";
     const title=document.createElement("div");
-    title.textContent="Voice call";
+    title.textContent=callType;
     title.style.cssText="font-size:14px;font-weight:750;color:"+bubbleText+";";
     const detail=document.createElement("div");
     const seconds=Math.max(0,Number(call.duration_seconds)||0);
     const duration=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
-    detail.textContent=connected?duration:(missed?(outgoing?"No answer":"Missed voice call"):(cancelled?"Cancelled":(outgoing?"Calling…":"Incoming call")));
+    detail.textContent=connected?duration:(missed?(outgoing?"No answer":"Missed "+callType.toLowerCase()):(cancelled?"Cancelled":(outgoing?"Calling…":"Incoming call")));
     detail.style.cssText="font-size:12px;font-weight:"+(missed?"650":"450")+";color:"+(missed?"#ff6675":mutedText)+";";
     info.append(title,detail);
     top.append(icon,info);
@@ -9700,7 +9702,7 @@ if(roomInviteError){
     card.append(top,footer);
     const callback=()=>{
       if(selected!==chatUserId){appStatus("Pehle isi chat ko kholein.");return;}
-      startVoiceCall();
+      startCall(call.media_type==="video"?"video":"audio");
     };
     card.addEventListener("click",callback);
     card.addEventListener("keydown",event=>{
