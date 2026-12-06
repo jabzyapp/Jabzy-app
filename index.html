@@ -13070,6 +13070,32 @@ function openCommunityGroupInfo(){
     sharedPosts=postsRes.data||[];renderTab();
   })();
 }
+// Reliable capture-phase tap routing for Group Info (mobile browsers).
+if(!window.jabzyGroupInfoTapRouterInstalled){
+  window.jabzyGroupInfoTapRouterInstalled=true;
+  document.addEventListener("click",function(event){
+    const target=event.target?.closest?.("#openedCommunityGroupName,#openedCommunityGroupInfo,#openedCommunityGroupAvatar");
+    if(!target)return;
+    const screen=document.getElementById("communityGroupOpenScreen");
+    if(!screen||screen.getAttribute("aria-hidden")==="true")return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    if(!currentOpenedCommunityGroup){
+      showCommunityGroupToast("Group details are still loading. Please try again.");
+      return;
+    }
+    try{
+      openCommunityGroupInfo();
+      const info=document.getElementById("jabzyGroupInfoScreen");
+      if(info){info.style.setProperty("display","flex","important");info.style.setProperty("visibility","visible","important");info.style.setProperty("pointer-events","auto","important");}
+      else showCommunityGroupToast("Group Info could not be displayed. Please reopen the group.");
+    }catch(error){
+      console.error("JABZY Group Info tap router:",error);
+      showCommunityGroupToast("Group Info error: "+(error?.message||String(error)));
+    }
+  },true);
+}
 function openCommunityGroupSettings(){
   const g=currentOpenedCommunityGroup;if(!g)return;
   document.getElementById("jabzyCommunityGroupModal")?.remove();
