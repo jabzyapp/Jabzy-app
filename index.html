@@ -2181,6 +2181,7 @@ body.jabzy-auth-booting #app{visibility:hidden!important}
     <input id="signupGoogleEmail" type="email" placeholder="Google Email" readonly style="display:none;">
     <div class="jabzy-privacy-note"><strong>JABZY Privacy Notice</strong><p>Your profile information may be visible to other users. Authorized JABZY admins may review private messages and shared photos for safety, reports and moderation.</p></div>
     <label class="jabzy-consent-label"><input id="privacyConsent" type="checkbox"><span>I agree to the JABZY Privacy Notice.</span></label>
+    <p id="signupStatus" role="status" aria-live="polite" style="min-height:18px;margin:10px 0;color:#ff9acb;font-size:13px;line-height:1.45;"></p>
     <button type="button" class="jabzy-primary-btn" onclick="createJabzyAccount()">Create Account <span aria-hidden="true">→</span></button>
     <button type="button" class="jabzy-text-action" onclick="backSignupStep1()">Back to account details</button>
   </div>
@@ -4242,7 +4243,11 @@ function toggleBlockedUsers(){
   }
   
 function status(t){
-document.getElementById("status").innerText=t;
+const message=String(t??"");
+const globalStatus=document.getElementById("status");
+if(globalStatus)globalStatus.innerText=message;
+const signupStatus=document.getElementById("signupStatus");
+if(signupStatus)signupStatus.innerText=message;
 }
 
 let appToastTimer=null;
@@ -4611,6 +4616,14 @@ async function createJabzyAccount(){
     }
   });
   if(error)throw error;
+
+  // Supabase intentionally masks duplicate-email signup attempts. An empty identities
+  // array means this email already has an account; guide the person to login instead
+  // of leaving the Create Account screen looking unresponsive.
+  if(!data?.session && data?.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
+    status("Is email se JABZY account pehle se maujood hai. Login karein ya Forgot Password se password reset karein.");
+    return;
+  }
 
   if(data?.session&&data?.user){
     me=data.user;
