@@ -13074,6 +13074,7 @@ function openCommunityGroupInfo(){
 if(!window.jabzyGroupInfoTapRouterInstalled){
   window.jabzyGroupInfoTapRouterInstalled=true;
   document.addEventListener("click",function(event){
+    if(Date.now()-(window.__jabzyGroupInfoPointerHandledAt||0)<900)return;
     const target=event.target?.closest?.("#openedCommunityGroupName,#openedCommunityGroupInfo,#openedCommunityGroupAvatar");
     if(!target)return;
     const screen=document.getElementById("communityGroupOpenScreen");
@@ -13308,11 +13309,29 @@ async function openCommunityGroup(group){
     header.style.setProperty("position","relative","important");
     header.style.setProperty("z-index","10003","important");
     header.style.setProperty("pointer-events","auto","important");
+    header.style.setProperty("touch-action","manipulation","important");
+    header.style.setProperty("isolation","isolate","important");
+    // Mobile WebViews can miss the synthesized click on flex headers; use the
+    // actual pointer release as the primary tap, while leaving the two controls alone.
+    if(!header.dataset.jabzyInfoPointerBound){
+      header.dataset.jabzyInfoPointerBound="1";
+      header.addEventListener("pointerup",(event)=>{
+        if(event.target?.closest?.("#openedCommunityGroupBackButton,#openedCommunityGroupSettingsButton"))return;
+        if(!currentOpenedCommunityGroup)return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        window.__jabzyGroupInfoPointerHandledAt=Date.now();
+        try{openCommunityGroupInfo();}
+        catch(error){console.error("JABZY Group header pointer error:",error);showCommunityGroupToast("Group Info open nahi hui: "+(error?.message||String(error)));}
+      },true);
+    }
     header.onclick=(event)=>{
+      if(Date.now()-(window.__jabzyGroupInfoPointerHandledAt||0)<900)return;
       if(event.target?.closest?.("#openedCommunityGroupBackButton,#openedCommunityGroupSettingsButton"))return;
       if(!currentOpenedCommunityGroup)return;
       try{openCommunityGroupInfo();}
-      catch(error){console.error("JABZY Group header info error:",error);alert("Group Info open nahi hui: "+(error?.message||String(error)));}
+      catch(error){console.error("JABZY Group header info error:",error);showCommunityGroupToast("Group Info open nahi hui: "+(error?.message||String(error)));}
     };
   }
   const settingsButton=document.getElementById("openedCommunityGroupSettingsButton");if(settingsButton){const canManageGroup=group.created_by===me.id||member?.role==="admin";settingsButton.style.display=canManageGroup?"grid":"none";settingsButton.disabled=!canManageGroup;settingsButton.style.removeProperty("position");settingsButton.style.removeProperty("z-index");settingsButton.style.setProperty("pointer-events","auto","important");settingsButton.style.setProperty("touch-action","manipulation","important");settingsButton.removeAttribute("onclick");settingsButton.onclick=(event)=>{event.preventDefault();event.stopPropagation();if(settingsButton.disabled||!currentOpenedCommunityGroup)return;try{openCommunityGroupSettings();}catch(error){console.error("JABZY Group Settings open error:",error);alert("Group Settings open nahi hui: "+(error?.message||String(error)));}};}
