@@ -13077,7 +13077,7 @@ if(!window.jabzyGroupInfoTapRouterInstalled){
     const target=event.target?.closest?.("#openedCommunityGroupName,#openedCommunityGroupInfo,#openedCommunityGroupAvatar");
     if(!target)return;
     const screen=document.getElementById("communityGroupOpenScreen");
-    if(!screen||screen.getAttribute("aria-hidden")==="true")return;
+    if(!screen||getComputedStyle(screen).display==="none")return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -13324,8 +13324,13 @@ async function openCommunityGroup(group){
   input.setAttribute("aria-label",input.placeholder);
   const sendButton=document.getElementById("communityGroupSendButton");if(sendButton)sendButton.disabled=!canChat;
   const screen=document.getElementById("communityGroupOpenScreen");
+  // Reopen the group screen accessibly after closeCommunityGroup() hides it.
+  screen.removeAttribute("aria-hidden");
+  screen.setAttribute("aria-hidden","false");
+  screen.style.setProperty("display","flex","important");
+  screen.style.setProperty("visibility","visible","important");
+  screen.style.setProperty("pointer-events","auto","important");
   document.querySelectorAll(".bottom-nav").forEach(nav=>{if(nav.dataset.groupPrevDisplay===undefined)nav.dataset.groupPrevDisplay=getComputedStyle(nav).display;nav.style.setProperty("display","none","important");});
-  screen.style.display="flex";
   await loadOpenedCommunityGroup();
   if(communityGroupRealtimeChannel)await db.removeChannel(communityGroupRealtimeChannel);
   communityGroupRealtimeChannel=db.channel("jabzy-group-"+group.id)
