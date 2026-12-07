@@ -6762,6 +6762,7 @@ let followListProfiles=[];
 function closeFollowList(){
   const modal=document.getElementById("followListModal");
   if(modal)modal.style.display="none";
+  document.body.style.overflow="";
 }
 function filterFollowList(value){
   const q=String(value||"").trim().toLowerCase();
