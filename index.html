@@ -6770,7 +6770,7 @@ function filterFollowList(value){
     row.style.display=row.dataset.search.includes(q)?"flex":"none";
   });
 }
-async function handleFollowListAction(action,profile){
+async function handleFollowListAction(action,profile,actionButton,menu){
   if(!me||!profile?.id)return;
   if(action==="message"){
     closeFollowList();
@@ -6778,18 +6778,35 @@ async function handleFollowListAction(action,profile){
     return;
   }
   if(action==="follow"){
-    const {error}=await db.from("follows").insert({follower_id:me.id,following_id:profile.id});
-    if(error){appStatus(error.message);return;}
+    const {data:existing,error:checkError}=await db.from("follows").select("id").eq("follower_id",me.id).eq("following_id",profile.id).maybeSingle();
+    if(checkError){appStatus(checkError.message);return;}
+    if(!existing){
+      const {error}=await db.from("follows").insert({follower_id:me.id,following_id:profile.id});
+      if(error){appStatus(error.message);return;}
+    }
+    if(actionButton){
+      actionButton.textContent="Message";
+      actionButton.onclick=()=>handleFollowListAction("message",profile);
+    }
+    if(menu&&!menu.querySelector('[data-follow-action="unfollow"]')){
+      const unfollow=document.createElement("button");
+      unfollow.type="button";unfollow.textContent="Unfollow";unfollow.dataset.followAction="unfollow";
+      unfollow.onclick=()=>{menu.hidden=true;handleFollowListAction("unfollow",profile,actionButton,menu);};
+      menu.insertBefore(unfollow,menu.firstChild);
+    }
     appStatus("Follow back ho gaya.");
-    await openFollowList(followListTargetId,followListCurrentType);
     return;
   }
   if(action==="unfollow"){
     if(!confirm((profile.username||"User")+" ko unfollow karna chahte hain?"))return;
     const {error}=await db.from("follows").delete().eq("follower_id",me.id).eq("following_id",profile.id);
     if(error){appStatus(error.message);return;}
+    if(actionButton&&followListCurrentType==="followers"){
+      actionButton.textContent="Follow Back";
+      actionButton.onclick=()=>handleFollowListAction("follow",profile,actionButton,menu);
+    }
+    if(menu){const item=menu.querySelector('[data-follow-action="unfollow"]');if(item)item.remove();}
     appStatus("Unfollow kar diya gaya.");
-    await openFollowList(followListTargetId,followListCurrentType);
     return;
   }
   if(action==="block"){
@@ -6851,7 +6868,7 @@ async function openFollowList(userId,type){
       row.appendChild(identity);
       const action=document.createElement("button");action.type="button";action.className="jabzy-follow-action";
       if(isFollowing){action.textContent="Message";action.onclick=()=>handleFollowListAction("message",profile);}
-      else if(type==="followers"){action.textContent="Follow Back";action.onclick=()=>handleFollowListAction("follow",profile);}
+      else if(type==="followers"){action.textContent="Follow Back";}
       else{action.textContent="Message";action.onclick=()=>handleFollowListAction("message",profile);}
       row.appendChild(action);
       const moreWrap=document.createElement("div");moreWrap.className="jabzy-follow-more-wrap";
@@ -6860,7 +6877,8 @@ async function openFollowList(userId,type){
       const options=[];
       if(isFollowing)options.push(["Unfollow","unfollow"]);
       options.push(["Block","block"],["Report","report"]);
-      options.forEach(([label,key])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{menu.hidden=true;handleFollowListAction(key,profile);};menu.appendChild(b);});
+      options.forEach(([label,key])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(key==="unfollow")b.dataset.followAction="unfollow";b.onclick=()=>{menu.hidden=true;handleFollowListAction(key,profile,action,menu);};menu.appendChild(b);});
+      if(!isFollowing&&type==="followers")action.onclick=()=>handleFollowListAction("follow",profile,action,menu);
       more.onclick=e=>{e.stopPropagation();document.querySelectorAll(".jabzy-follow-menu").forEach(m=>{if(m!==menu)m.hidden=true;});menu.hidden=!menu.hidden;};
       moreWrap.append(more,menu);row.appendChild(moreWrap);content.appendChild(row);
     });
