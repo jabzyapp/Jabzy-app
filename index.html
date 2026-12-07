@@ -1463,6 +1463,22 @@ body.light-theme .jabzy-follow-more{color:#574363!important;}
 body.light-theme .jabzy-follow-menu{background:#fff;border-color:#e1d2e9;box-shadow:0 8px 24px #39234f22;}
 body.light-theme .jabzy-follow-menu button{color:#30233b!important;}
 @media(max-width:360px){.jabzy-follow-screen{padding-left:10px;padding-right:10px}.jabzy-follow-row{gap:6px}.jabzy-follow-action{min-width:75px;padding:8px 8px!important;font-size:10px!important}.jabzy-follow-identity img{width:40px;height:40px;flex-basis:40px}}
+
+/* JABZY polished unfollow confirmation */
+.jabzy-confirm-overlay{position:fixed;inset:0;z-index:100500;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(8,5,13,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+.jabzy-confirm-card{width:min(100%,340px);box-sizing:border-box;padding:25px 21px 19px;border:1px solid rgba(190,125,224,.28);border-radius:22px;background:linear-gradient(155deg,#24182f,#17111f 72%);color:#fff;text-align:center;box-shadow:0 22px 70px rgba(0,0,0,.45);animation:jabzyConfirmIn .18s ease-out;}
+.jabzy-confirm-icon{width:52px;height:52px;margin:0 auto 14px;display:grid;place-items:center;border-radius:17px;background:rgba(205,74,143,.14);color:#f08abd;font-size:26px;font-weight:700;}
+.jabzy-confirm-card h3{margin:0 0 9px;font-size:18px;font-weight:750;letter-spacing:-.25px;}
+.jabzy-confirm-card p{margin:0 auto 22px;max-width:270px;color:#c8b8d2;font-size:13px;line-height:1.55;}
+.jabzy-confirm-actions{display:flex;gap:10px;}
+.jabzy-confirm-actions button{flex:1;min-height:43px;margin:0!important;border-radius:12px!important;font-size:13px!important;font-weight:700!important;}
+.jabzy-confirm-cancel{background:#382a43!important;color:#f4eafa!important;border:1px solid #574362!important;}
+.jabzy-confirm-danger{background:linear-gradient(110deg,#a53e79,#d34b78)!important;color:#fff!important;box-shadow:0 5px 16px rgba(190,55,115,.22);}
+@keyframes jabzyConfirmIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.light-theme .jabzy-confirm-overlay{background:rgba(34,20,43,.38);}
+body.light-theme .jabzy-confirm-card{background:#fff;color:#30233b;border-color:#eadcf1;box-shadow:0 20px 60px rgba(44,24,60,.2);}
+body.light-theme .jabzy-confirm-card p{color:#766780;}
+body.light-theme .jabzy-confirm-cancel{background:#f4edf7!important;color:#493653!important;border-color:#e7d9ee!important;}
 </style>
 
 <style id="jabzy-premium-auth-2026">
@@ -3045,6 +3061,17 @@ box-sizing:border-box;
   </header>
   <div class="jabzy-follow-search"><span aria-hidden="true">⌕</span><input id="followListSearch" type="search" placeholder="Search..." oninput="filterFollowList(this.value)" aria-label="Search people"></div>
   <div id="followListContent" class="jabzy-follow-content" aria-live="polite">Loading...</div>
+</div>
+<div id="jabzyUnfollowConfirm" class="jabzy-confirm-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="jabzyUnfollowTitle">
+  <div class="jabzy-confirm-card">
+    <div class="jabzy-confirm-icon"><span>↗</span></div>
+    <h3 id="jabzyUnfollowTitle">Unfollow this account?</h3>
+    <p id="jabzyUnfollowMessage">You won't see this account in your Following list anymore.</p>
+    <div class="jabzy-confirm-actions">
+      <button type="button" class="jabzy-confirm-cancel" onclick="resolveUnfollowConfirm(false)">Cancel</button>
+      <button type="button" class="jabzy-confirm-danger" onclick="resolveUnfollowConfirm(true)">Unfollow</button>
+    </div>
+  </div>
 </div>
 
 <div id="likesScreen" class="app-screen" style="display:none">
@@ -6770,6 +6797,20 @@ function filterFollowList(value){
     row.style.display=row.dataset.search.includes(q)?"flex":"none";
   });
 }
+let jabzyUnfollowResolve=null;
+function showUnfollowConfirm(profile){
+  const overlay=document.getElementById("jabzyUnfollowConfirm");
+  const message=document.getElementById("jabzyUnfollowMessage");
+  if(!overlay)return Promise.resolve(window.confirm("Unfollow "+(profile.username||"this user")+"?"));
+  message.textContent="You will stop following "+(profile.username||"this account")+". You can follow them again anytime.";
+  overlay.style.display="flex";
+  return new Promise(resolve=>{jabzyUnfollowResolve=resolve;});
+}
+function resolveUnfollowConfirm(confirmed){
+  const overlay=document.getElementById("jabzyUnfollowConfirm");
+  if(overlay)overlay.style.display="none";
+  if(jabzyUnfollowResolve){const resolve=jabzyUnfollowResolve;jabzyUnfollowResolve=null;resolve(!!confirmed);}
+}
 async function handleFollowListAction(action,profile,actionButton,menu){
   if(!me||!profile?.id)return;
   if(action==="message"){
@@ -6798,7 +6839,7 @@ async function handleFollowListAction(action,profile,actionButton,menu){
     return;
   }
   if(action==="unfollow"){
-    if(!confirm((profile.username||"User")+" ko unfollow karna chahte hain?"))return;
+    if(!(await showUnfollowConfirm(profile)))return;
     const {error}=await db.from("follows").delete().eq("follower_id",me.id).eq("following_id",profile.id);
     if(error){appStatus(error.message);return;}
     if(actionButton&&followListCurrentType==="followers"){
