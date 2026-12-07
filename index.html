@@ -6842,6 +6842,22 @@ async function handleFollowListAction(action,profile,actionButton,menu){
     if(!(await showUnfollowConfirm(profile)))return;
     const {error}=await db.from("follows").delete().eq("follower_id",me.id).eq("following_id",profile.id);
     if(error){appStatus(error.message);return;}
+    if(followListCurrentType==="following"&&followListTargetId===me.id){
+      const row=document.querySelector('#followListContent .jabzy-follow-row[data-user-id="'+String(profile.id).replace(/"/g,'\\"')+'"]');
+      if(row)row.remove();
+      followListProfiles=followListProfiles.filter(p=>String(p.id)!==String(profile.id));
+      const listCount=document.getElementById("followListCount");
+      if(listCount)listCount.textContent=String(followListProfiles.length)+" people";
+      const followingStat=document.getElementById("myFollowing");
+      if(followingStat){
+        const current=parseInt(followingStat.textContent,10);
+        if(Number.isFinite(current))followingStat.textContent=String(Math.max(0,current-1));
+      }
+      if(!followListProfiles.length){
+        const content=document.getElementById("followListContent");
+        if(content)content.textContent="Abhi koi following nahi hai.";
+      }
+    }
     if(actionButton&&followListCurrentType==="followers"){
       actionButton.textContent="Follow Back";
       actionButton.onclick=()=>handleFollowListAction("follow",profile,actionButton,menu);
@@ -6898,6 +6914,7 @@ async function openFollowList(userId,type){
     followListProfiles.forEach(profile=>{
       const isFollowing=followingSet.has(String(profile.id));
       const row=document.createElement("div");row.className="jabzy-follow-row";
+      row.dataset.userId=String(profile.id);
       row.dataset.search=((profile.username||"User")+" "+(profile.id||"")).toLowerCase();
       const identity=document.createElement("button");identity.type="button";identity.className="jabzy-follow-identity";
       const img=document.createElement("img");img.alt="";img.src=profile.photo_url||"";
