@@ -6999,10 +6999,16 @@ async function openPublicProfile(userId){
   })||"discover");
   if(openedFromSearch||fromFollowList){
     if(openedFromSearch)searchScreen.style.display="none";
-    showTab("profile");
-    document.getElementById("profileView").style.display="none";
-    document.getElementById("profileEdit").style.display="none";
+    // Switch to the profile screen without calling showTab(), which briefly
+    // exposes the signed-in user's own profile and starts an unnecessary reload.
+    const profileScreen=document.getElementById("profileScreen");
+    document.querySelectorAll("#homeScreen,#discoverScreen,#likesScreen,#matchesScreen,#chatsScreen,#roomsScreen,#notificationsScreen,#dailyRewardsScreen,#reelsScreen").forEach(el=>{if(el)el.style.display="none";});
+    if(profileScreen)profileScreen.style.display="block";
+    const ownProfile=document.getElementById("profileView");
+    const profileEdit=document.getElementById("profileEdit");
     const immediateProfile=document.getElementById("publicProfileView");
+    if(ownProfile)ownProfile.style.display="none";
+    if(profileEdit)profileEdit.style.display="none";
     immediateProfile.style.display="block";
     immediateProfile.scrollTop=0;
     document.getElementById("publicUsername").innerText="Loading profile…";
@@ -7031,7 +7037,7 @@ async function openPublicProfile(userId){
   // Admin status is resolved before rendering to prevent a normal-user profile flash.
   const {data:isOfficialAdmin,error:officialAdminError}=await db.rpc("is_jabzy_official_admin",{p_user_id:userId});
 
-  if(!openedFromSearch){
+  if(!openedFromSearch&&!fromFollowList){
     showTab("profile");
     document.getElementById("profileView").style.display="none";
     document.getElementById("profileEdit").style.display="none";
