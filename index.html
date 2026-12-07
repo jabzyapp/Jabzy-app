@@ -6922,7 +6922,7 @@ async function openFollowList(userId,type){
       const name=document.createElement("strong");name.textContent=profile.username||"User";
       const username=document.createElement("small");username.textContent="@"+(profile.username||"user");
       details.append(name,username);identity.append(img,details);
-      identity.onclick=()=>{closeFollowList();if(profile.id===me.id){showTab("profile");document.getElementById("publicProfileView").style.display="none";document.getElementById("profileView").style.display="block";}else openPublicProfile(profile.id);};
+      identity.onclick=()=>{if(profile.id===me.id){closeFollowList();showTab("profile");document.getElementById("publicProfileView").style.display="none";document.getElementById("profileView").style.display="block";return;}followListReturnActive=true;const listModal=document.getElementById("followListModal");if(listModal)listModal.style.display="none";document.body.style.overflow="hidden";openPublicProfile(profile.id);};
       row.appendChild(identity);
       const action=document.createElement("button");action.type="button";action.className="jabzy-follow-action";
       if(isFollowing){action.textContent="Message";action.onclick=()=>handleFollowListAction("message",profile);}
@@ -6948,10 +6948,24 @@ let publicProfileReturnTab="discover";
 let publicProfileReturnFriendsSection="requests";
 let jabzySearchReturnTab="home";
 
+let followListReturnActive=false;
 function closePublicProfile(){
-  const targetTab=publicProfileReturnTab||"discover";
   const profileView=document.getElementById("publicProfileView");
   if(profileView)profileView.style.display="none";
+  if(followListReturnActive){
+    followListReturnActive=false;
+    const ownProfile=document.getElementById("profileView");
+    if(ownProfile)ownProfile.style.display="block";
+    const edit=document.getElementById("profileEdit");
+    if(edit)edit.style.display="none";
+    const modal=document.getElementById("followListModal");
+    if(modal)modal.style.display="flex";
+    document.body.style.overflow="hidden";
+    const nav=document.querySelector(".bottom-nav");
+    if(nav)nav.style.removeProperty("display");
+    return;
+  }
+  const targetTab=publicProfileReturnTab||"discover";
   showTab(targetTab);
   if(targetTab==="friends"){
     showFriendsSection(publicProfileReturnFriendsSection||"requests");
@@ -6975,6 +6989,7 @@ function openJabzyPhotoViewer(src,alt="Photo"){
   const img=viewer.querySelector("img");img.src=src;img.alt=alt;viewer.style.display="flex";
 }
 async function openPublicProfile(userId){
+  const fromFollowList=followListReturnActive;
   const searchScreen=document.getElementById("jabzySearchScreen");
   const openedFromSearch=searchScreen&&getComputedStyle(searchScreen).display!=="none";
   const sourceTabs=["home","discover","likes","matches","friends","chats","rooms","notifications"];
@@ -6982,8 +6997,8 @@ async function openPublicProfile(userId){
     const screen=document.getElementById(tab+"Screen");
     return screen && getComputedStyle(screen).display!=="none";
   })||"discover");
-  if(openedFromSearch){
-    searchScreen.style.display="none";
+  if(openedFromSearch||fromFollowList){
+    if(openedFromSearch)searchScreen.style.display="none";
     showTab("profile");
     document.getElementById("profileView").style.display="none";
     document.getElementById("profileEdit").style.display="none";
