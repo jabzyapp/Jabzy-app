@@ -3595,7 +3595,7 @@ box-sizing:border-box;
       <div class="daily-balance-value">🪙 <span id="dailyRewardsCoinBalance">—</span> Coins</div>
     </div>
     <div class="daily-rewards-grid">
-      <button type="button" class="daily-reward-tile" onclick="showDailyRewardsStatus('Daily Streak details will appear here when the rewards account is connected.')">
+      <button type="button" class="daily-reward-tile" onclick="showDailyStreakDetails()">
         <div class="daily-reward-icon">🔥</div>
         <div class="daily-reward-name">Daily Streak</div>
         <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> Days<br>Keep your streak alive</div>
@@ -3612,6 +3612,10 @@ box-sizing:border-box;
       <button type="button" class="daily-bonus-button" onclick="showDailyRewardsStatus('Rewarded ads are not connected yet. Coins will be credited only after a verified ad completion.')">Watch Ad &amp; Earn Coins</button>
       <div id="dailyRewardsStatus" class="daily-rewards-status" aria-live="polite"></div>
     </div>
+    <section class="daily-history-card" aria-label="Coin transaction history">
+      <div class="daily-history-heading">Coin History</div>
+      <div id="dailyRewardsHistory" class="daily-history-list"><div class="daily-history-empty">Your coin activity will appear here.</div></div>
+    </section>
   </div>
 </div>
 
@@ -15417,6 +15421,71 @@ async function loadDailyRewardsWallet(){
 
   if(balanceEl)balanceEl.textContent=String(data?.balance ?? 0);
   if(streakEl)streakEl.textContent=String(data?.streak_days ?? 0);
+  await loadDailyRewardsHistory();
+}
+
+async function loadDailyRewardsHistory(){
+  const list=document.getElementById("dailyRewardsHistory");
+  if(!list)return;
+  if(!me?.id){list.textContent="Sign in to view your coin activity.";return;}
+  list.textContent="Loading coin activity…";
+  const {data,error}=await db.from("coin_transactions")
+    .select("amount,transaction_type,description,created_at")
+    .eq("user_id",me.id)
+    .order("created_at",{ascending:false})
+    .limit(10);
+  if(error){
+    console.error("Daily Rewards history load failed:",error);
+    list.textContent="Could not load coin history. Please try again.";
+    return;
+  }
+  list.replaceChildren();
+  if(!data?.length){
+    const empty=document.createElement("div");
+    empty.className="daily-history-empty";
+    empty.textContent="No coin activity yet.";
+    list.appendChild(empty);
+    return;
+  }
+  data.forEach(row=>{
+    const item=document.createElement("div");
+    item.className="daily-history-row";
+    const details=document.createElement("div");
+    details.className="daily-history-details";
+    const title=document.createElement("strong");
+    title.textContent=row.description||String(row.transaction_type||"Coin activity").replaceAll("_"," ");
+    const date=document.createElement("small");
+    const parsedDate=row.created_at?new Date(row.created_at):null;
+    date.textContent=parsedDate&&!Number.isNaN(parsedDate.getTime())?parsedDate.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+    details.append(title,date);
+    const amount=document.createElement("span");
+    const numericAmount=Number(row.amount)||0;
+    amount.className="daily-history-amount "+(numericAmount<0?"is-debit":"is-credit");
+    amount.textContent=(numericAmount>0?"+":"")+String(numericAmount)+" coins";
+    item.append(details,amount);
+    list.appendChild(item);
+  });
+}
+
+async function showDailyStreakDetails(){
+  if(!me?.id){showDailyRewardsStatus("Please sign in to view your streak.");return;}
+  showDailyRewardsStatus("Loading your streak details…");
+  const {data,error}=await db.from("daily_reward_claims")
+    .select("claim_date,coins_awarded")
+    .eq("user_id",me.id)
+    .order("claim_date",{ascending:false})
+    .limit(7);
+  if(error){
+    console.error("Daily streak details load failed:",error);
+    showDailyRewardsStatus("Could not load streak details. Please try again.");
+    return;
+  }
+  if(!data?.length){
+    showDailyRewardsStatus("Your daily streak starts when your first verified daily reward is claimed.");
+    return;
+  }
+  const lastDate=data[0].claim_date;
+  showDailyRewardsStatus("Last reward: "+lastDate+". Recent claims: "+data.length+". Keep claiming daily to maintain your streak.");
 }
 
 async function openDailyRewards(){
@@ -15472,6 +15541,21 @@ body.jabzy-authenticated #app:not(.hidden){display:block;visibility:visible;poin
 <style id="jabzyDailyRewardsFinalStyle">
 #dailyRewardsScreen{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;z-index:2147483000!important;box-sizing:border-box!important;margin:0!important;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 22px)!important;overflow-x:hidden!important;overflow-y:auto!important;background:linear-gradient(155deg,#21152f 0%,#100b1c 78%)!important;color:#fff!important;border:0!important;border-radius:0!important}
 #dailyRewardsScreen *{box-sizing:border-box}
+
+#dailyRewardsScreen .daily-history-card{margin-top:14px;padding:15px;border:1px solid #68477d;border-radius:17px;background:#2c1e3a;color:#fff}
+#dailyRewardsScreen .daily-history-heading{font-size:14px;font-weight:900;margin:0 0 10px}
+#dailyRewardsScreen .daily-history-list{display:flex;flex-direction:column;gap:8px}
+#dailyRewardsScreen .daily-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #ffffff18}
+#dailyRewardsScreen .daily-history-details{display:flex;flex-direction:column;gap:3px;min-width:0}
+#dailyRewardsScreen .daily-history-details strong{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+#dailyRewardsScreen .daily-history-details small,.daily-history-empty{font-size:10px;color:#cbb8df}
+#dailyRewardsScreen .daily-history-amount{flex:0 0 auto;font-size:11px;font-weight:900;white-space:nowrap}
+#dailyRewardsScreen .daily-history-amount.is-credit{color:#83e6b1}
+#dailyRewardsScreen .daily-history-amount.is-debit{color:#ff9ba9}
+body.light-theme #dailyRewardsScreen .daily-history-card{background:#fff;border-color:#e1d5e9;color:#39264a;box-shadow:0 5px 16px rgba(55,30,75,.07)}
+body.light-theme #dailyRewardsScreen .daily-history-row{border-top-color:#eee5f3}
+body.light-theme #dailyRewardsScreen .daily-history-details small,body.light-theme #dailyRewardsScreen .daily-history-empty{color:#756681}
+
 #dailyRewardsScreen .daily-rewards-shell{display:block!important;width:100%!important;max-width:480px!important;min-height:100%!important;margin:0 auto!important;padding:8px 0 24px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #dailyRewardsScreen .daily-rewards-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 22px!important;padding:0!important}
 #dailyRewardsScreen .daily-rewards-kicker{font-size:10px!important;letter-spacing:1.7px!important;font-weight:800!important;color:#d7b5ff!important}
