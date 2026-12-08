@@ -2481,7 +2481,9 @@ body.jabzy-auth-booting #app{visibility:hidden!important}
   </div>
   <section class="jabzy-profile-identity">
     <div class="jabzy-profile-photo-column">
-      <img id="myPhoto" class="photo hidden" alt="Your profile photo">
+      <div class="jabzy-profile-photo-frame-wrap">
+        <img id="myPhoto" class="photo hidden" alt="Your profile photo">
+      </div>
       <p id="viewBio" class="jabzy-profile-bio-under-photo"></p>
     </div>
     <div class="jabzy-profile-right">
@@ -17080,27 +17082,34 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 </style>
 
 <style id="jabzy-profile-royal-frame-test">
-/* Align the frame exactly with the existing profile-photo outer edge. */
+/* Keep the frame anchored to the photo itself, never to the taller bio column. */
 #profileView .jabzy-profile-photo-column{position:relative!important;isolation:isolate;}
-#profileView .jabzy-profile-photo-column #myPhoto,
-#profileView .jabzy-profile-photo-column #myDefaultAvatar{position:relative;z-index:1;}
-#profileView .jabzy-profile-photo-column::before{
-  content:"";position:absolute;z-index:3;pointer-events:none;
-  width:104px;height:104px;left:50%;top:0;transform:translateX(-50%);
+#profileView .jabzy-profile-photo-frame-wrap{
+  position:relative!important;isolation:isolate!important;
+  flex:0 0 100px!important;width:100px!important;height:100px!important;
+  min-width:100px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  margin:0!important;padding:0!important;
+}
+#profileView .jabzy-profile-photo-frame-wrap #myPhoto{
+  position:relative!important;z-index:1!important;flex:0 0 92px!important;
+  width:92px!important;height:92px!important;min-width:92px!important;
+  max-width:92px!important;margin:0!important;
+  border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;
+}
+#profileView .jabzy-profile-photo-frame-wrap::after{
+  content:"";position:absolute;z-index:3;pointer-events:none;inset:0;
   box-sizing:border-box;border:3px solid #d8b45e;border-radius:50%;
   box-shadow:0 0 0 1px #573b16,0 0 7px rgba(224,177,74,.38);
 }
-#profileView .jabzy-profile-photo-column::after{content:none!important;}
+#profileView .jabzy-profile-photo-column::before,
+#profileView .jabzy-profile-photo-column::after{content:none!important;display:none!important;}
 @media(max-width:360px){
-  #profileView .jabzy-profile-photo-column::before{
-    width:90px;height:90px;top:0;
+  #profileView .jabzy-profile-photo-frame-wrap{
+    flex-basis:86px!important;width:86px!important;height:86px!important;min-width:86px!important;
   }
-}
-
-/* Remove the previous avatar gradient rim so it does not show outside the Royal frame. */
-#profileView .jabzy-profile-photo-column #myPhoto{
-  border:0!important;padding:0!important;background:transparent!important;
-  box-shadow:none!important;
+  #profileView .jabzy-profile-photo-frame-wrap #myPhoto{
+    flex-basis:78px!important;width:78px!important;height:78px!important;min-width:78px!important;max-width:78px!important;
+  }
 }
 </style>
 </body>
