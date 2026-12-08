@@ -18618,3 +18618,25 @@ body.jabzy-authenticated #signup,
 body.jabzy-authenticated #googlePasswordSetup{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.jabzy-authenticated #app:not(.hidden){visibility:visible!important;pointer-events:auto!important}
 </style>
+
+
+<style id="jabzy-request-empty-dark-theme-fix">
+body:not(.light-theme) .jabzy-message-requests-empty,
+body:not(.light-theme) .jabzy-friend-empty {
+  background: #211a2b !important;
+  border-color: #493b55 !important;
+  color: #f5effa !important;
+}
+body:not(.light-theme) .jabzy-message-requests-empty > span {
+  background: #382747 !important;
+  color: #e5a6f3 !important;
+}
+body:not(.light-theme) .jabzy-message-requests-empty small,
+body:not(.light-theme) .jabzy-friend-empty span,
+body:not(.light-theme) .jabzy-friend-empty small {
+  color: #c8bdcf !important;
+}
+body:not(.light-theme) .jabzy-friend-empty button {
+  color: #fff !important;
+}
+</style>
