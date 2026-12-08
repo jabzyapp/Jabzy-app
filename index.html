@@ -2481,9 +2481,7 @@ body.jabzy-auth-booting #app{visibility:hidden!important}
   </div>
   <section class="jabzy-profile-identity">
     <div class="jabzy-profile-photo-column">
-      <div class="jabzy-profile-photo-frame-wrap">
-        <img id="myPhoto" class="photo hidden" alt="Your profile photo">
-      </div>
+      <img id="myPhoto" class="photo hidden" alt="Your profile photo">
       <p id="viewBio" class="jabzy-profile-bio-under-photo"></p>
     </div>
     <div class="jabzy-profile-right">
@@ -3016,11 +3014,9 @@ box-sizing:border-box;
     <div id="publicOfficialCover" class="jabzy-official-cover" style="display:none">
       <span>JABZY</span><small>FRIENDS • GAMING • CREATORS</small>
     </div>
-    <div class="jabzy-public-photo-frame-wrap">
-      <img id="publicPhoto" class="photo hidden"
-      alt="Profile photo"
-      style="width:150px;height:150px;object-fit:cover;border-radius:50%">
-    </div>
+    <img id="publicPhoto" class="photo hidden"
+    alt="Profile photo"
+    style="width:150px;height:150px;object-fit:cover;border-radius:50%">
     <button id="adminDeleteProfilePhotoBtn" type="button" onclick="adminDeleteProfilePhoto()" style="display:none;width:auto;margin:8px auto;padding:6px 12px;border-radius:18px;background:#a83245;font-size:12px;">🗑️ Remove Photo</button>
 
     <div class="jabzy-official-name-row">
@@ -17083,56 +17079,7 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 #communityGroupOpenScreen #communityGroupChatMessages{margin-top:0!important;}
 </style>
 
-<style id="jabzy-profile-royal-frame-test">
-/* Keep the frame anchored to the photo itself, never to the taller bio column. */
-#profileView .jabzy-profile-photo-column{position:relative!important;isolation:isolate;}
-#profileView .jabzy-profile-photo-frame-wrap{
-  position:relative!important;isolation:isolate!important;
-  flex:0 0 100px!important;width:100px!important;height:100px!important;
-  min-width:100px!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  margin:0!important;padding:0!important;
-}
-#profileView .jabzy-profile-photo-frame-wrap #myPhoto{
-  position:relative!important;z-index:1!important;flex:0 0 92px!important;
-  width:92px!important;height:92px!important;min-width:92px!important;
-  max-width:92px!important;margin:0!important;
-  border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;
-}
-#profileView .jabzy-profile-photo-frame-wrap::after{
-  content:"";position:absolute;z-index:3;pointer-events:none;inset:0;
-  box-sizing:border-box;border:3px solid #d8b45e;border-radius:50%;
-  box-shadow:0 0 0 1px #573b16,0 0 7px rgba(224,177,74,.38);
-}
-#profileView .jabzy-profile-photo-column::before,
-#profileView .jabzy-profile-photo-column::after{content:none!important;display:none!important;}
-@media(max-width:360px){
-  #profileView .jabzy-profile-photo-frame-wrap{
-    flex-basis:86px!important;width:86px!important;height:86px!important;min-width:86px!important;
-  }
-  #profileView .jabzy-profile-photo-frame-wrap #myPhoto{
-    flex-basis:78px!important;width:78px!important;height:78px!important;min-width:78px!important;max-width:78px!important;
-  }
-}
-<style id="jabzy-royal-frame-all-public-profiles">
-/* Show the same Royal frame around every profile opened by another user. */
-#publicProfileView .jabzy-public-photo-frame-wrap{
-  position:relative!important;isolation:isolate!important;
-  width:160px!important;height:160px!important;
-  margin:0 auto 8px!important;padding:0!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-}
-#publicProfileView .jabzy-public-photo-frame-wrap #publicPhoto{
-  position:relative!important;z-index:1!important;
-  width:150px!important;height:150px!important;
-  min-width:150px!important;max-width:150px!important;
-  margin:0!important;border-radius:50%!important;
-}
-#publicProfileView .jabzy-public-photo-frame-wrap::after{
-  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-  box-sizing:border-box;border:3px solid #d8b45e;border-radius:50%;
-  box-shadow:0 0 0 1px #573b16,0 0 7px rgba(224,177,74,.38);
-}
-</style>
+
 </style>
 </body>
   </html>
