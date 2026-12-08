@@ -6584,12 +6584,23 @@ async function loadFriendRequests(type="incoming"){
 }
 
 async function cancelSentFriendRequest(requestId){
-  const {data,error}=await db.from("friend_requests").update({status:"rejected"})
-    .eq("id",requestId).eq("sender_id",me.id).eq("status","pending").select("id").maybeSingle();
-  if(error){appStatus(error.message);return;}
-  if(!data){appStatus("Request cancel nahi hui. Dobara try karo.");return;}
-  appStatus("Friend request cancelled.");
-  await loadFriendRequests("sent");
+  if(!me||!requestId)return;
+  try{
+    const {data,error}=await db.from("friend_requests").update({status:"rejected"})
+      .eq("id",requestId).eq("sender_id",me.id).eq("status","pending").select("id").maybeSingle();
+    if(error)throw error;
+    if(!data){
+      appStatus("Request cancel nahi hui. Ho sakta hai request pehle hi update ho chuki ho.");
+      await loadFriendRequests("sent");
+      return;
+    }
+    appStatus("Friend request cancelled.");
+    await loadFriendRequests("sent");
+    await updateRequestsTabCount();
+  }catch(error){
+    console.error("Cancel sent friend request error:",error);
+    appStatus("Request cancel nahi hui: "+(error.message||"Please try again."));
+  }
 }
 async function respondFriendRequest(requestId,status){
   const {data,error}=await db
