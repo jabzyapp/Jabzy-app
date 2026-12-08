@@ -5094,14 +5094,14 @@ function showJabzyEditedPostInComposer(file){
   const preview=document.getElementById("homePostPreview"),name=document.getElementById("homePostFileName");
   if(!preview)return;
   jabzyHomePostPreviewUrl=URL.createObjectURL(file);
-  preview.style.display="block";preview.style.position="relative";preview.style.minHeight="90px";preview.style.overflow="hidden";
+  preview.style.display="block";preview.style.position="relative";preview.style.width="100%";preview.style.height="auto";preview.style.minHeight="0";preview.style.boxSizing="border-box";preview.style.overflow="hidden";
   const media=document.createElement(file.type.startsWith("image/")?"img":"video");
   media.src=jabzyHomePostPreviewUrl;
-  media.style.cssText="display:block;width:100%;max-height:48vh;min-height:90px;object-fit:contain;border-radius:12px;background:#080611;";
+  media.style.cssText="display:block;width:100%;height:auto;max-height:min(450px,60vh);min-height:0;object-fit:contain;border-radius:12px;background:#080611;";
   if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true;media.preload="metadata";}
   preview.appendChild(media);
   const remove=document.createElement("button");remove.type="button";remove.textContent="✕";remove.setAttribute("aria-label","Remove selected media");
-  remove.style.cssText="position:absolute;top:9px;right:9px;width:34px;height:34px;margin:0;padding:0;border:1px solid #ffffff66;border-radius:50%;background:rgba(12,8,18,.78);color:#fff;font-size:17px;z-index:2;";
+  remove.style.cssText="position:absolute;top:8px;right:8px;width:34px;height:34px;margin:0;padding:0;border:1px solid #ffffff66;border-radius:50%;background:rgba(12,8,18,.78);color:#fff;font-size:17px;z-index:2;";
   remove.onclick=()=>{jabzyPendingPostEditedFile=null;const input=document.getElementById("homePostMedia");if(input)input.value="";window.jabzySelectedStoryOriginalFile=null;clearHomePostInlinePreview();};
   preview.appendChild(remove);
   if(name)name.textContent="";
@@ -5114,15 +5114,15 @@ function previewHomePostInline(event){
   const preview=document.getElementById("homePostPreview"),name=document.getElementById("homePostFileName");
   if(!preview)return;
   jabzyHomePostPreviewUrl=URL.createObjectURL(file);
-  preview.style.display="block";preview.style.position="relative";preview.style.minHeight="90px";preview.style.overflow="hidden";
+  preview.style.display="block";preview.style.position="relative";preview.style.width="100%";preview.style.height="auto";preview.style.minHeight="0";preview.style.boxSizing="border-box";preview.style.overflow="hidden";
   const media=document.createElement(file.type.startsWith("image/")?"img":"video");
   media.src=jabzyHomePostPreviewUrl;
-  media.style.cssText="display:block;width:100%;max-height:48vh;min-height:90px;object-fit:contain;border-radius:12px;background:#080611;";
+  media.style.cssText="display:block;width:100%;height:auto;max-height:min(450px,60vh);min-height:0;object-fit:contain;border-radius:12px;background:#080611;";
   if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true;media.preload="metadata";}
   preview.appendChild(media);
   const remove=document.createElement("button");
   remove.type="button";remove.textContent="✕";remove.setAttribute("aria-label","Remove selected media");
-  remove.style.cssText="position:absolute;top:9px;right:9px;width:34px;height:34px;margin:0;padding:0;border:1px solid #ffffff66;border-radius:50%;background:rgba(12,8,18,.78);color:#fff;font-size:17px;z-index:2;";
+  remove.style.cssText="position:absolute;top:8px;right:8px;width:34px;height:34px;margin:0;padding:0;border:1px solid #ffffff66;border-radius:50%;background:rgba(12,8,18,.78);color:#fff;font-size:17px;z-index:2;";
   remove.onclick=()=>{input.value="";clearHomePostInlinePreview();};
   preview.appendChild(remove);
   if(name)name.textContent="";
@@ -15544,7 +15544,7 @@ body.light-theme #homePostModal>div:last-child label{background:#f0e8f6!importan
 
 
 /* CREATE POST MEDIA PREVIEW + PREMIUM COMPOSER POLISH */
-#homePostModal #homePostPreview img,#homePostModal #homePostPreview video{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:12px;background:#080611;}
+#homePostModal #homePostPreview img,#homePostModal #homePostPreview video{display:block;width:100%;height:auto;max-height:min(450px,60vh);min-height:0;object-fit:contain;border-radius:12px;background:#080611;}
 #homePostModal #homePostText{font-size:20px!important;line-height:1.5!important;min-height:58px!important;padding:5px 0!important;}
 #homePostModal #homePostFileName{font-size:11px;line-height:1.4;}
 #homePostModal>div:last-child label{cursor:pointer;white-space:nowrap;}
