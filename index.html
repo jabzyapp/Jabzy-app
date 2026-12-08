@@ -3600,7 +3600,7 @@ box-sizing:border-box;
         <div class="daily-reward-name">Daily Streak</div>
         <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> Days<br>Tap to claim daily coins</div>
       </button>
-      <button type="button" class="daily-reward-tile exchange" onclick="showDailyRewardsStatus('Coin Exchange is being connected. No coins will be deducted until the exchange is live.')">
+      <button type="button" class="daily-reward-tile exchange" onclick="openProfileFrameExchange()">
         <div class="daily-reward-icon">🛍️</div>
         <div class="daily-reward-name">Coin Exchange</div>
         <div class="daily-reward-detail">Unlock special rewards<br>Explore →</div>
@@ -3612,6 +3612,11 @@ box-sizing:border-box;
       <button type="button" class="daily-bonus-button" onclick="showDailyRewardsStatus('Rewarded ads are not connected yet. Coins will be credited only after a verified ad completion.')">Watch Ad &amp; Earn Coins</button>
       <div id="dailyRewardsStatus" class="daily-rewards-status" aria-live="polite"></div>
     </div>
+    <section id="profileFrameExchange" class="frame-exchange-section" aria-label="Profile frame exchange">
+      <div class="frame-exchange-heading"><div><strong>Profile Frames</strong><small>Unlock a frame with Coins</small></div><span>6 FRAMES</span></div>
+      <div id="profileFrameExchangeGrid" class="frame-exchange-grid"><div class="daily-history-empty">Loading frames…</div></div>
+      <div id="profileFrameExchangeStatus" class="daily-rewards-status" aria-live="polite"></div>
+    </section>
     <section class="daily-history-card" aria-label="Coin transaction history">
       <div class="daily-history-heading">Coin History</div>
       <div id="dailyRewardsHistory" class="daily-history-list"><div class="daily-history-empty">Your coin activity will appear here.</div></div>
@@ -15537,6 +15542,66 @@ function showDailyRewardsStatus(message){
   if(status)status.textContent=message;
 }
 
+
+// JABZY Profile Frame Exchange: all purchases are verified by the database RPC.
+const JABZY_PROFILE_FRAMES=[
+ {code:"royal",name:"Royal",price:500,mark:"♛"},
+ {code:"gold",name:"Gold",price:700,mark:"✦"},
+ {code:"love",name:"Love",price:800,mark:"♡"},
+ {code:"moon_dream",name:"Moon Dream",price:900,mark:"☾"},
+ {code:"gaming_pro",name:"Gaming Pro",price:1000,mark:"⚡"},
+ {code:"fairy_shine",name:"Fairy Shine",price:1200,mark:"✿"}
+];
+async function openProfileFrameExchange(){
+ const section=document.getElementById("profileFrameExchange");
+ if(section)section.scrollIntoView({behavior:"smooth",block:"start"});
+ await loadProfileFrameExchange();
+}
+async function loadProfileFrameExchange(){
+ const grid=document.getElementById("profileFrameExchangeGrid");
+ const status=document.getElementById("profileFrameExchangeStatus");
+ if(!grid)return;
+ if(!me?.id){grid.textContent="Please sign in to use the Exchange.";return;}
+ grid.textContent="Loading your frames…";
+ const {data:owned,error}=await db.from("jabzy_profile_frame_inventory").select("frame_code,is_equipped").eq("user_id",me.id);
+ if(error){grid.textContent="Could not load frames. Please try again.";if(status)status.textContent=error.message;return;}
+ const ownedMap=new Map((owned||[]).map(row=>[row.frame_code,row]));
+ grid.replaceChildren();
+ JABZY_PROFILE_FRAMES.forEach(frame=>{
+  const item=document.createElement("div");item.className="frame-exchange-item";
+  const preview=document.createElement("div");preview.className="frame-exchange-preview "+frame.code;preview.textContent=frame.mark;
+  const name=document.createElement("strong");name.textContent=frame.name;
+  const price=document.createElement("small");price.textContent=frame.price.toLocaleString("en-IN")+" Coins";
+  const btn=document.createElement("button");const record=ownedMap.get(frame.code);
+  btn.textContent=record?(record.is_equipped?"Equipped":"Equip"):"Buy Frame";
+  btn.disabled=!!record?.is_equipped;btn.onclick=()=>record?equipProfileFrame(frame.code):purchaseProfileFrame(frame.code,btn);
+  item.append(preview,name,price,btn);grid.appendChild(item);
+ });
+ if(status)status.textContent="Choose a frame to buy or equip. Purchased frames stay in your collection.";
+}
+async function purchaseProfileFrame(code,button){
+ const frame=JABZY_PROFILE_FRAMES.find(item=>item.code===code);if(!frame||!me?.id)return;
+ if(button)button.disabled=true;
+ const status=document.getElementById("profileFrameExchangeStatus");
+ if(status)status.textContent="Processing secure purchase…";
+ const {data,error}=await db.rpc("purchase_jabzy_profile_frame",{p_frame_code:code});
+ if(error){
+  if(status)status.textContent=error.message.includes("INSUFFICIENT_COINS")?"Not enough Coins for this frame.":error.message;
+  if(button)button.disabled=false;return;
+ }
+ if(status)status.textContent=data?.already_owned?"You already own this frame. No Coins were deducted.":"Purchased "+frame.name+" successfully!";
+ const balance=await db.from("user_coins").select("balance").eq("user_id",me.id).maybeSingle();
+ const balanceEl=document.getElementById("dailyRewardsCoinBalance");if(balanceEl&&!balance.error)balanceEl.textContent=String(balance.data?.balance??0);
+ await loadDailyRewardsHistory();await loadProfileFrameExchange();
+}
+async function equipProfileFrame(code){
+ const status=document.getElementById("profileFrameExchangeStatus");
+ if(status)status.textContent="Applying your frame…";
+ const {error}=await db.rpc("equip_jabzy_profile_frame",{p_frame_code:code});
+ if(error){if(status)status.textContent=error.message;return;}
+ if(status)status.textContent="Frame selected. It is now saved as your active frame.";
+ await loadProfileFrameExchange();
+}
 </script>
 
 <style id="jabzyAuthBootScreen">
@@ -15557,6 +15622,30 @@ body.jabzy-auth-booting #signup{
   display:none!important;
   visibility:hidden!important;
 }
+<style id="jabzyProfileFrameExchangeStyle">
+#profileFrameExchange{margin-top:14px;padding:15px;border:1px solid #68477d;border-radius:17px;background:#2c1e3a;color:#fff}
+.frame-exchange-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.frame-exchange-heading strong{display:block;font-size:15px;font-weight:900}
+.frame-exchange-heading small{display:block;margin-top:4px;font-size:11px;color:#cbb8df}
+.frame-exchange-heading>span{font-size:9px;letter-spacing:1px;color:#d8b5f2;font-weight:900}
+.frame-exchange-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.frame-exchange-item{min-width:0;padding:11px 9px;border:1px solid #634779;border-radius:13px;background:#21152f;color:#fff;text-align:center}
+.frame-exchange-preview{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#342442,#171020);font-size:24px}
+.frame-exchange-preview.royal{border:4px double #d6ad50;box-shadow:0 0 0 2px #65491b}
+.frame-exchange-preview.gold{border:4px solid #e6bd55;box-shadow:0 0 8px #d6ad5066}
+.frame-exchange-preview.love{border:4px solid #f07baf;box-shadow:0 0 0 3px #71304f}
+.frame-exchange-preview.moon_dream{border:4px solid #a99bff;box-shadow:0 0 8px #a99bff88}
+.frame-exchange-preview.gaming_pro{border:4px solid #62c9f5;box-shadow:0 0 0 3px #174c6b}
+.frame-exchange-preview.fairy_shine{border:4px dotted #dda4ff;box-shadow:0 0 8px #dda4ff88}
+.frame-exchange-item strong{display:block;font-size:12px}
+.frame-exchange-item small{display:block;margin:5px 0 8px;color:#d6c4e5;font-size:10px}
+.frame-exchange-item button{width:100%;margin:0;padding:8px 5px;border:0;border-radius:9px;background:linear-gradient(90deg,#9a55c5,#7138a1);color:#fff;font-size:10px;font-weight:900}
+.frame-exchange-item button:disabled{opacity:.55}
+body.light-theme #profileFrameExchange{background:#fff;border-color:#e1d5e9;color:#39264a}
+body.light-theme .frame-exchange-heading small{color:#756681}
+body.light-theme .frame-exchange-item{background:#f7f1fb;border-color:#e1d5e9;color:#39264a}
+body.light-theme .frame-exchange-item small{color:#756681}
+</style>
 </style>
 <style id="jabzyAuthGateStyle">
 /* Never render private Home/app content before a verified login flow unlocks it. */
