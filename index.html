@@ -3595,10 +3595,10 @@ box-sizing:border-box;
       <div class="daily-balance-value">🪙 <span id="dailyRewardsCoinBalance">—</span> Coins</div>
     </div>
     <div class="daily-rewards-grid">
-      <button type="button" class="daily-reward-tile" onclick="showDailyStreakDetails()">
+      <button type="button" class="daily-reward-tile" id="dailyStreakClaimButton" onclick="claimDailyStreak()">
         <div class="daily-reward-icon">🔥</div>
         <div class="daily-reward-name">Daily Streak</div>
-        <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> Days<br>Keep your streak alive</div>
+        <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> Days<br>Tap to claim daily coins</div>
       </button>
       <button type="button" class="daily-reward-tile exchange" onclick="showDailyRewardsStatus('Coin Exchange is being connected. No coins will be deducted until the exchange is live.')">
         <div class="daily-reward-icon">🛍️</div>
@@ -15465,6 +15465,31 @@ async function loadDailyRewardsHistory(){
     item.append(details,amount);
     list.appendChild(item);
   });
+}
+
+async function claimDailyStreak(){
+  if(!me?.id){showDailyRewardsStatus("Please sign in to claim your daily reward.");return;}
+  const button=document.getElementById("dailyStreakClaimButton");
+  if(button?.disabled)return;
+  if(button)button.disabled=true;
+  showDailyRewardsStatus("Claiming your daily streak reward…");
+  try{
+    const {data,error}=await db.functions.invoke("claim-daily-reward",{body:{}});
+    if(error)throw error;
+    if(data?.status==="already_claimed"){
+      showDailyRewardsStatus("You have already claimed today's daily reward. Come back tomorrow!");
+    }else if(data?.status==="success"){
+      showDailyRewardsStatus("+"+String(data.coins_awarded||0)+" coins added! Your streak is now "+String(data.streak||0)+" days.");
+    }else{
+      showDailyRewardsStatus("Your reward could not be confirmed. Please try again.");
+    }
+    await loadDailyRewardsWallet();
+  }catch(error){
+    console.error("Daily streak claim failed:",error);
+    showDailyRewardsStatus("Daily reward claim failed. Please try again.");
+  }finally{
+    if(button)button.disabled=false;
+  }
 }
 
 async function showDailyStreakDetails(){
