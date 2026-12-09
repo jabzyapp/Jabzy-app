@@ -2452,7 +2452,6 @@ body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong
     <form class="jabzy-search-form" role="search" onsubmit="event.preventDefault();if(window.jabzySearchTimer)clearTimeout(window.jabzySearchTimer);searchJabzyPeople();">
       <span aria-hidden="true">⌕</span><input id="jabzyPeopleSearchInput" type="search" placeholder="Search people, creators..." autocomplete="off" enterkeyhint="search" oninput="scheduleJabzyPeopleSearch()">
     </form>
-    <div class="jabzy-search-section-title">Search Results</div>
     <div id="jabzyPeopleSearchResults" class="jabzy-search-results" aria-live="polite"><div class="jabzy-search-empty">Search by a person's username to find their profile.</div></div>
     <div class="jabzy-search-section-title">Explore JABZY</div>
     <button type="button" class="jabzy-search-explore" onclick="openJabzyDiscover()"><span class="jabzy-search-explore-icon">✧</span><span><b>Discover People</b><small>Find new people and profiles</small></span><span class="jabzy-search-arrow">›</span></button>
