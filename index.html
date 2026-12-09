@@ -2481,7 +2481,7 @@ body.jabzy-auth-booting #app{visibility:hidden!important}
   </div>
   <section class="jabzy-profile-identity">
     <div class="jabzy-profile-photo-column">
-      <img id="myPhoto" class="photo hidden" alt="Your profile photo">
+      <div id="myProfilePhotoFrameWrap" class="jabzy-profile-photo-frame-wrap"><img id="myPhoto" class="photo hidden" alt="Your profile photo"><div id="myProfileFrameOverlay" class="jabzy-equipped-profile-frame" aria-hidden="true"></div></div>
       <p id="viewBio" class="jabzy-profile-bio-under-photo"></p>
     </div>
     <div class="jabzy-profile-right">
@@ -3014,9 +3014,9 @@ box-sizing:border-box;
     <div id="publicOfficialCover" class="jabzy-official-cover" style="display:none">
       <span>JABZY</span><small>FRIENDS • GAMING • CREATORS</small>
     </div>
-    <img id="publicPhoto" class="photo hidden"
+    <div id="publicProfilePhotoFrameWrap" class="jabzy-public-photo-frame-wrap"><img id="publicPhoto" class="photo hidden"
     alt="Profile photo"
-    style="width:150px;height:150px;object-fit:cover;border-radius:50%">
+    style="width:150px;height:150px;object-fit:cover;border-radius:50%"><div id="publicProfileFrameOverlay" class="jabzy-equipped-profile-frame public" aria-hidden="true"></div></div>
     <button id="adminDeleteProfilePhotoBtn" type="button" onclick="adminDeleteProfilePhoto()" style="display:none;width:auto;margin:8px auto;padding:6px 12px;border-radius:18px;background:#a83245;font-size:12px;">🗑️ Remove Photo</button>
 
     <div class="jabzy-official-name-row">
@@ -6334,6 +6334,7 @@ if(isOwnOfficialAdmin){
   if(!oldAvatar){const avatar=jabzyDefaultAvatarElement(data.username,"jabzy-profile-default-avatar");avatar.id="myDefaultAvatar";img.parentElement.insertBefore(avatar,img);}
 }
 }
+await applyEquippedProfileFrame(me.id,"myProfileFrameOverlay");
 
 // Load profile counts and the profile grid without mixing their results.
 const [followersResult,followingResult]=await Promise.all([
@@ -7082,6 +7083,8 @@ async function openPublicProfile(userId){
     if(!oldPublicAvatar){const avatar=jabzyDefaultAvatarElement(p.username,"jabzy-public-default-avatar");avatar.id="publicDefaultAvatar";photo.parentElement.insertBefore(avatar,photo);}
     else oldPublicAvatar.textContent=jabzyInitial(p.username);
   }
+
+  await applyEquippedProfileFrame(userId,"publicProfileFrameOverlay");
 
   const officialProfileName=(!officialAdminError&&isOfficialAdmin===true)?"JABZY OFFICIAL":(p.username||"User");
   document.getElementById("publicUsername").innerText=officialProfileName;
@@ -15559,6 +15562,18 @@ function renderProfileFrameArtwork(code){
  const pos=positions[code]||"0% 0%";
  return '<div role="img" aria-label="'+code+' premium profile frame" style="width:100%;height:100%;background-image:url(\'./assets/jabzy-profile-frames.webp\');background-size:300% 200%;background-position:'+pos+';background-repeat:no-repeat"></div>';
 }
+async function applyEquippedProfileFrame(userId,overlayId){
+ const overlay=document.getElementById(overlayId);if(!overlay)return;
+ overlay.style.display="none";overlay.style.backgroundImage="none";
+ if(!userId)return;
+ const {data,error}=await db.from("jabzy_profile_frame_inventory").select("frame_code").eq("user_id",userId).eq("is_equipped",true).maybeSingle();
+ if(error){console.warn("Equipped profile frame:",error.message);return;}
+ if(!data?.frame_code)return;
+ const positions={royal:"0% 0%",gold:"50% 0%",love:"100% 0%",moon_dream:"0% 100%",gaming_pro:"50% 100%",fairy_shine:"100% 100%"};
+ const pos=positions[data.frame_code];if(!pos)return;
+ overlay.style.backgroundImage="url('./assets/jabzy-profile-frames.webp?v=6b46dd5')";
+ overlay.style.backgroundSize="300% 200%";overlay.style.backgroundPosition=pos;overlay.style.backgroundRepeat="no-repeat";overlay.style.display="block";
+}
 async function openProfileFrameExchange(){
  const section=document.getElementById("profileFrameExchange");
  if(section)section.scrollIntoView({behavior:"smooth",block:"start"});
@@ -17174,6 +17189,15 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 </style>
 
 
+</style>
+<style id="jabzyEquippedProfileFrameStyle">
+#profileView .jabzy-profile-photo-column{position:relative!important;}
+#profileView .jabzy-profile-photo-frame-wrap{position:relative;width:108px;height:108px;flex:0 0 108px;display:flex;align-items:center;justify-content:center;}
+#profileView .jabzy-profile-photo-frame-wrap #myPhoto{position:relative;z-index:1;}
+.jabzy-equipped-profile-frame{display:none;position:absolute;z-index:2;pointer-events:none;width:112px;height:112px;left:50%;top:50%;transform:translate(-50%,-50%);}
+#publicProfileView .jabzy-public-photo-frame-wrap{position:relative;width:168px;height:168px;margin:0 auto;display:flex;align-items:center;justify-content:center;}
+#publicProfileView .jabzy-public-photo-frame-wrap #publicPhoto{position:relative;z-index:1;}
+#publicProfileView .jabzy-equipped-profile-frame.public{width:168px;height:168px;}
 </style>
 </body>
   </html>
