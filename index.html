@@ -1567,6 +1567,88 @@ body.light-theme .jabzy-search-arrow{color:#8e53ad}
 body.light-theme .jabzy-search-result{background:#fff;border-color:#e4d6eb;color:#39264a;box-shadow:0 3px 12px #59346a0c}
 body.light-theme .jabzy-search-result-copy small{color:#786585}
 body.light-theme .jabzy-search-empty{border-color:#ddcce6}
+
+/* JABZY GLOBAL SEARCH — premium reference-matched three-stage UI */
+#jabzySearchScreen{background:linear-gradient(155deg,#100b19,#1b1028 58%,#100b1c);color:#fff}
+.jabzy-search-topbar{height:auto;min-height:68px;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 9px;background:rgba(22,15,34,.88);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.jabzy-search-back{width:36px!important;height:36px!important;min-width:36px;border:0!important;border-radius:50%!important;background:transparent!important;color:#eee!important;font-size:25px!important}
+.jabzy-search-form{flex:1;min-width:0;height:44px;gap:7px;padding:3px 7px 3px 13px;border:1px solid #ffffff18;border-radius:999px;background:#24212e;box-shadow:0 5px 18px #0002}
+.jabzy-search-form>span{font-size:21px;color:#c6a0f1}
+.jabzy-search-form input{height:36px;padding:7px 2px!important;font-size:14px!important}
+.jabzy-search-form input::-webkit-search-cancel-button{display:none}
+.jabzy-search-clear,.jabzy-search-submit{display:grid;place-items:center;flex:0 0 30px;width:30px!important;height:30px!important;min-width:30px;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#c8bdd6!important;font-size:21px!important;line-height:1}
+.jabzy-search-submit{background:linear-gradient(135deg,#9458db,#7048bf)!important;color:#fff!important;font-size:20px!important}
+.jabzy-search-content{padding:15px 16px 34px;max-width:680px}
+.jabzy-search-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 1px 10px;font-size:14px}
+.jabzy-search-section-heading b{font-size:14px;font-weight:800;letter-spacing:.05px}
+.jabzy-search-section-heading>button{width:auto!important;margin:0!important;padding:5px 2px!important;background:transparent!important;color:#c39af1!important;font-size:11px!important;font-weight:750!important}
+.jabzy-search-for-you-heading{margin-top:25px}
+.jabzy-search-section-title{margin:15px 2px 9px;font-size:10px;font-weight:850;letter-spacing:1.1px;color:#a99bb8}
+.jabzy-search-results{display:flex;flex-direction:column;gap:3px}
+.jabzy-search-recent-list{display:flex;flex-direction:column;gap:2px}
+.jabzy-search-recent-row{display:flex;align-items:center;gap:11px;min-height:42px;padding:5px 3px;border:0;background:transparent;color:inherit;text-align:left}
+.jabzy-search-recent-row .recent-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#ffffff0b;color:#a99caf;font-size:15px}
+.jabzy-search-recent-row .recent-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.jabzy-search-recent-row .recent-delete{width:28px!important;min-width:28px;height:28px!important;margin:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:#8e8498!important;font-size:18px!important}
+.jabzy-search-result{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;margin:0;padding:8px 3px;border:0;border-bottom:1px solid #ffffff0d;border-radius:0;background:transparent;color:inherit;text-align:left}
+.jabzy-search-result img,.jabzy-search-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;object-fit:cover;background:#4a315c;display:grid;place-items:center}
+.jabzy-search-result-copy{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
+.jabzy-search-result-copy b{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.jabzy-search-result-copy small{font-size:11px;color:#b9afc4;overflow-wrap:anywhere}
+.jabzy-search-verified{color:#9c83ff;font-size:12px;margin-left:4px}
+.jabzy-search-follow{width:auto!important;min-width:78px;margin:0!important;padding:7px 12px!important;border-radius:999px!important;background:#7950c7!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
+.jabzy-search-follow.is-following{background:#ffffff12!important;border:1px solid #ffffff20!important;color:#d2c5e1!important}
+.jabzy-search-keywords{display:flex;flex-direction:column;gap:1px}
+.jabzy-search-keyword{display:flex;align-items:center;gap:12px;min-height:43px;padding:5px 4px;border:0;background:transparent;color:inherit;text-align:left;font-size:13px}
+.jabzy-search-keyword .keyword-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff0b;color:#bca0db;font-size:17px}
+.jabzy-search-tabs{position:sticky;top:0;z-index:3;display:flex;gap:8px;overflow-x:auto;padding:10px 0 11px;margin:0 -1px 5px;background:rgba(19,13,29,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);scrollbar-width:none}
+.jabzy-search-tabs::-webkit-scrollbar{display:none}
+.jabzy-search-tabs button{flex:0 0 auto;width:auto!important;min-width:58px;margin:0!important;padding:9px 16px!important;border:1px solid #ffffff16!important;border-radius:999px!important;background:#ffffff08!important;color:#c9bfd3!important;font-size:12px!important;font-weight:750!important}
+.jabzy-search-tabs button.active{border-color:transparent!important;background:linear-gradient(120deg,#9255d8,#7147bb)!important;color:#fff!important;box-shadow:0 5px 14px #7743bd35}
+.jabzy-search-profile-card{padding:5px 13px;border:1px solid #ffffff13;border-radius:16px;background:linear-gradient(145deg,#ffffff0c,#ffffff04);box-shadow:0 8px 22px #0002}
+.jabzy-search-profile-card .jabzy-search-result:last-child{border-bottom:0}
+.jabzy-search-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.jabzy-search-video-card{min-width:0;overflow:hidden;border:1px solid #ffffff12;border-radius:14px;background:#ffffff08}
+.jabzy-search-video-thumb{position:relative;display:block;width:100%;aspect-ratio:4/5;overflow:hidden;background:#30263e}
+.jabzy-search-video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.jabzy-search-video-thumb:after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:50%;background:#100b196e;color:#fff;font-size:14px;padding-left:2px}
+.jabzy-search-duration{position:absolute;right:8px;bottom:8px;padding:4px 6px;border-radius:6px;background:#08060bd9;color:#fff;font-size:10px;font-weight:800}
+.jabzy-search-video-copy{padding:9px}
+.jabzy-search-video-title{display:block;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;font-weight:800;line-height:1.35}
+.jabzy-search-video-meta{display:flex;align-items:center;gap:6px;margin-top:8px;color:#b9afc4;font-size:10px}
+.jabzy-search-video-meta img{width:21px;height:21px;border-radius:50%;object-fit:cover}
+.jabzy-search-post-list{display:flex;flex-direction:column;gap:9px}
+.jabzy-search-post{padding:13px;border:1px solid #ffffff13;border-radius:15px;background:#ffffff08}
+.jabzy-search-post-author{display:flex;align-items:center;gap:9px}
+.jabzy-search-post-author img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#45344f}
+.jabzy-search-post-author b{font-size:12px}
+.jabzy-search-post-author small{display:block;margin-top:2px;color:#a99eaf;font-size:10px}
+.jabzy-search-post-content{margin:10px 0 9px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.jabzy-search-post-media{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:11px;margin-top:9px}
+.jabzy-search-post-actions{display:flex;align-items:center;gap:17px;padding-top:8px;border-top:1px solid #ffffff10}
+.jabzy-search-post-actions button{width:auto!important;margin:0!important;padding:4px 0!important;background:transparent!important;color:#b9afc4!important;font-size:11px!important;font-weight:700!important}
+.jabzy-search-post-actions button.liked{color:#ff78ae!important}
+.jabzy-search-skeleton{height:58px;margin:7px 0;border-radius:13px;background:linear-gradient(90deg,#ffffff08 20%,#ffffff16 40%,#ffffff08 60%);background-size:220% 100%;animation:jabzySearchShimmer 1.25s linear infinite}
+@keyframes jabzySearchShimmer{to{background-position:-220% 0}}
+.jabzy-search-empty{padding:17px 12px;text-align:center;color:#bba9ca;font-size:12px}
+.jabzy-search-no-results{display:flex;flex-direction:column;align-items:center;gap:7px;padding:55px 18px;text-align:center}
+.jabzy-search-empty-art{width:72px;height:72px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#8d55d52b,#4c7dca18);color:#c49af4;font-size:39px}
+.jabzy-search-no-results b{font-size:15px}.jabzy-search-no-results small{color:#a99eaf;font-size:12px}
+.jabzy-search-load-more{padding:13px;text-align:center;color:#a99eaf;font-size:11px}
+body.light-theme #jabzySearchScreen{background:linear-gradient(155deg,#fff,#f5eef9 62%,#f0e8f7)!important;color:#30213d!important}
+body.light-theme .jabzy-search-topbar{background:#ffffffdc!important;border-color:#e8dced!important}
+body.light-theme .jabzy-search-form{background:#f8f4fb!important;border-color:#e4d7ec!important}
+body.light-theme .jabzy-search-form input{color:#30213d!important}
+body.light-theme .jabzy-search-form input::placeholder{color:#8c7a98}
+body.light-theme .jabzy-search-tabs{background:#ffffffdf}
+body.light-theme .jabzy-search-tabs button{background:#fff!important;border-color:#e8dced!important;color:#66536f!important}
+body.light-theme .jabzy-search-tabs button.active{background:linear-gradient(120deg,#9255d8,#7147bb)!important;color:#fff!important}
+body.light-theme .jabzy-search-profile-card,body.light-theme .jabzy-search-video-card,body.light-theme .jabzy-search-post{background:#fff;border-color:#e9deef;box-shadow:0 5px 16px #59346a0c}
+body.light-theme .jabzy-search-result{border-color:#eee5f2}
+body.light-theme .jabzy-search-result-copy small,body.light-theme .jabzy-search-video-meta,body.light-theme .jabzy-search-post-author small,body.light-theme .jabzy-search-post-actions button{color:#786585!important}
+body.light-theme .jabzy-search-post-actions{border-color:#eee5f2}
+body.light-theme .jabzy-search-recent-row .recent-icon,body.light-theme .jabzy-search-keyword .keyword-icon{background:#f0e7f5;color:#80529a}
+@media(max-width:360px){.jabzy-search-content{padding-left:13px;padding-right:13px}.jabzy-search-video-grid{gap:8px}.jabzy-search-tabs button{padding:8px 13px!important}}
 </style>
 <style id="jabzy-groups-premium-list-v2">
 #roomsScreen #jabzyRoomsHeader h2{display:flex!important;align-items:center!important;gap:9px!important}
@@ -2443,20 +2525,54 @@ body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong
 
 </div>
 
-<div id="jabzySearchScreen" aria-label="JABZY Search" style="display:none;">
+<div id="jabzySearchScreen" aria-label="JABZY Global Search" style="display:none;">
   <div class="jabzy-search-topbar">
-    <button type="button" onclick="closeJabzySearch()" aria-label="Back to Home" class="jabzy-search-back">←</button>
-    <div class="jabzy-search-title">Search JABZY</div><span class="jabzy-search-spacer"></span>
+    <button type="button" onclick="closeJabzySearch()" aria-label="Back" class="jabzy-search-back">←</button>
+    <form class="jabzy-search-form" role="search" onsubmit="event.preventDefault();submitJabzyGlobalSearch();">
+      <span aria-hidden="true">⌕</span>
+      <input id="jabzyPeopleSearchInput" type="search" placeholder="Search people, videos, posts..." autocomplete="off" enterkeyhint="search" oninput="scheduleJabzyPeopleSearch()">
+      <button type="button" id="jabzySearchClear" class="jabzy-search-clear hidden" aria-label="Clear search" onclick="clearJabzyGlobalSearch()">×</button>
+      <button type="submit" class="jabzy-search-submit" aria-label="Submit search">→</button>
+    </form>
   </div>
   <div class="jabzy-search-content">
-    <form class="jabzy-search-form" role="search" onsubmit="event.preventDefault();if(window.jabzySearchTimer)clearTimeout(window.jabzySearchTimer);searchJabzyPeople();">
-      <span aria-hidden="true">⌕</span><input id="jabzyPeopleSearchInput" type="search" placeholder="Search people, creators..." autocomplete="off" enterkeyhint="search" oninput="scheduleJabzyPeopleSearch()">
-    </form>
-    <div id="jabzyPeopleSearchResults" class="jabzy-search-results" aria-live="polite"><div class="jabzy-search-empty">Search by a person's username to find their profile.</div></div>
-    <div class="jabzy-search-section-title">Explore JABZY</div>
-    <button type="button" class="jabzy-search-explore" onclick="openJabzyDiscover()"><span class="jabzy-search-explore-icon">✧</span><span><b>Discover People</b><small>Find new people and profiles</small></span><span class="jabzy-search-arrow">›</span></button>
-    <button type="button" class="jabzy-search-explore" onclick="openJabzyDiscover()"><span class="jabzy-search-explore-icon">↗</span><span><b>Trending Creators</b><small>Explore popular creators</small></span><span class="jabzy-search-arrow">›</span></button>
-    <button type="button" class="jabzy-search-explore" onclick="openJabzyDiscover()"><span class="jabzy-search-explore-icon">♙</span><span><b>Suggested Users</b><small>Meet people in the JABZY community</small></span><span class="jabzy-search-arrow">›</span></button>
+    <section id="jabzySearchHomeState">
+      <div class="jabzy-search-section-heading"><b>Recent searches</b><button type="button" onclick="clearJabzyRecentSearches()">Clear all</button></div>
+      <div id="jabzyRecentSearches" class="jabzy-search-recent-list"></div>
+      <div class="jabzy-search-section-heading jabzy-search-for-you-heading"><b>For You</b><button type="button" onclick="loadJabzySearchForYou(true)">↻ Refresh</button></div>
+      <div id="jabzySearchForYou" class="jabzy-search-results"><div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div></div>
+    </section>
+    <section id="jabzySearchSuggestionState" class="hidden">
+      <div class="jabzy-search-section-title">PEOPLE</div>
+      <div id="jabzyPeopleSearchResults" class="jabzy-search-results" aria-live="polite"></div>
+      <div class="jabzy-search-section-title">SEARCH SUGGESTIONS</div>
+      <div id="jabzyKeywordSuggestions" class="jabzy-search-keywords"></div>
+    </section>
+    <section id="jabzySearchResultsState" class="hidden">
+      <div class="jabzy-search-tabs" id="jabzySearchCategoryTabs" role="tablist">
+        <button type="button" class="active" data-category="all" onclick="switchJabzySearchCategory('all')">All</button>
+        <button type="button" data-category="profiles" onclick="switchJabzySearchCategory('profiles')">Profiles</button>
+        <button type="button" data-category="videos" onclick="switchJabzySearchCategory('videos')">Videos</button>
+        <button type="button" data-category="posts" onclick="switchJabzySearchCategory('posts')">Posts</button>
+      </div>
+      <div id="jabzySearchAllResults">
+        <section id="jabzySearchTopProfilesSection">
+          <div class="jabzy-search-section-heading"><b>Top Profiles</b><button type="button" onclick="switchJabzySearchCategory('profiles')">See all →</button></div>
+          <div id="jabzySearchTopProfiles" class="jabzy-search-profile-card"></div>
+        </section>
+        <section id="jabzySearchVideosSection">
+          <div class="jabzy-search-section-heading"><b>Videos &amp; Reels</b><button type="button" onclick="switchJabzySearchCategory('videos')">See all →</button></div>
+          <div id="jabzySearchAllVideos" class="jabzy-search-video-grid"></div>
+        </section>
+        <section id="jabzySearchPostsSection">
+          <div class="jabzy-search-section-heading"><b>Posts</b><button type="button" onclick="switchJabzySearchCategory('posts')">See all →</button></div>
+          <div id="jabzySearchAllPosts" class="jabzy-search-post-list"></div>
+        </section>
+      </div>
+      <div id="jabzySearchCategoryResults" class="hidden"></div>
+      <div id="jabzySearchPaginationLoader" class="hidden"><div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div></div>
+      <div id="jabzySearchNoResults" class="hidden jabzy-search-no-results"><div class="jabzy-search-empty-art"><span>⌕</span></div><b>No results found</b><small>Try another name, keyword or hashtag.</small></div>
+    </section>
   </div>
 </div>
 
@@ -15175,52 +15291,110 @@ function handleJabzyAndroidBack(){
   window.addEventListener("pageshow",addBackGuard);
 })();;
 
-/* JABZY full-screen Search and Discover entry */
-let jabzySearchRequest=0;
+/* JABZY Global Multi-Category Search — three-stage experience */
+let jabzySearchRequest=0,jabzySearchCategory="all",jabzySearchPage=0,jabzySearchHasMore=false,jabzySearchLoadingMore=false,jabzySearchQuery="",jabzySearchResultsCache=null;
 window.jabzySearchTimer=null;
+const JABZY_SEARCH_RECENTS_KEY="jabzy_global_search_recent_v1";
+const JABZY_SEARCH_VISITED_KEY="jabzy_global_search_visited_v1";
+function jabzySearchRead(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}}
+function jabzySearchWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
+function jabzySearchEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function jabzySearchInitial(name){return String(name||"J").trim().charAt(0).toUpperCase()||"J";}
+function jabzySearchAvatar(url,name){return url?'<img src="'+jabzySearchEscape(url)+'" alt="" loading="lazy">':'<span class="jabzy-search-avatar">'+jabzySearchEscape(jabzySearchInitial(name))+'</span>';}
+function jabzySearchRecentAdd(value){const term=String(value||"").trim();if(!term)return;const next=[term,...jabzySearchRead(JABZY_SEARCH_RECENTS_KEY).filter(x=>String(x).toLowerCase()!==term.toLowerCase())].slice(0,8);jabzySearchWrite(JABZY_SEARCH_RECENTS_KEY,next);renderJabzyRecentSearches();}
+function jabzySearchVisitedAdd(profile){if(!profile?.id)return;const rows=[{id:profile.id,username:profile.username||"JABZY User",photo_url:profile.photo_url||""},...jabzySearchRead(JABZY_SEARCH_VISITED_KEY).filter(x=>x.id!==profile.id)].slice(0,6);jabzySearchWrite(JABZY_SEARCH_VISITED_KEY,rows);renderJabzyRecentSearches();}
+function renderJabzyRecentSearches(){
+ const box=document.getElementById("jabzyRecentSearches");if(!box)return;box.replaceChildren();
+ const terms=jabzySearchRead(JABZY_SEARCH_RECENTS_KEY),visited=jabzySearchRead(JABZY_SEARCH_VISITED_KEY);
+ if(!terms.length&&!visited.length){const empty=document.createElement("div");empty.className="jabzy-search-empty";empty.textContent="Your recent searches will appear here.";box.appendChild(empty);return;}
+ terms.forEach((term,index)=>{const row=document.createElement("div");row.className="jabzy-search-recent-row";const icon=document.createElement("span");icon.className="recent-icon";icon.textContent="◷";const label=document.createElement("button");label.type="button";label.className="recent-label";label.textContent=term;label.onclick=()=>{document.getElementById("jabzyPeopleSearchInput").value=term;submitJabzyGlobalSearch();};const del=document.createElement("button");del.type="button";del.className="recent-delete";del.textContent="×";del.setAttribute("aria-label","Delete recent search");del.onclick=()=>{const next=terms.filter((_,i)=>i!==index);jabzySearchWrite(JABZY_SEARCH_RECENTS_KEY,next);renderJabzyRecentSearches();};row.append(icon,label,del);box.appendChild(row);});
+ visited.forEach(profile=>{const row=document.createElement("div");row.className="jabzy-search-recent-row";const avatar=document.createElement("span");avatar.innerHTML=jabzySearchAvatar(profile.photo_url,profile.username);const label=document.createElement("button");label.type="button";label.className="recent-label";label.textContent=profile.username;label.onclick=()=>openPublicProfile(profile.id);const del=document.createElement("button");del.type="button";del.className="recent-delete";del.textContent="×";del.setAttribute("aria-label","Remove visited profile");del.onclick=()=>{jabzySearchWrite(JABZY_SEARCH_VISITED_KEY,visited.filter(x=>x.id!==profile.id));renderJabzyRecentSearches();};row.append(avatar,label,del);box.appendChild(row);});
+}
+function clearJabzyRecentSearches(){jabzySearchWrite(JABZY_SEARCH_RECENTS_KEY,[]);jabzySearchWrite(JABZY_SEARCH_VISITED_KEY,[]);renderJabzyRecentSearches();}
+function setJabzySearchState(state){["jabzySearchHomeState","jabzySearchSuggestionState","jabzySearchResultsState"].forEach(id=>document.getElementById(id)?.classList.toggle("hidden",id!=="jabzySearch"+state+"State"));}
+function updateJabzySearchClear(){const input=document.getElementById("jabzyPeopleSearchInput"),clear=document.getElementById("jabzySearchClear");if(clear)clear.classList.toggle("hidden",!(input?.value||"").length);}
+async function loadJabzySearchForYou(refresh=false){
+ const box=document.getElementById("jabzySearchForYou");if(!box)return;if(!refresh&&box.dataset.loaded==="1")return;
+ box.innerHTML='<div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div>';
+ try{const {data,error}=await db.functions.invoke("global-search",{body:{action:"suggestions",query:""}});if(error)throw error;box.replaceChildren();const people=(data?.profiles||[]).slice(0,4);
+ if(!people.length){box.innerHTML='<div class="jabzy-search-empty">Discover people and creators on JABZY.</div>';return;}
+ people.forEach(p=>{const row=document.createElement("button");row.type="button";row.className="jabzy-search-result";row.innerHTML=jabzySearchAvatar(p.photo_url,p.username)+'<span class="jabzy-search-result-copy"><b>'+jabzySearchEscape(p.username||"JABZY User")+(p.is_creator?' <span class="jabzy-search-verified">✦</span>':'')+'</b><small>'+(p.is_creator?"Creator on JABZY":"Suggested for you")+'</small></span><span class="jabzy-search-arrow">›</span>';row.onclick=()=>{jabzySearchVisitedAdd(p);openPublicProfile(p.id);};box.appendChild(row);});box.dataset.loaded="1";
+ }catch(e){console.warn("JABZY search suggestions:",e);box.innerHTML='<div class="jabzy-search-empty">Suggestions could not load. Pull to refresh.</div>';}
+}
 function scheduleJabzyPeopleSearch(){
- if(window.jabzySearchTimer)clearTimeout(window.jabzySearchTimer);
- const input=document.getElementById("jabzyPeopleSearchInput"),results=document.getElementById("jabzyPeopleSearchResults");
- const term=(input?.value||"").trim().replace(/^@/,"");
- jabzySearchRequest++;
- if(!results)return;
- if(term.length<2){results.innerHTML='<div class="jabzy-search-empty">Type at least 2 letters to search.</div>';return;}
- results.innerHTML='<div class="jabzy-search-empty">Searching JABZY users…</div>';
- window.jabzySearchTimer=setTimeout(()=>searchJabzyPeople(),350);
+ if(window.jabzySearchTimer)clearTimeout(window.jabzySearchTimer);const input=document.getElementById("jabzyPeopleSearchInput");updateJabzySearchClear();const term=(input?.value||"").trim();jabzySearchRequest++;
+ if(!term){setJabzySearchState("Home");return;}setJabzySearchState("Suggestion");
+ const people=document.getElementById("jabzyPeopleSearchResults"),keywords=document.getElementById("jabzyKeywordSuggestions");
+ if(people)people.innerHTML='<div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div>';
+ if(keywords)keywords.innerHTML='<div class="jabzy-search-skeleton" style="height:40px"></div>';
+ window.jabzySearchTimer=setTimeout(()=>loadJabzySearchSuggestions(term),300);
 }
+async function loadJabzySearchSuggestions(term){
+ const request=jabzySearchRequest;try{const {data,error}=await db.functions.invoke("global-search",{body:{action:"suggestions",query:term}});if(error)throw error;if(request!==jabzySearchRequest)return;
+ const people=document.getElementById("jabzyPeopleSearchResults"),keywords=document.getElementById("jabzyKeywordSuggestions");people.replaceChildren();keywords.replaceChildren();
+ const profiles=data?.profiles||[];if(!profiles.length)people.innerHTML='<div class="jabzy-search-empty">No matching profiles yet.</div>';
+ profiles.forEach(p=>{const row=document.createElement("button");row.type="button";row.className="jabzy-search-result";row.innerHTML=jabzySearchAvatar(p.photo_url,p.username)+'<span class="jabzy-search-result-copy"><b>'+jabzySearchEscape(p.username||"JABZY User")+(p.is_creator?' <span class="jabzy-search-verified">✦</span>':'')+'</b><small>'+(p.is_creator?"Creator on JABZY":jabzySearchEscape(p.bio||"JABZY member"))+'</small></span><span class="jabzy-search-arrow">›</span>';row.onclick=()=>{jabzySearchVisitedAdd(p);openPublicProfile(p.id);};people.appendChild(row);});
+ const tags=data?.keywords||[];if(!tags.length)keywords.innerHTML='<div class="jabzy-search-empty">Press enter to search all categories.</div>';
+ tags.forEach(tag=>{const row=document.createElement("button");row.type="button";row.className="jabzy-search-keyword";row.innerHTML='<span class="keyword-icon">⌕</span><span>#'+jabzySearchEscape(tag.value)+'</span><span class="jabzy-search-arrow" style="margin-left:auto">↗</span>';row.onclick=()=>{document.getElementById("jabzyPeopleSearchInput").value=tag.value;submitJabzyGlobalSearch();};keywords.appendChild(row);});
+ }catch(e){console.warn("JABZY live suggestions:",e);if(request===jabzySearchRequest){document.getElementById("jabzyPeopleSearchResults").innerHTML='<div class="jabzy-search-empty">Suggestions unavailable. Try again.</div>';}}
+}
+function clearJabzyGlobalSearch(){const input=document.getElementById("jabzyPeopleSearchInput");if(input){input.value="";input.focus();}jabzySearchRequest++;if(window.jabzySearchTimer)clearTimeout(window.jabzySearchTimer);updateJabzySearchClear();setJabzySearchState("Home");}
 function openJabzySearch(){
- pauseHomeFeedVideos();
- const screen=document.getElementById("jabzySearchScreen");if(!screen)return;
- const sourceTabs=["home","discover","likes","matches","friends","chats","rooms","notifications"];
- jabzySearchReturnTab=sourceTabs.find(tab=>{const el=document.getElementById(tab+"Screen");return el&&getComputedStyle(el).display!=="none";})||"home";
+ pauseHomeFeedVideos();const screen=document.getElementById("jabzySearchScreen");if(!screen)return;
+ const sourceTabs=["home","discover","likes","matches","friends","chats","rooms","notifications"];jabzySearchReturnTab=sourceTabs.find(tab=>{const el=document.getElementById(tab+"Screen");return el&&getComputedStyle(el).display!=="none";})||"home";
  screen.style.display="block";const nav=document.querySelector(".bottom-nav");if(nav)nav.style.display="none";
- const input=document.getElementById("jabzyPeopleSearchInput");if(input){input.value="";setTimeout(()=>input.focus(),80);}
- const results=document.getElementById("jabzyPeopleSearchResults");if(results)results.innerHTML='<div class="jabzy-search-empty">Search by a person\'s username to find their profile.</div>';
+ const input=document.getElementById("jabzyPeopleSearchInput");if(input){input.value="";setTimeout(()=>input.focus(),90);}updateJabzySearchClear();setJabzySearchState("Home");renderJabzyRecentSearches();loadJabzySearchForYou(true);
 }
-function closeJabzySearch(){const screen=document.getElementById("jabzySearchScreen");if(screen)screen.style.display="none";const nav=document.querySelector(".bottom-nav");if(nav)nav.style.display="flex";}
+function closeJabzySearch(){const screen=document.getElementById("jabzySearchScreen");if(screen)screen.style.display="none";const nav=document.querySelector(".bottom-nav");if(nav)nav.style.display="flex";if(window.jabzySearchTimer)clearTimeout(window.jabzySearchTimer);jabzySearchRequest++;}
 function openJabzyDiscover(){closeJabzySearch();showTab("discover");}
-async function searchJabzyPeople(){
- const input=document.getElementById("jabzyPeopleSearchInput"),results=document.getElementById("jabzyPeopleSearchResults");
- const term=(input?.value||"").trim().replace(/^@/,"");if(!results)return;
- if(term.length<2){jabzySearchRequest++;results.innerHTML='<div class="jabzy-search-empty">Type at least 2 letters to search.</div>';return;}
- const request=++jabzySearchRequest;results.innerHTML='<div class="jabzy-search-empty">Searching JABZY users…</div>';
- try{
-  const {data,error}=await db.from("profiles").select("id,username,photo_url,bio").ilike("username","%"+term+"%").limit(25);
-  if(request!==jabzySearchRequest)return;if(error)throw error;results.replaceChildren();
-  if(!data?.length){results.innerHTML='<div class="jabzy-search-empty">No users found. Try another username.</div>';return;}
-  data.forEach(profile=>{
-   const row=document.createElement("button");row.type="button";row.className="jabzy-search-result";
-   const avatar=profile.photo_url?document.createElement("img"):document.createElement("span");
-   if(profile.photo_url){avatar.src=profile.photo_url;avatar.alt="";}else{avatar.className="jabzy-search-avatar";avatar.textContent="👤";}
-   const copy=document.createElement("span");copy.className="jabzy-search-result-copy";
-   const name=document.createElement("b");name.textContent=profile.username||"JABZY User";
-   const bio=document.createElement("small");bio.textContent=profile.bio||"View profile";
-   copy.append(name,bio);row.append(avatar,copy);
-   row.addEventListener("click",()=>{openPublicProfile(profile.id);});results.appendChild(row);
-  });
- }catch(error){console.error("JABZY people search:",error);if(request===jabzySearchRequest)results.innerHTML='<div class="jabzy-search-empty">Search could not load. Please try again.</div>';}
+async function submitJabzyGlobalSearch(){
+ if(window.jabzySearchTimer)clearTimeout(window.jabzySearchTimer);const input=document.getElementById("jabzyPeopleSearchInput"),term=(input?.value||"").trim();if(term.length<1)return;
+ jabzySearchQuery=term;jabzySearchRecentAdd(term);jabzySearchCategory="all";jabzySearchPage=0;jabzySearchHasMore=false;jabzySearchResultsCache=null;setJabzySearchState("Results");
+ document.querySelectorAll("#jabzySearchCategoryTabs button").forEach(b=>b.classList.toggle("active",b.dataset.category==="all"));
+ document.getElementById("jabzySearchAllResults").classList.remove("hidden");document.getElementById("jabzySearchCategoryResults").classList.add("hidden");document.getElementById("jabzySearchNoResults").classList.add("hidden");
+ ["jabzySearchTopProfiles","jabzySearchAllVideos","jabzySearchAllPosts"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div>';});
+ const {data,error}=await db.functions.invoke("global-search",{body:{action:"results",query:term,category:"all",page:0,limit:8}});
+ if(error){console.error("JABZY global search:",error);document.getElementById("jabzySearchNoResults").classList.remove("hidden");return;}
+ jabzySearchResultsCache=data||{};renderJabzySearchAll(data||{});document.getElementById("jabzySearchScreen").scrollTop=0;
 }
-
+function renderJabzySearchAll(data){
+ const profiles=data.profiles||[],videos=data.videos||[],posts=data.posts||[];
+ renderJabzySearchProfiles(profiles.slice(0,3),document.getElementById("jabzySearchTopProfiles"),true);
+ renderJabzySearchVideos(videos,document.getElementById("jabzySearchAllVideos"));
+ renderJabzySearchPosts(posts,document.getElementById("jabzySearchAllPosts"));
+ const has=profiles.length||videos.length||posts.length;document.getElementById("jabzySearchNoResults").classList.toggle("hidden",!!has);
+ ["jabzySearchTopProfilesSection","jabzySearchVideosSection","jabzySearchPostsSection"].forEach((id,i)=>document.getElementById(id).classList.toggle("hidden",![profiles.length,videos.length,posts.length][i]));
+}
+function renderJabzySearchProfiles(profiles,box,showFollow=true){
+ if(!box)return;box.replaceChildren();if(!profiles.length){box.innerHTML='<div class="jabzy-search-empty">No matching profiles.</div>';return;}
+ profiles.forEach(p=>{const row=document.createElement("div");row.className="jabzy-search-result";const open=document.createElement("button");open.type="button";open.className="jabzy-search-profile-open";open.innerHTML=jabzySearchAvatar(p.photo_url,p.username)+'<span class="jabzy-search-result-copy"><b>'+jabzySearchEscape(p.username||"JABZY User")+(p.is_creator?' <span class="jabzy-search-verified">✦</span>':'')+'</b><small>'+(p.is_creator?"Creator on JABZY":jabzySearchEscape(p.bio||"JABZY member"))+'</small></span>';open.onclick=()=>{jabzySearchVisitedAdd(p);openPublicProfile(p.id);};row.appendChild(open);
+ if(showFollow&&me&&p.id!==me.id){const follow=document.createElement("button");follow.type="button";follow.className="jabzy-search-follow"+(p.is_following?" is-following":"");follow.textContent=p.is_following?"Following":"Follow";follow.onclick=async()=>{follow.disabled=true;await toggleFollow(p.id,follow);const now=follow.textContent.toLowerCase().includes("following");follow.textContent=now?"Following":"Follow";follow.classList.toggle("is-following",now);follow.disabled=false;};row.appendChild(follow);}box.appendChild(row);});
+}
+function jabzySearchDuration(seconds){const n=Math.max(0,Number(seconds)||0);return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");}
+function renderJabzySearchVideos(videos,box){
+ if(!box)return;box.replaceChildren();if(!videos.length){box.innerHTML='<div class="jabzy-search-empty">No matching videos.</div>';return;}
+ videos.forEach(v=>{const card=document.createElement("article");card.className="jabzy-search-video-card";const thumb=document.createElement("button");thumb.type="button";thumb.className="jabzy-search-video-thumb";const image=v.thumbnail_url||"";thumb.innerHTML=(image?'<img src="'+jabzySearchEscape(image)+'" alt="" loading="lazy">':'')+'<span class="jabzy-search-duration">'+jabzySearchDuration(v.duration_seconds)+'</span>';thumb.onclick=()=>{showTab("reels");setTimeout(()=>{const target=document.querySelector('#jabzyReelsFeed [data-reel-id="'+String(v.id).replace(/"/g,"")+'"]');target?.scrollIntoView({behavior:"smooth",block:"start"});},900);};const copy=document.createElement("div");copy.className="jabzy-search-video-copy";const title=document.createElement("div");title.className="jabzy-search-video-title";title.textContent=v.caption||"JABZY Reel";const meta=document.createElement("div");meta.className="jabzy-search-video-meta";meta.innerHTML=jabzySearchAvatar(v.creator?.photo_url,v.creator?.username)+'<span>'+jabzySearchEscape(v.creator?.username||"JABZY Creator")+' · '+(Number(v.like_count)||0)+' likes</span>';copy.append(title,meta);card.append(thumb,copy);box.appendChild(card);});
+}
+function renderJabzySearchPosts(posts,box){
+ if(!box)return;box.replaceChildren();if(!posts.length){box.innerHTML='<div class="jabzy-search-empty">No matching posts.</div>';return;}
+ posts.forEach(p=>{const card=document.createElement("article");card.className="jabzy-search-post";card.dataset.postId=p.id;const author=document.createElement("div");author.className="jabzy-search-post-author";author.innerHTML=jabzySearchAvatar(p.author?.photo_url,p.author?.username)+'<span><b>'+jabzySearchEscape(p.author?.username||"JABZY Member")+'</b><small>'+new Date(p.created_at).toLocaleDateString()+'</small></span>';author.onclick=()=>p.author?.id&&openPublicProfile(p.author.id);const body=document.createElement("div");body.className="jabzy-search-post-content";body.textContent=p.content||p.topic||"";card.append(author,body);if(p.media_url){const media=p.media_type==="video"?document.createElement("video"):document.createElement("img");media.className="jabzy-search-post-media";media.src=p.media_url;if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true;}card.appendChild(media);}const actions=document.createElement("div");actions.className="jabzy-search-post-actions";const like=document.createElement("button");like.type="button";like.className=p.liked?"liked":"";like.textContent=(p.liked?"♥ ":"♡ ")+(p.like_count||0);like.onclick=async()=>{if(!me){appStatus("Please login to like posts.");return;}like.disabled=true;const was=like.classList.contains("liked");const next=!was;like.classList.toggle("liked",next);like.textContent=(next?"♥ ":"♡ ")+Math.max(0,(Number(p.like_count)||0)+(next?1:-1));try{if(next){const {error}=await db.from("post_likes").insert({post_id:p.id,user_id:me.id});if(error&&error.code!=="23505")throw error;}else{const {error}=await db.from("post_likes").delete().eq("post_id",p.id).eq("user_id",me.id);if(error)throw error;}p.liked=next;p.like_count=Math.max(0,(Number(p.like_count)||0)+(next?1:-1));}catch(e){p.liked=was;like.classList.toggle("liked",was);like.textContent=(was?"♥ ":"♡ ")+(p.like_count||0);appStatus(e.message||"Like update nahi hua.");}finally{like.disabled=false;}};const comments=document.createElement("button");comments.type="button";comments.textContent="◯ "+(p.comment_count||0)+" Comments";comments.onclick=()=>openJabzySearchPostComments(p);actions.append(like,comments);card.appendChild(actions);box.appendChild(card);});
+}
+async function openJabzySearchPostComments(post){
+ if(!me){appStatus("Please login to view comments.");return;}let modal=document.getElementById("jabzySearchCommentsModal");if(modal)modal.remove();modal=document.createElement("div");modal.id="jabzySearchCommentsModal";modal.style.cssText="position:fixed;inset:0;z-index:100180;background:#080611b8;display:flex;align-items:flex-end;justify-content:center;padding:0;";const panel=document.createElement("div");panel.style.cssText="width:100%;max-width:620px;max-height:76dvh;overflow:auto;padding:17px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--jabzy-search-panel,#21172e);color:inherit;";panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:12px">Comments<button type="button" style="width:34px!important;height:34px!important;padding:0!important;margin:0!important;border-radius:50%!important;background:#ffffff12!important" onclick="document.getElementById(\'jabzySearchCommentsModal\')?.remove()">×</button></div><div id="jabzySearchCommentsList" style="min-height:80px"></div><form id="jabzySearchCommentForm" style="display:flex;gap:8px;margin-top:12px"><input id="jabzySearchCommentInput" placeholder="Write a comment..." style="flex:1;min-width:0;margin:0"><button type="submit" style="width:76px!important;margin:0!important;padding:10px!important">Send</button></form>';modal.appendChild(panel);modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});document.body.appendChild(modal);const list=panel.querySelector("#jabzySearchCommentsList");const {data,error}=await db.from("post_comments").select("id,user_id,comment,created_at").eq("post_id",post.id).order("created_at",{ascending:true}).limit(40);if(error){list.textContent="Comments could not load.";return;}if(!data?.length){list.textContent="No comments yet. Start the conversation."; }else{const ids=[...new Set(data.map(x=>x.user_id))];const {data:people}=await db.from("profiles").select("id,username,photo_url").in("id",ids);const map=new Map((people||[]).map(x=>[x.id,x]));list.replaceChildren();data.forEach(c=>{const p=map.get(c.user_id)||{};const row=document.createElement("div");row.style.cssText="display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #ffffff14;font-size:12px";row.innerHTML=jabzySearchAvatar(p.photo_url,p.username)+'<span><b>'+jabzySearchEscape(p.username||"JABZY User")+'</b><br>'+jabzySearchEscape(c.comment)+'</span>';list.appendChild(row);});}panel.querySelector("#jabzySearchCommentForm").onsubmit=async e=>{e.preventDefault();const input=panel.querySelector("#jabzySearchCommentInput"),value=input.value.trim();if(!value)return;const {error}=await db.from("post_comments").insert({post_id:post.id,user_id:me.id,comment:value});if(error){appStatus(error.message);return;}input.value="";openJabzySearchPostComments(post);};
+}
+async function switchJabzySearchCategory(category){
+ jabzySearchCategory=category;jabzySearchPage=0;jabzySearchHasMore=false;jabzySearchLoadingMore=false;document.querySelectorAll("#jabzySearchCategoryTabs button").forEach(b=>b.classList.toggle("active",b.dataset.category===category));
+ const all=document.getElementById("jabzySearchAllResults"),dedicated=document.getElementById("jabzySearchCategoryResults");all.classList.toggle("hidden",category!=="all");dedicated.classList.toggle("hidden",category==="all");document.getElementById("jabzySearchNoResults").classList.add("hidden");
+ if(category==="all"){renderJabzySearchAll(jabzySearchResultsCache||{});return;}
+ dedicated.innerHTML='<div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div>';await loadJabzySearchCategoryPage(true);
+}
+async function loadJabzySearchCategoryPage(reset=false){
+ if(jabzySearchLoadingMore)return;jabzySearchLoadingMore=true;const loader=document.getElementById("jabzySearchPaginationLoader");if(!reset)loader.classList.remove("hidden");
+ try{const page=reset?0:jabzySearchPage+1;const {data,error}=await db.functions.invoke("global-search",{body:{action:"results",query:jabzySearchQuery,category:jabzySearchCategory,page,limit:10}});if(error)throw error;const box=document.getElementById("jabzySearchCategoryResults");if(reset)box.replaceChildren();if(jabzySearchCategory==="profiles")renderJabzySearchProfiles(data?.profiles||[],box,true);if(jabzySearchCategory==="videos")renderJabzySearchVideos(data?.videos||[],box);if(jabzySearchCategory==="posts")renderJabzySearchPosts(data?.posts||[],box);if(!reset){const holder=box.querySelector(".jabzy-search-load-more");holder?.remove();}jabzySearchPage=page;jabzySearchHasMore=!!data?.hasMore;if(jabzySearchHasMore){const more=document.createElement("div");more.className="jabzy-search-load-more";more.textContent="Scroll for more";box.appendChild(more);}if(reset&&!box.children.length)document.getElementById("jabzySearchNoResults").classList.remove("hidden");else document.getElementById("jabzySearchNoResults").classList.add("hidden");
+ }catch(e){console.error("JABZY category search:",e);document.getElementById("jabzySearchCategoryResults").innerHTML='<div class="jabzy-search-empty">Could not load this category. Please try again.</div>';}finally{jabzySearchLoadingMore=false;loader.classList.add("hidden");}
+}
+function scheduleJabzySearchPagination(){const screen=document.getElementById("jabzySearchScreen");if(!screen||screen.style.display==="none"||jabzySearchCategory==="all"||!jabzySearchHasMore||jabzySearchLoadingMore)return;if(screen.scrollTop+screen.clientHeight>=screen.scrollHeight-220)loadJabzySearchCategoryPage(false);}
+document.getElementById("jabzySearchScreen")?.addEventListener("scroll",scheduleJabzySearchPagination,{passive:true});
 let selectedRoomGift = null;
 let roomGiftsChannel = null;
 const ROOM_GIFT_CATALOG = {
