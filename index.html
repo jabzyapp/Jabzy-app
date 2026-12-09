@@ -3699,11 +3699,27 @@ box-sizing:border-box;
 </div>
   
 
-<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js"></script>
 <script>
 const SUPABASE_URL="https://rpgclomsjxvwhuwusvii.supabase.co";
 const SUPABASE_KEY="sb_publishable_J8LnRDjy_18IaAVxKeq6OQ_BJFFzrXB";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function loadJabzyAgoraSdk(){
+  if(window.AgoraRTC)return Promise.resolve(window.AgoraRTC);
+  if(window.jabzyAgoraSdkPromise)return window.jabzyAgoraSdkPromise;
+  window.jabzyAgoraSdkPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js";
+    script.async=true;
+    script.onload=()=>{
+      if(window.AgoraRTC)resolve(window.AgoraRTC);
+      else{window.jabzyAgoraSdkPromise=null;reject(new Error("Agora SDK load nahi hua."));}
+    };
+    script.onerror=()=>{window.jabzyAgoraSdkPromise=null;reject(new Error("Agora SDK load nahi hua. Internet connection check karein."));};
+    document.head.appendChild(script);
+  });
+  return window.jabzyAgoraSdkPromise;
+}
 
 async function getAgoraToken(roomId) {
   const { data: { session }, error } = await db.auth.getSession();
@@ -11848,7 +11864,7 @@ async function startRoomVoice(){
   if(!currentJoinedRoom||!me)return;
   await stopRoomVoice();
   try{
-    if(!window.AgoraRTC)throw new Error("Agora SDK load nahi hua. Internet connection check karein.");
+    await loadJabzyAgoraSdk();
     const roomId=currentJoinedRoom.id;
     const tokenData=await getAgoraToken(roomId);
     if(currentJoinedRoom?.id!==roomId)return;
