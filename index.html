@@ -2294,11 +2294,11 @@ body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong
       <h2 style="margin:0;font-size:27px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#ff62b0,#b68aff);-webkit-background-clip:text;color:transparent;">💗 JABZY</h2>
       <p style="margin:3px 0 0;font-size:11px;color:#cbb8df;">Your world. Your people. ❤️</p>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button type="button" onclick="openJabzySearch()" aria-label="Search JABZY" title="Search" style="width:34px;height:34px;padding:0;margin:0;border-radius:11px;background:#281b38;border:1px solid #8055a0;color:white;font-size:16px;display:flex;align-items:center;justify-content:center;">⌕</button>
-      <button type="button" onclick="openDailyRewards()" aria-label="Daily Rewards" style="width:42px;height:42px;padding:0;margin:0;border-radius:14px;background:linear-gradient(135deg,#49305f,#2a1a3b);border:1px solid #a477c5;color:white;font-size:21px;box-shadow:0 0 14px #b45be733;">🎁</button>
-      <button type="button" onclick="openNotifications()" class="notification-bell" style="width:auto;padding:9px 12px;margin:0;border-radius:14px;background:#281b38;border:1px solid #69427f;color:white;">🔔 <span id="notificationCountHome">0</span></button>
-      <button type="button" onclick="showTab('profile')" style="width:39px;height:39px;padding:5px;margin:0;border-radius:50%;background:linear-gradient(135deg,#ff55a8,#8b55e9);border:0;">⚙️</button>
+    <div class="jabzy-home-header-actions">
+      <button type="button" onclick="openJabzySearch()" aria-label="Search JABZY" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
+      <button type="button" onclick="openDailyRewards()" aria-label="Daily Rewards" title="Daily Rewards">🎁</button>
+      <button type="button" onclick="openNotifications()" class="notification-bell" aria-label="Notifications" title="Notifications"><span id="notificationCountHome" style="display:none">0</span></button>
+      <button type="button" onclick="showTab('profile')" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9L16 20.5h-2.8l-.3-1.8a8 8 0 0 1-1.8-.6l-1.6.9-2-2 1-1.6a8 8 0 0 1-.6-1.8L6 13.3v-2.8l1.8-.3a8 8 0 0 1 .7-1.7l-.9-1.6 2-2 1.6.9a8 8 0 0 1 1.8-.6L13.3 3h2.8l.3 1.8a8 8 0 0 1 1.7.7l1.6-.9 2 2-.9 1.6a8 8 0 0 1 .6 1.8l1.8.3v2.8l-1.8.3a8 8 0 0 1-.7 1.6Z"></path></svg></button>
     </div>
   </div>
 
@@ -3841,7 +3841,7 @@ box.appendChild(item);
       .in("id",unread);
   }
 
-  ["Discover","Matches","Chats"].forEach(name=>{
+  ["Home","Discover","Matches","Chats"].forEach(name=>{
     const count=document.getElementById("notificationCount"+name);
     if(count) count.textContent="0";
   });
@@ -5373,7 +5373,7 @@ function renderJabzyVideoCategories(){
   topics.forEach(topic=>{
     const chip=document.createElement("button");chip.type="button";chip.textContent=topic;
     const active=jabzyActiveHomeTopic===topic;chip.className="jabzy-home-category-chip"+(active?" active":"");chip.setAttribute("aria-pressed",active?"true":"false");
-    chip.style.cssText="display:inline-flex;flex:0 0 auto;flex-shrink:0;align-items:center;justify-content:center;width:auto;max-width:none;min-width:max-content;padding:8px 16px;border-radius:999px;border:1px solid "+(active?"#9333ea":"#44384f")+";background:"+(active?"linear-gradient(110deg,#9333ea,#7c3aed)":"#292333")+";color:"+(active?"#fff":"#eee7f4")+";font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;";
+    chip.style.cssText="display:inline-flex;flex:0 0 auto;flex-shrink:0;align-items:center;justify-content:center;width:auto;max-width:none;min-width:max-content;height:27px;min-height:27px;max-height:27px;margin:0;padding:0 9px;border-radius:999px;border:1px solid "+(active?"#9333ea":"#44384f")+";background:"+(active?"linear-gradient(110deg,#9333ea,#7c3aed)":"#292333")+";color:"+(active?"#fff":"#eee7f4")+";font-size:11px;font-weight:700;line-height:1;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;";
     chip.onclick=()=>{if(jabzyActiveHomeTopic===topic)return;jabzyActiveHomeTopic=topic;renderJabzyVideoCategories();loadHomePosts();};
     bar.appendChild(chip);
   });
@@ -5533,7 +5533,7 @@ async function loadHomePosts(){
     }else if(post.content){const body=document.createElement("p");body.textContent=post.content;body.className="jabzy-post-caption";body.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.5;margin:8px 0 12px;";card.appendChild(body);}
     if(post.media_url){
       const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const media=document.createElement(post.media_type==="video"?"video":"img");media.src=mediaUrl;
-      media.style.cssText="display:block;width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#100b1c;";
+      media.style.cssText="display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:14px;background:#100b1c;margin:8px 0 12px;";
       if(post.media_type==="video"){media.controls=true;media.playsInline=true;}
       else media.alt="JABZY post image";
       card.appendChild(media);
@@ -19065,3 +19065,53 @@ body.light-theme #jabzyNoLiveRooms .jabzy-empty-description{color:#786585!import
 })();
 </script>
 
+
+<style id="jabzy-approved-home-polish-20261210">
+/* Exact compact home-header/category/media polish approved in the conversation. */
+#homeScreen .jabzy-home-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto;}
+#homeScreen .jabzy-home-header-actions>button{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;
+  height:36px!important;min-height:36px!important;max-height:36px!important;
+  margin:0!important;padding:0!important;border:1px solid #69427f!important;border-radius:11px!important;
+  background:#281b38!important;color:#f7eaff!important;box-shadow:none!important;
+  font-size:17px!important;line-height:1!important;
+}
+#homeScreen .jabzy-home-header-actions>button svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#homeScreen .jabzy-home-header-actions .notification-bell{gap:0!important;}
+#homeScreen .jabzy-home-header-actions .notification-bell .jabzy-line-icon{width:18px;height:18px;flex:0 0 18px;}
+#homeScreen .jabzy-home-header-actions #notificationCountHome,
+#discoverScreen .notification-bell #notificationCountDiscover{
+  position:absolute!important;top:-5px!important;right:-5px!important;z-index:2;
+  min-width:16px;height:16px;padding:0 4px!important;display:none;
+  align-items:center;justify-content:center;border:1.5px solid #171020;border-radius:999px;
+  background:#ec4899;color:#fff;font-size:9px!important;font-weight:800;line-height:1!important;
+}
+#jabzyVideoCategories{
+  gap:5px!important;padding:3px 24px 7px 10px!important;margin:0 -10px 8px!important;
+  scroll-padding-inline:10px;scrollbar-width:none;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;position:relative;
+}
+#jabzyVideoCategories::-webkit-scrollbar{display:none}
+#homeScreen #jabzyVideoCategories button.jabzy-home-category-chip{
+  height:27px!important;min-height:27px!important;max-height:27px!important;
+  padding:0 9px!important;margin:0!important;font-size:11px!important;line-height:1!important;
+  white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;
+  flex:0 0 auto!important;
+}
+#jabzyVideoCategories::after{
+  content:"›";position:sticky;right:0;z-index:3;flex:0 0 17px;width:17px;height:27px;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:2px;margin-left:-22px;
+  color:#c4a5fd;font-size:18px;font-weight:700;line-height:1;
+  background:linear-gradient(90deg,transparent,rgba(16,11,25,.96) 68%);
+  pointer-events:none;
+}
+#homeScreen #homeFeed img{object-fit:cover!important;}
+#homeScreen #homeFeed .jabzy-post-caption{margin:10px 0 12px!important;padding:0 2px!important;}
+body.light-theme #homeScreen .jabzy-home-header-actions>button{
+  background:#f1e8f7!important;border-color:#dfcfe8!important;color:#654579!important;
+}
+body.light-theme #homeScreen .jabzy-home-header-actions #notificationCountHome,
+body.light-theme #discoverScreen .notification-bell #notificationCountDiscover{border-color:#fff;}
+body.light-theme #jabzyVideoCategories::after{color:#8954bd;background:linear-gradient(90deg,transparent,rgba(250,247,252,.97) 68%);}
+</style>
