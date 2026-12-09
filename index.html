@@ -19109,3 +19109,24 @@ body.light-theme #homeScreen .jabzy-home-header-actions #notificationCountHome,
 body.light-theme #discoverScreen .notification-bell #notificationCountDiscover{border-color:#fff;}
 body.light-theme #jabzyVideoCategories::after{color:#8954bd;background:linear-gradient(90deg,transparent,rgba(250,247,252,.97) 68%);}
 </style>
+
+<style id="jabzy-bottom-nav-viewport-fix">
+/* Keep primary navigation anchored to the device viewport, outside feed scrolling. */
+body>.bottom-nav{
+  position:fixed!important;left:12px!important;right:12px!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  width:auto!important;max-width:560px!important;margin:0 auto!important;
+  z-index:2147482000!important;
+}
+#homeScreen{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important;}
+</style>
+<script id="jabzy-bottom-nav-viewport-mount">
+(function(){
+  function mountJabzyBottomNav(){
+    const nav=document.querySelector(".bottom-nav");
+    if(nav&&nav.parentElement!==document.body)document.body.appendChild(nav);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountJabzyBottomNav,{once:true});
+  else mountJabzyBottomNav();
+})();
+</script>
