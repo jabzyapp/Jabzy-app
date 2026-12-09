@@ -19043,7 +19043,7 @@ body.light-theme #jabzyNoLiveRooms .jabzy-empty-description{color:#786585!import
    }
    panel.dataset.jabzyDangerMoved='1';
   }
-  const gift=document.querySelector('button[onclick="openDailyRewards()"]');if(gift){gift.innerHTML=icons.gift;gift.setAttribute('aria-label','Daily Rewards');}
+  const gift=document.querySelector('button[onclick="openDailyRewards()"]');if(gift&&!gift.dataset.jabzyGiftIcon){gift.innerHTML=icons.gift;gift.setAttribute('aria-label','Daily Rewards');gift.dataset.jabzyGiftIcon='1';}
   document.querySelectorAll('button.notification-bell').forEach(b=>{if(!b.dataset.jabzyBellIcon){const count=b.querySelector('span');b.innerHTML=icons.bell;if(count)b.appendChild(count);else b.append(' Notifications');b.dataset.jabzyBellIcon='1';}});
   const roomIcon=document.querySelector('#jabzyNoLiveRooms .jabzy-no-room-icon');if(roomIcon&&!roomIcon.dataset.jabzyMic){roomIcon.innerHTML=icons.mic;roomIcon.dataset.jabzyMic='1';}
   const setMenuIcon=(match,icon,label)=>{const button=[...(panel?.querySelectorAll(':scope > button')||[])].find(b=>(b.getAttribute('onclick')||'').includes(match));if(button&&!button.dataset.jabzyIconDone){button.innerHTML=icon+'<span>'+label+'</span>';button.dataset.jabzyIconDone='1';}};
