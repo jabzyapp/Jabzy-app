@@ -5285,7 +5285,7 @@ function showJabzyInterestPicker(){
   const panel=document.createElement("div");panel.style.cssText="max-width:520px;margin:6vh auto 0;padding:22px 18px;border:1px solid #69427f;border-radius:22px;background:linear-gradient(145deg,#261936,#15101f);box-shadow:0 18px 55px #0009;";
   const heading=document.createElement("h2");heading.textContent="Choose your interests ✨";heading.style.cssText="margin:0 0 8px;color:#ff78b7;font-size:22px;";
   const intro=document.createElement("p");intro.textContent="Kam se kam 3 topics select karein. Home Feed mein aapke pasand ke topics pehle dikhenge.";intro.style.cssText="margin:0 0 18px;color:#cbb8df;font-size:13px;line-height:1.5;";
-  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;";
+  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;";
   JABZY_INTEREST_OPTIONS.forEach(topic=>{const label=document.createElement("label");label.style.cssText="display:flex;align-items:center;gap:8px;padding:12px 10px;border:1px solid #604073;border-radius:12px;background:#21172e;font-size:13px;font-weight:700;";const input=document.createElement("input");input.type="checkbox";input.value=topic;input.checked=!!(jabzyMyInterestSet&&jabzyMyInterestSet.has(topic));input.style.cssText="width:17px;height:17px;accent-color:#ff55a8;margin:0;flex:0 0 auto;";const name=document.createElement("span");name.textContent=topic;label.append(input,name);grid.appendChild(label);});
   const errorBox=document.createElement("div");errorBox.style.cssText="display:none;margin:10px 0;padding:10px;border:1px solid #d85b82;border-radius:10px;background:#421d32;color:#ffd8e5;font-size:12px;line-height:1.4;";const counter=document.createElement("div");const updateCounter=()=>{const count=grid.querySelectorAll("input:checked").length;counter.textContent=count+" selected · "+Math.max(0,3-count)+" more required";};counter.style.cssText="margin:14px 0;color:#cbb8df;font-size:12px;";updateCounter();
   grid.addEventListener("change",updateCounter);
@@ -15546,11 +15546,11 @@ function showDailyRewardsStatus(message){
 // JABZY Profile Frame Exchange: all purchases are verified by the database RPC.
 const JABZY_PROFILE_FRAMES=[
  {code:"royal",name:"JABZY Royal",price:500},
- {code:"gold",name:"Golden King",price:700},
- {code:"love",name:"Love Frame",price:800},
- {code:"moon_dream",name:"Moon Dream",price:900},
- {code:"gaming_pro",name:"Gaming Pro",price:1000},
- {code:"fairy_shine",name:"Fairy Shine",price:1200}
+ {code:"gold",name:"Golden King",price:1000},
+ {code:"love",name:"Love Frame",price:300},
+ {code:"moon_dream",name:"Moon Dream",price:600},
+ {code:"gaming_pro",name:"Gaming Pro",price:800},
+ {code:"fairy_shine",name:"Fairy Shine",price:700}
 ];
 // Original six-frame concepts, drawn as transparent SVG overlays around a sample avatar.
 // Keep these designs self-contained so they render sharply at every mobile size.
@@ -15629,6 +15629,7 @@ body.jabzy-auth-booting #signup{
   display:none!important;
   visibility:hidden!important;
 }
+</style>
 <style id="jabzyProfileFrameExchangeStyle">
 #profileFrameExchange{margin-top:14px;padding:15px;border:1px solid #68477d;border-radius:17px;background:#2c1e3a;color:#fff}
 .frame-exchange-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
@@ -15637,11 +15638,11 @@ body.jabzy-auth-booting #signup{
 .frame-exchange-heading>span{font-size:9px;letter-spacing:1px;color:#d8b5f2;font-weight:900}
 .frame-exchange-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .frame-exchange-item{min-width:0;padding:11px 9px;border:1px solid #634779;border-radius:13px;background:#21152f;color:#fff;text-align:center}
-.frame-exchange-preview{position:relative;width:104px;height:104px;margin:0 auto 8px;display:grid;place-items:center;background:transparent;border:0;border-radius:0;overflow:visible}
+.frame-exchange-preview{position:relative;width:min(100%,104px);aspect-ratio:1;height:auto;margin:0 auto 8px;display:grid;place-items:center;background:transparent;border:0;border-radius:0;overflow:visible}
 .frame-exchange-preview svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28))}
 .frame-exchange-item{display:flex;flex-direction:column;align-items:center}
 .frame-exchange-item strong{min-height:16px}
-@media(max-width:360px){.frame-exchange-preview{width:92px;height:92px}}
+@media(max-width:360px){.frame-exchange-grid{gap:6px}.frame-exchange-item{padding:8px 5px}.frame-exchange-preview{width:min(100%,92px)}}
 .frame-exchange-item strong{display:block;font-size:12px}
 .frame-exchange-item small{display:block;margin:5px 0 8px;color:#d6c4e5;font-size:10px}
 .frame-exchange-item button{width:100%;margin:0;padding:8px 5px;border:0;border-radius:9px;background:linear-gradient(90deg,#9a55c5,#7138a1);color:#fff;font-size:10px;font-weight:900}
@@ -15650,7 +15651,6 @@ body.light-theme #profileFrameExchange{background:#fff;border-color:#e1d5e9;colo
 body.light-theme .frame-exchange-heading small{color:#756681}
 body.light-theme .frame-exchange-item{background:#f7f1fb;border-color:#e1d5e9;color:#39264a}
 body.light-theme .frame-exchange-item small{color:#756681}
-</style>
 </style>
 <style id="jabzyAuthGateStyle">
 /* Never render private Home/app content before a verified login flow unlocks it. */
