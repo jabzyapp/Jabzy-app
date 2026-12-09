@@ -6266,11 +6266,11 @@ async function loadNotificationCount(){
     return;
   }
 
-  ["Discover","Matches","Chats"].forEach(name=>{
+  ["Home","Discover","Matches","Chats"].forEach(name=>{
     const badge=document.getElementById("notificationCount"+name);
     if(badge){
       badge.textContent=count||0;
-      badge.style.display=count>0?"inline":"none";
+      badge.style.display=count>0?"inline-flex":"none";
     }
   });
             }
