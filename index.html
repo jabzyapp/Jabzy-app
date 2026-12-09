@@ -2172,6 +2172,20 @@ body.jabzy-auth-booting #login,
 body.jabzy-auth-booting #signup,
 body.jabzy-auth-booting #app{visibility:hidden!important}
 </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style id="jabzy-premium-redesign-v2">
+:root{--j-bg:#0B0A10;--j-glass:rgba(255,255,255,.04);--j-glass-strong:rgba(255,255,255,.065);--j-line:rgba(255,255,255,.10);--j-pink:#EC4899;--j-purple:#8B5CF6;--j-cta:linear-gradient(135deg,#EC4899,#8B5CF6);--j-muted:#8E8B9E;--j-input:#161421;--j-danger:#f07886;}
+html{background:var(--j-bg);font-family:Inter,system-ui,sans-serif}body{background:var(--j-bg)!important;color:#fff;font-family:Inter,system-ui,sans-serif!important}h1,h2,h3,h4,.daily-rewards-title,.jabzy-chats-heading{font-family:"Plus Jakarta Sans",Inter,sans-serif!important;font-weight:700!important;color:#fff}small,.jabzy-post-date,.jabzy-muted,.jabzy-profile-bio-under-photo{color:var(--j-muted)}
+.card,.user,#swipeCard,.daily-balance-card,.daily-reward-tile,.daily-bonus-card,.frame-exchange-section,.daily-history-card,.jabzy-friend-requests-shell,#messageRequestsList>*,#friendRequestsList>*,.jabzy-chat-topbar,.jabzy-room-card,.room-card{background:var(--j-glass)!important;border:1px solid var(--j-line)!important;border-radius:18px!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.18)}
+input,textarea,select{background:var(--j-input)!important;color:#fff!important;border:1px solid var(--j-line)!important}input::placeholder,textarea::placeholder{color:#8E8B9E!important;opacity:1}button{transition:transform .18s ease,filter .18s ease,background .22s ease!important}button:active,.bottom-nav button:active{transform:scale(.96)!important}
+button.primary,button[type=submit],.jabzy-friend-find-button,.daily-bonus-button{background:var(--j-cta)!important;color:#fff!important;border:0!important}.bottom-nav{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:560px!important;margin:0 auto!important;padding:8px!important;border:1px solid var(--j-line)!important;border-radius:22px!important;background:rgba(18,16,25,.82)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;box-shadow:0 12px 40px rgba(0,0,0,.42)!important;z-index:9990!important}.bottom-nav button{border-radius:15px!important}.bottom-nav button.active{background:var(--j-cta)!important;color:#fff!important;box-shadow:0 5px 18px rgba(139,92,246,.22)!important}
+#jabzyChatTabs button.active,#requestTypeTabs button.active,.jabzy-request-type-tabs button.active,.jabzy-friend-requests-tabs button.active,.jabzy-profile-tabs button.active{background:var(--j-cta)!important;color:#fff!important;border-color:transparent!important}
+#profileView .jabzy-profile-photo-column{display:contents!important}#profileView .jabzy-profile-identity{display:grid!important;grid-template-columns:108px minmax(0,1fr)!important;align-items:center!important;column-gap:16px!important;row-gap:12px!important}#profileView .jabzy-profile-photo-frame-wrap{grid-column:1;grid-row:1;width:108px!important;height:108px!important;border-radius:50%!important;background:transparent!important}#profileView .jabzy-profile-right{grid-column:2;grid-row:1;min-width:0}#profileView .jabzy-profile-bio-under-photo{grid-column:1/-1!important;width:100%!important;margin:0!important;padding:0!important;line-height:1.5!important}#profileView .jabzy-profile-actions{width:100%}
+#dailyRewardsScreen{background:var(--j-bg)!important}#dailyRewardsScreen .daily-rewards-shell{background:transparent!important}#dailyRewardsScreen .daily-reward-tile{background:var(--j-glass)!important}#dailyRewardsScreen .daily-reward-tile.exchange{background:var(--j-glass-strong)!important}#dailyRewardsScreen .daily-balance-card{background:linear-gradient(135deg,rgba(236,72,153,.14),rgba(139,92,246,.16))!important}#dailyRewardsScreen .daily-reward-detail{color:#c6c1d1!important}
+body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong:rgba(255,255,255,.94);--j-line:rgba(48,35,62,.12);--j-input:#fff;color-scheme:light}body.light-theme,body.light-theme #dailyRewardsScreen{background:#f7f5fa!important;color:#211a2b!important}body.light-theme h1,body.light-theme h2,body.light-theme h3,body.light-theme h4{color:#211a2b!important}body.light-theme input,body.light-theme textarea,body.light-theme select{color:#211a2b!important}body.light-theme .bottom-nav{background:rgba(255,255,255,.88)!important;border-color:var(--j-line)!important}body.light-theme .bottom-nav button.active{color:#fff!important}
+@media(max-width:380px){#profileView .jabzy-profile-identity{grid-template-columns:92px minmax(0,1fr)!important;column-gap:11px!important}#profileView .jabzy-profile-photo-frame-wrap{width:92px!important;height:92px!important}}
+</style>
 </head>
 <body class="jabzy-auth-booting">
   
@@ -3598,7 +3612,7 @@ box-sizing:border-box;
       <button type="button" class="daily-reward-tile" id="dailyStreakClaimButton" onclick="claimDailyStreak()">
         <div class="daily-reward-icon">🔥</div>
         <div class="daily-reward-name">Daily Streak</div>
-        <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> Days<br>Tap to claim daily coins</div>
+        <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> <span id="dailyRewardsStreakUnit">Days</span><br>Tap to claim daily coins</div>
       </button>
       <button type="button" class="daily-reward-tile exchange" onclick="openProfileFrameExchange()">
         <div class="daily-reward-icon">🛍️</div>
@@ -5467,7 +5481,7 @@ async function loadHomePosts(){
     const name=document.createElement("div");name.style.cssText="display:flex;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800;";
     name.textContent=isAdminPost?"JABZY OFFICIAL":(profile.username||"JABZY User");
     if(isAdminPost)addOfficialAdminMark(name);
-    const date=document.createElement("small");const audienceLabels={public:"🌐 Public",friends:"👥 Friends",private:"🔒 Private"};date.textContent=new Date(post.created_at).toLocaleString()+" · "+(audienceLabels[post.audience||"public"]||"🌐 Public");date.className="jabzy-post-date";date.style.cssText="display:block;font-size:10px;font-weight:400;margin-top:3px;";
+    const date=document.createElement("small");const audienceLabels={public:"🌐 Public",friends:"👥 Friends",private:"🔒 Private"};date.textContent=(window.jabzyRelativeTime?window.jabzyRelativeTime(post.created_at):new Date(post.created_at).toLocaleDateString())+" · "+(audienceLabels[post.audience||"public"]||"🌐 Public");date.className="jabzy-post-date";date.style.cssText="display:block;font-size:10px;font-weight:400;margin-top:3px;";
     const nameWrap=document.createElement("div");nameWrap.append(name,date);header.append(avatar,nameWrap);
     const openPostAuthorProfile=()=>openPublicProfile(post.user_id);
     [avatar,name].forEach(target=>{
@@ -17199,6 +17213,15 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 #publicProfileView .jabzy-public-photo-frame-wrap #publicPhoto{position:relative;z-index:3;}
 #publicProfileView .jabzy-equipped-profile-frame.public{width:168px;height:168px;z-index:4;mix-blend-mode:screen;}
 </style>
+
+<script id="jabzy-premium-ux-v2">
+(function(){
+ const updateStreakUnit=()=>{const n=document.getElementById('dailyRewardsStreak'),u=document.getElementById('dailyRewardsStreakUnit');if(n&&u){const v=Number(String(n.textContent||'').trim());u.textContent=v===1?'Day':'Days';}};
+ const init=()=>{const n=document.getElementById('dailyRewardsStreak');if(n&&!n.dataset.jabzyPluralWatch){n.dataset.jabzyPluralWatch='1';new MutationObserver(updateStreakUnit).observe(n,{childList:true,characterData:true,subtree:true});}updateStreakUnit();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ window.jabzyRelativeTime=function(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const now=new Date(),ms=now-d;if(ms<60000)return 'Just now';if(ms<3600000)return Math.floor(ms/60000)+'m ago';if(ms<86400000)return Math.floor(ms/3600000)+'h ago';if(ms<172800000)return 'Yesterday';if(ms<604800000)return Math.floor(ms/86400000)+'d ago';return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});};
+})();
+</script>
 </body>
   </html>
   
