@@ -4000,7 +4000,7 @@ chatChannel=null;
 
 if(!me||!selected)return;
 
-chatChannel=db.channel("chat-"+me.id+"-"+selected)
+chatChannel=db.channel("chat-"+[me.id,selected].sort().join("-"))
 .on("postgres_changes",{
 event:"*",
 schema:"public",
@@ -4052,6 +4052,22 @@ table:"messages"
     const tick=row.querySelector("[data-message-tick]");
     if(!tick || !Number.isFinite(createdAt))return;
     const isRead=readAt>=createdAt && readAt>0;
+    tick.textContent=isRead?"  ✓✓":"  ✓";
+    tick.style.color=isRead?"#53bdeb":"#c7c7c7";
+    tick.setAttribute("aria-label",isRead?"Read":"Sent");
+  });
+})
+.on("broadcast",{event:"chat_read"},event=>{
+  const receipt=event.payload||{};
+  if(receipt.reader_id!==selected || receipt.other_user_id!==me.id)return;
+  const readAt=receipt.last_read_at?new Date(receipt.last_read_at).getTime():0;
+  const messagesBox=document.getElementById("messages");
+  if(!messagesBox || messagesBox.dataset.chatUserId!==selected || !readAt)return;
+  messagesBox.querySelectorAll('[data-own-message="true"]').forEach(row=>{
+    const createdAt=new Date(row.dataset.createdAt||"").getTime();
+    const tick=row.querySelector("[data-message-tick]");
+    if(!tick || !Number.isFinite(createdAt))return;
+    const isRead=readAt>=createdAt;
     tick.textContent=isRead?"  ✓✓":"  ✓";
     tick.style.color=isRead?"#53bdeb":"#c7c7c7";
     tick.setAttribute("aria-label",isRead?"Read":"Sent");
@@ -10229,7 +10245,28 @@ if(!document.hidden && document.getElementById("chatWindow")?.style.display!=="n
             other_user_id:chatUserId,
             last_read_at:newestIncoming
           },{onConflict:"user_id,other_user_id"})
-          .then(({error})=>{if(error)console.warn("Chat read receipt:",error.message);});
+          .then(({error})=>{
+            if(error){
+              console.warn("Chat read receipt:",error.message);
+              return;
+            }
+            // Broadcast the read state to the sender over the shared
+            // conversation channel; this works even when chat_reads
+            // row-level realtime visibility is restricted by RLS.
+            if(selected===chatUserId && chatChannel){
+              chatChannel.send({
+                type:"broadcast",
+                event:"chat_read",
+                payload:{
+                  reader_id:me.id,
+                  other_user_id:chatUserId,
+                  last_read_at:newestIncoming
+                }
+              }).then(({error:broadcastError})=>{
+                if(broadcastError)console.warn("Chat read broadcast:",broadcastError.message);
+              });
+            }
+          });
         }
       });
   }
