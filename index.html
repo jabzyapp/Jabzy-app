@@ -8884,7 +8884,11 @@ async function prepareVoicePeer(makeOffer){
   pc.onconnectionstatechange=()=>{
     if(!jabzyVoiceCall||jabzyVoiceCall.id!==call.id)return;
     if(pc.connectionState==="connected"){
-      call.connected=true;call.connectedAt=Date.now();voiceCallPanel(call.mediaType==="video"?"Video call connected":"Voice call connected",call.mediaType==="video"?"Video call":"Voice call",[
+      call.connected=true;call.connectedAt=call.connectedAt||Date.now();
+      db.rpc("mark_voice_call_connected",{p_call_id:call.id}).then(({error})=>{
+        if(error)console.error("Call connection timestamp save:",error.message);
+      });
+      voiceCallPanel(call.mediaType==="video"?"Video call connected":"Voice call connected",call.mediaType==="video"?"Video call":"Voice call",[
         {label:"Mute",icon:"🎙",onClick:toggleVoiceCallMute},
         ...(call.mediaType==="video"?[{label:"Camera off",icon:"▣",onClick:toggleVideoCallCamera}]:[]),
         {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
@@ -10036,9 +10040,10 @@ if(roomInviteError){
     if(incremental&&Array.from(box.children).some(x=>x.dataset.callId===String(call.id)))return;
     if(clearData?.cleared_at&&new Date(call.created_at)<=new Date(clearData.cleared_at))return;
     const outgoing=call.caller_id===me.id;
-    const missed=call.status==="missed"||call.status==="rejected";
-    const connected=!!call.connected_at||Number(call.duration_seconds)>0;
-    const cancelled=outgoing&&call.status==="ended"&&!connected;
+    const connected=!!call.connected_at;
+    const finished=call.status==="missed"||call.status==="rejected"||call.status==="ended";
+    const notConnected=finished&&!connected;
+    const missed=notConnected;
     const card=document.createElement("div");
     card.dataset.callId=String(call.id);
     card.dataset.createdAt=call.created_at;
@@ -10051,7 +10056,7 @@ if(roomInviteError){
     const bubbleBg=outgoing?"#58318b":(isLight?"#f0edf3":"#302b37");
     const bubbleText=outgoing?"#ffffff":(isLight?"#30243a":"#f5f0f8");
     const mutedText=outgoing?"#e4d5f1":(isLight?"#776d80":"#bdb4c7");
-    const statusColor=missed?(outgoing?"#ff8b94":"#e04455"):(connected?"#37c77b":mutedText);
+    const statusColor=missed?"#ff6675":(connected?"#37c77b":mutedText);
     const iconBg=missed?"#a92d3d":"#24734e";
     card.style.cssText="display:block;width:fit-content;max-width:68%;min-width:170px;box-sizing:border-box;margin:7px 0 7px "+(outgoing?"auto":"0")+";padding:8px 10px;border-radius:15px;background:"+bubbleBg+";color:"+bubbleText+";border:1px solid "+(outgoing?"#7950a5":(isLight?"#e3dce9":"#49414f"))+";font-size:13px;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);";
     const top=document.createElement("div");
@@ -10067,8 +10072,8 @@ if(roomInviteError){
     const detail=document.createElement("div");
     const seconds=Math.max(0,Number(call.duration_seconds)||0);
     const duration=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
-    detail.textContent=connected?duration:(missed?(outgoing?"No answer":"Missed "+callType.toLowerCase()):(cancelled?"Cancelled":(outgoing?"Calling…":"Incoming call")));
-    detail.style.cssText="font-size:12px;font-weight:"+(missed?"650":"450")+";color:"+(missed?"#ff6675":mutedText)+";";
+    detail.textContent=connected?duration:(notConnected?"Did not connect":(outgoing?"Calling…":"Incoming call"));
+    detail.style.cssText="font-size:12px;font-weight:"+(notConnected?"650":"450")+";color:"+(notConnected?"#ff6675":mutedText)+";";
     info.append(title,detail);
     top.append(icon,info);
     const footer=document.createElement("div");
