@@ -4037,24 +4037,8 @@ table:"messages"
   table:"chat_reads",
   filter:"user_id=eq."+selected
 },payload=>{
-  const read=payload.new||{};
-  if(read.other_user_id!==me.id || !selected || !read.last_read_at)return;
-
-  // Update outgoing message receipts in place. Do not reload or re-render
-  // the conversation when the other user reads messages.
-  const readAt=new Date(read.last_read_at).getTime();
-  const messageBox=document.getElementById("messages");
-  if(!messageBox || !Number.isFinite(readAt))return;
-
-  messageBox.querySelectorAll('[data-read-indicator="true"]').forEach(tick=>{
-    const row=tick.parentElement?.parentElement;
-    if(!row || row.dataset.ownMessage!=="true")return;
-    const createdAt=new Date(row.dataset.createdAt||"").getTime();
-    const isRead=Number.isFinite(createdAt) && createdAt<=readAt;
-    tick.textContent=isRead?"  ✓✓":"  ✓";
-    tick.style.color=isRead?"#53bdeb":"#c7c7c7";
-    tick.setAttribute("aria-label",isRead?"Read":"Sent");
-  });
+  const r=payload.new||{};
+  if(r.other_user_id===me.id && selected) loadMessages();
 })
 .subscribe((status)=>{
   if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
@@ -9760,7 +9744,6 @@ messageTime.style.marginTop="3px";
 messageTime.style.fontWeight="400";
 if(own){
   const ticks=document.createElement("span");
-  ticks.dataset.readIndicator="true";
   const isRead=recipientReadAt>=new Date(m.created_at).getTime();
   ticks.textContent=isRead?"  ✓✓":"  ✓";
   ticks.style.fontSize="11px";
