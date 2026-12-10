@@ -4289,10 +4289,7 @@ function openJabzySettings(section){
       jabzySettingToggle("notify_matches","Matches","When you get a new match.")+
       jabzySettingToggle("notify_follows","New followers","When someone starts following you.")+
       jabzySettingToggle("notify_messages","Messages","When you receive a new message.")+
-      '<button id="jabzyMobileNotificationToggle" type="button" onclick="toggleJabzyMobileNotifications()" style="margin-top:16px;background:linear-gradient(120deg,#ff4d9d,#8755e8);border:1px solid #ffffff30;border-radius:14px;">📲 Enable Mobile Notifications</button>'+
-      '<div id="jabzyPushPermissionStatus" style="font-size:12px;color:#d9c9e8;padding:8px 2px;">Allow notifications to receive alerts while JABZY is open.</div>'+
       '<div style="display:flex;align-items:flex-start;gap:9px;padding:12px;margin-top:8px;border-radius:12px;background:#252039;border:1px solid #49385f;color:#cfc3df;font-size:11px;line-height:1.5;"><span>⚙️</span><span>Activity controls manage which alerts appear in JABZY. Background alerts when the app is fully closed need push-server setup.</span></div>';
-      refreshJabzyMobileNotificationToggle();
     }else{
       body.innerHTML=
       '<div style="padding:15px;margin-bottom:16px;border:1px solid #3b3154;border-radius:16px;background:linear-gradient(135deg,#302044,#1b1930);">'+
@@ -6148,6 +6145,7 @@ function showJabzyFirstNotificationPrompt(){
     return;
   }
   if(Notification.permission==="denied")return;
+  try{if(localStorage.getItem(key)==="true")return;}catch(error){}
   let prompt=document.getElementById("jabzyFirstNotificationPrompt");
   if(prompt)prompt.remove();
   prompt=document.createElement("div");
@@ -6156,7 +6154,7 @@ function showJabzyFirstNotificationPrompt(){
   prompt.innerHTML='<div style="width:100%;max-width:360px;padding:24px;border-radius:22px;background:linear-gradient(145deg,#2b1b3d,#171326);border:1px solid #8b5ab5;box-shadow:0 20px 70px #0009;text-align:center;color:#fff;">'+
     '<div style="width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:#8b55e933;display:flex;align-items:center;justify-content:center;font-size:30px;">🔔</div>'+
     '<h2 style="font-size:21px;margin:0 0 8px;color:#fff;">Stay connected on JABZY</h2>'+
-    '<p style="font-size:13px;line-height:1.6;color:#d7c8e5;margin:0 0 20px;">Allow mobile notifications for new messages, likes, matches and followers. You can turn them off anytime in Settings.</p>'+
+    '<p style="font-size:13px;line-height:1.6;color:#d7c8e5;margin:0 0 20px;">Allow mobile notifications for new messages, likes, matches and followers. You can manage activity alerts in Settings.</p>'+
     '<button type="button" onclick="acceptJabzyFirstNotificationPrompt()" style="width:100%;padding:13px;border:0;border-radius:13px;background:linear-gradient(120deg,#ff4d9d,#8755e8);color:#fff;font-weight:800;">Allow Notifications</button>'+
     '<button type="button" onclick="dismissJabzyFirstNotificationPrompt()" style="width:100%;margin-top:9px;padding:10px;border:1px solid #ffffff30;border-radius:13px;background:transparent;color:#d7c8e5;">Not now</button>'+
   '</div>';
@@ -6165,6 +6163,7 @@ function showJabzyFirstNotificationPrompt(){
 function dismissJabzyFirstNotificationPrompt(){
   const prompt=document.getElementById("jabzyFirstNotificationPrompt");
   if(prompt)prompt.remove();
+  if(me){try{localStorage.setItem("jabzy_notification_prompt_seen_"+me.id,"true");}catch(error){}}
 }
 async function acceptJabzyFirstNotificationPrompt(){
   dismissJabzyFirstNotificationPrompt();
