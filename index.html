@@ -10237,36 +10237,41 @@ if(!document.hidden && document.getElementById("chatWindow")?.style.display!=="n
   if(newestIncoming){
     db.from("chat_reads").select("last_read_at")
       .eq("user_id",me.id).eq("other_user_id",chatUserId).maybeSingle()
-      .then(({data:ownRead,error:readError})=>{
+      .then(async ({data:ownRead,error:readError})=>{
         if(readError || selected!==chatUserId)return;
-        if(!ownRead?.last_read_at || new Date(newestIncoming)>new Date(ownRead.last_read_at)){
-          db.from("chat_reads").upsert({
+        const storedReadAt=ownRead?.last_read_at
+          ? new Date(ownRead.last_read_at).getTime() : 0;
+        const newestReadAt=new Date(newestIncoming).getTime();
+        const effectiveReadAt=storedReadAt>newestReadAt
+          ? ownRead.last_read_at : newestIncoming;
+
+        // Persist only when the read position advances.
+        if(!storedReadAt || newestReadAt>storedReadAt){
+          const {error:writeError}=await db.from("chat_reads").upsert({
             user_id:me.id,
             other_user_id:chatUserId,
             last_read_at:newestIncoming
-          },{onConflict:"user_id,other_user_id"})
-          .then(({error})=>{
-            if(error){
-              console.warn("Chat read receipt:",error.message);
-              return;
-            }
-            // Broadcast the read state to the sender over the shared
-            // conversation channel; this works even when chat_reads
-            // row-level realtime visibility is restricted by RLS.
-            if(selected===chatUserId && chatChannel){
-              chatChannel.send({
-                type:"broadcast",
-                event:"chat_read",
-                payload:{
-                  reader_id:me.id,
-                  other_user_id:chatUserId,
-                  last_read_at:newestIncoming
-                }
-              }).then(({error:broadcastError})=>{
-                if(broadcastError)console.warn("Chat read broadcast:",broadcastError.message);
-              });
+          },{onConflict:"user_id,other_user_id"});
+          if(writeError){
+            console.warn("Chat read receipt:",writeError.message);
+            return;
+          }
+        }
+
+        // Always announce the current read position, even when the
+        // database row was already up to date. This repairs missed
+        // broadcasts after a peer reconnects or subscribes late.
+        if(selected===chatUserId && chatChannel){
+          const sendResult=await chatChannel.send({
+            type:"broadcast",
+            event:"chat_read",
+            payload:{
+              reader_id:me.id,
+              other_user_id:chatUserId,
+              last_read_at:effectiveReadAt
             }
           });
+          if(sendResult!=="ok")console.warn("Chat read broadcast status:",sendResult);
         }
       });
   }
