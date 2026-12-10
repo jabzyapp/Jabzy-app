@@ -10077,7 +10077,7 @@ if(roomInviteError){
     title.style.cssText="font-size:14px;font-weight:750;color:"+bubbleText+";";
     const detail=document.createElement("div");
     const seconds=Math.max(0,Number(call.duration_seconds)||0);
-    const duration=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+    const duration=Math.floor(seconds/60)+" min "+(seconds%60)+" sec";
     detail.textContent=connected?duration:(notConnected?"Did not connect":(missed?(outgoing?"No answer":"Missed "+callType.toLowerCase()):(cancelled?"Cancelled":(outgoing?"Calling…":"Incoming call"))));
     detail.style.cssText="font-size:12px;font-weight:"+(notConnected?"650":"450")+";color:"+(notConnected?"#ff6675":mutedText)+";";
     info.append(title,detail);
