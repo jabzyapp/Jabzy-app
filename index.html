@@ -7598,7 +7598,7 @@ async function showSwipeCard(){
   if(isAdminDiscover){visual.style.backgroundSize="cover";visual.style.backgroundPosition="center";}
   visual.setAttribute("role","button");
   visual.setAttribute("tabindex","0");
-  visual.setAttribute("aria-label","Open "+(p.username||"user")+" profile");
+  visual.setAttribute("aria-label",isAdminDiscover?"Open JABZY OFFICIAL profile":"Open "+(p.username||"user")+" profile");
   visual.addEventListener("click",()=>openPublicProfile(p.id));
   visual.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPublicProfile(p.id);}});
   const top=document.createElement("div");
@@ -7623,7 +7623,7 @@ async function showSwipeCard(){
   name.textContent=isAdminDiscover?discoverName:(discoverName+(p.age?", "+p.age:""));
   if(isAdminDiscover)addOfficialAdminMark(name);
   const bio=document.createElement("p");
-  bio.textContent=p.bio||"";
+  bio.textContent=isAdminDiscover?"Official account of JABZY 🚀 App updates, community announcements & support.":(p.bio||"");
   details.append(name,bio);
   const interestRows=(interestResult.data||[]).slice(0,3);
   if(interestRows.length){
