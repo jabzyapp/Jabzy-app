@@ -8605,7 +8605,7 @@ function voiceCallPanel(title,subtitle,buttons,profilePhoto=null,displayName='')
   const muted=light?"#66777d":"#aebac1";
   panel.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:calc(34px + env(safe-area-inset-top)) 24px calc(34px + env(safe-area-inset-bottom));background:"+bg+";color:"+fg+";overflow:hidden;font-family:Arial,sans-serif;";
   panel.innerHTML="";
-  const videoMode=jabzyVoiceCall?.mediaType==="video"||jabzyVoiceIncomingCall?.mediaType==="video";
+  const videoMode=jabzyVoiceCall?.mediaType==="video";
   const top=document.createElement("div");
   top.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:12px;";
   const label=document.createElement("div");
