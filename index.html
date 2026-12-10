@@ -5115,6 +5115,12 @@ showTab("home");
 document.body.classList.add("jabzy-authenticated");
 document.getElementById("app").classList.remove("hidden");
 
+// Publish presence as soon as the authenticated app shell is visible;
+// do not wait for the first-time guide or other startup data requests.
+Promise.resolve().then(()=>updateOnlineStatus()).catch(error=>{
+  console.warn("JABZY startup presence:",error);
+});
+
 await initJabzyFirstTimeGuide();
 
 Promise.resolve().then(async()=>{
@@ -5132,7 +5138,6 @@ Promise.resolve().then(async()=>{
 Promise.all([
   loadProfile(),
   loadMyFriends(),
-  updateOnlineStatus(),
   loadBlockedUsers(),
   loadPeople(),
   loadMatches()
@@ -7549,9 +7554,10 @@ async function updateOnlineStatus(){
   }
 }
 document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden&&me&&jabzyUserSettings.show_online_status!==false){
-    db.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",me.id)
-      .then(({error})=>{if(error)console.warn("Presence resume:",error.message);});
+  if(!document.hidden&&me){
+    // Re-check the saved privacy setting and immediately refresh presence
+    // whenever the user returns to JABZY.
+    updateOnlineStatus().catch(error=>console.warn("Presence resume:",error));
   }
 });
   
