@@ -8713,7 +8713,7 @@ async function startCall(mediaType="audio"){
     }
     const call={id:callRow.call_id};
     const channel=db.channel("jabzy-voice-call:"+call.id,{config:{broadcast:{self:false}}});
-    jabzyVoiceCall={id:call.id,peerId:calleeId,peerName:profile?.username||"JABZY user",peerPhoto:profile?.photo_url||null,mediaType,channel,pc:null,stream:null,role:"caller",connected:false};
+    jabzyVoiceCall={id:call.id,peerId:calleeId,peerName:profile?.username||"JABZY user",peerPhoto:profile?.photo_url||null,mediaType,channel,pc:null,stream:null,remoteStream:null,pendingCandidates:[],role:"caller",connected:false};
     voiceCallPanel("Calling…",mediaType==="video"?"Video call":"Voice call",[
       {label:"Cancel",icon:"×",onClick:()=>endVoiceCall("ended")}
     ],profile?.photo_url||null,profile?.username||"JABZY user");
@@ -8761,7 +8761,7 @@ async function acceptVoiceCall(){
     const {error}=await db.rpc("set_voice_call_status",{p_call_id:incoming.callId,p_status:"accepted"});
     if(error)throw error;
     const channel=db.channel("jabzy-voice-call:"+incoming.callId,{config:{broadcast:{self:false}}});
-    jabzyVoiceCall={id:incoming.callId,peerId:incoming.callerId,peerName:incoming.callerName||"JABZY user",peerPhoto:incoming.callerPhoto||null,mediaType:incoming.mediaType==="video"?"video":"audio",channel,pc:null,stream:null,role:"callee",connected:false};
+    jabzyVoiceCall={id:incoming.callId,peerId:incoming.callerId,peerName:incoming.callerName||"JABZY user",peerPhoto:incoming.callerPhoto||null,mediaType:incoming.mediaType==="video"?"video":"audio",channel,pc:null,stream:null,remoteStream:null,pendingCandidates:[],role:"callee",connected:false};
     jabzyVoiceIncomingCall=null;
     voiceCallPanel("Connecting…","Connecting…",[
       {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
@@ -8842,11 +8842,21 @@ async function prepareVoicePeer(makeOffer){
     video:call.mediaType==="video"?{facingMode:"user",width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:20,max:24}}:false
   });
   const pc=new RTCPeerConnection({
-    iceServers:[{urls:"stun:stun.l.google.com:19302"}],
+    iceServers:[
+      {urls:"stun:stun.l.google.com:19302"},
+      {urls:"stun:stun.cloudflare.com:3478"}
+    ],
     bundlePolicy:"max-bundle",
     iceCandidatePoolSize:4
   });
   call.pc=pc;
+  if(call.mediaType==="video"){
+    const localVideo=document.getElementById("jabzyVideoLocal");
+    if(localVideo){
+      localVideo.srcObject=call.stream;
+      localVideo.play().catch(error=>console.warn("Local video playback:",error));
+    }
+  }
   call.stream.getTracks().forEach(track=>{
     if(track.kind==="video"){
       track.contentHint="motion";
@@ -8870,7 +8880,11 @@ async function prepareVoicePeer(makeOffer){
       call.remoteStream=event.streams?.[0]||call.remoteStream||new MediaStream();
       if(!event.streams?.[0])call.remoteStream.addTrack(event.track);
       const rv=document.getElementById("jabzyVideoRemote");
-      if(rv){rv.srcObject=call.remoteStream;rv.play().catch(()=>{});}
+      if(rv){
+        if(rv.srcObject!==call.remoteStream)rv.srcObject=call.remoteStream;
+        rv.onloadedmetadata=()=>rv.play().catch(error=>console.warn("Remote video playback:",error));
+        rv.play().catch(error=>console.warn("Remote video playback:",error));
+      }
       return;
     }
     let audio=document.getElementById("jabzyVoiceRemoteAudio");
@@ -8916,8 +8930,20 @@ async function handleVoiceCallSignal(payload){
         const answer=await call.pc.createAnswer();await call.pc.setLocalDescription(answer);
         await call.channel.send({type:"broadcast",event:"signal",payload:{kind:"description",description:call.pc.localDescription}});
       }
-    }else if(payload.kind==="candidate"&&payload.candidate&&call.pc&&call.pc.remoteDescription){
-      await call.pc.addIceCandidate(payload.candidate);
+      if(call.pendingCandidates?.length){
+        const queued=call.pendingCandidates.splice(0);
+        for(const candidate of queued){
+          try{await call.pc.addIceCandidate(candidate);}
+          catch(error){console.warn("Queued ICE candidate:",error);}
+        }
+      }
+    }else if(payload.kind==="candidate"&&payload.candidate&&call.pc){
+      if(call.pc.remoteDescription){
+        await call.pc.addIceCandidate(payload.candidate);
+      }else{
+        call.pendingCandidates=call.pendingCandidates||[];
+        call.pendingCandidates.push(payload.candidate);
+      }
     }
   }catch(error){console.error("Voice signal:",error);}
 }
