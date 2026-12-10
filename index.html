@@ -9134,7 +9134,9 @@ if(typeof id!=="string" ||
 // loadMessages() performs the authoritative blocked-user check.
  // Avoid a second network request before opening the chat window.
 selected=id;
-startChatRealtime();
+// Ensure the previous conversation channel is removed and the shared
+// current-chat channel is assigned before loading messages/read receipts.
+await startChatRealtime();
   
 showTab("chats");
 document.getElementById("chatList").style.display="none";
