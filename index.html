@@ -5147,7 +5147,12 @@ if(!window.jabzyTimersStarted){
   window.jabzyTimersStarted=true;
   setInterval(updateOnlineStatus,60000);
   setInterval(checkTypingStatus,2000);
-  setInterval(()=>{if(selected&&document.getElementById("chatWindow")?.style.display!=="none")refreshChatOnlineStatus();},30000);
+  setInterval(()=>{
+    if(selected&&document.getElementById("chatWindow")?.style.display!=="none"){
+      refreshChatOnlineStatus();
+      refreshChatReadReceipts();
+    }
+  },8000);
   setInterval(loadMatches,60000);
 }
 
@@ -9302,9 +9307,39 @@ function renderChatOnlineStatus(lastSeen){
 async function refreshChatOnlineStatus(){
   if(!me||!selected)return;
   const chatId=selected;
-  const {data,error}=await db.from("profiles").select("last_seen").eq("id",chatId).maybeSingle();
-  if(error||selected!==chatId)return;
-  renderChatOnlineStatus(data?.last_seen);
+  const [profileResult,settingsResult]=await Promise.all([
+    db.from("profiles").select("last_seen").eq("id",chatId).maybeSingle(),
+    db.from("user_settings").select("show_online_status").eq("user_id",chatId).maybeSingle()
+  ]);
+  if(profileResult.error||selected!==chatId)return;
+  const canShow=settingsResult.data?.show_online_status!==false;
+  renderChatOnlineStatus(canShow?profileResult.data?.last_seen:null);
+}
+
+// Database-backed fallback keeps read ticks correct even if a realtime
+// broadcast or Postgres change event is missed by either device.
+async function refreshChatReadReceipts(){
+  if(!me||!selected||document.hidden)return;
+  const chatWindow=document.getElementById("chatWindow");
+  if(!chatWindow||chatWindow.style.display==="none")return;
+  const chatId=selected;
+  const {data,error}=await db.from("chat_reads").select("last_read_at")
+    .eq("user_id",chatId).eq("other_user_id",me.id).maybeSingle();
+  if(error){console.warn("Chat read receipt refresh:",error.message);return;}
+  if(selected!==chatId||!data?.last_read_at)return;
+  const readAt=new Date(data.last_read_at).getTime();
+  if(!Number.isFinite(readAt))return;
+  const messagesBox=document.getElementById("messages");
+  if(!messagesBox||messagesBox.dataset.chatUserId!==chatId)return;
+  messagesBox.querySelectorAll('[data-own-message="true"]').forEach(row=>{
+    const createdAt=new Date(row.dataset.createdAt||"").getTime();
+    const tick=row.querySelector("[data-message-tick]");
+    if(!tick||!Number.isFinite(createdAt))return;
+    const isRead=readAt>=createdAt;
+    tick.textContent=isRead?"  ✓✓":"  ✓";
+    tick.style.color=isRead?"#53bdeb":"#c7c7c7";
+    tick.setAttribute("aria-label",isRead?"Read":"Sent");
+  });
 }
   
 async function checkTypingStatus(){
