@@ -10768,8 +10768,17 @@ try{
     optimisticRow.dataset.createdAt=confirmedMessage.created_at||new Date().toISOString();
     const status=optimisticRow.querySelector("[data-optimistic-status]");
     if(status){
-      status.textContent=new Date(confirmedMessage.created_at||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      const confirmedAt=confirmedMessage.created_at||new Date().toISOString();
+      status.textContent=new Date(confirmedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
       status.dataset.optimisticStatus="";
+      // Keep the optimistic bubble (incremental load skips its confirmed ID),
+      // but give it the same live sent/read tick as a normally rendered bubble.
+      const tick=document.createElement("span");
+      tick.dataset.messageTick="true";
+      tick.textContent="  ✓";
+      tick.style.cssText="font-size:11px;font-weight:700;letter-spacing:-1px;color:#c7c7c7;";
+      tick.setAttribute("aria-label","Sent");
+      status.appendChild(tick);
     }
   }
   jabzyPendingSend=null;
