@@ -6888,8 +6888,8 @@ async function loadMyFriends(silent=false){
     const {data:friends,error:friendError}=await db.from("profiles")
       .select("id,username,photo_url,last_seen").in("id",ids);
     if(friendError)throw friendError;
-    const profileMap=new Map((friends||[]).map(friend=>[friend.id,friend]));
     const adminFlags=await Promise.all(ids.map(friendId=>isOfficialAdminUser(friendId)));
+    const profileMap=new Map((friends||[]).map(friend=>{const index=ids.indexOf(friend.id);return [friend.id,adminFlags[index]?{...friend,username:"JABZY OFFICIAL",photo_url:"./jabzy-app-icon.svg"}:friend];}));
     for(let i=0;i<ids.length;i++){
       const friendId=ids[i];
       const friend=profileMap.get(friendId)||{id:friendId,username:"",photo_url:"",last_seen:null};
@@ -14508,8 +14508,11 @@ async function loadJabzyStories(){
     const result=await db.from("profiles").select("id,username,photo_url").in("id",ids);
     profiles=result.data||[];
   }
-  const names={};profiles.forEach(p=>names[p.id]=p.username||"User");
+  const storyAdminResults=await Promise.all(ids.map(id=>isOfficialAdminUser(id)));
+  const storyAdminMap=new Map(ids.map((id,index)=>[id,storyAdminResults[index]===true]));
+  const names={};profiles.forEach(p=>names[p.id]=storyAdminMap.get(p.id)?"JABZY OFFICIAL":(p.username||"User"));
   const ownProfile=profiles.find(p=>p.id===me.id);
+  if(ownProfile&&storyAdminMap.get(me.id)){ownProfile.username="JABZY OFFICIAL";ownProfile.photo_url="./jabzy-app-icon.svg";}
   const ownStoryAvatar=document.getElementById("yourStoryAvatar");
   if(ownStoryAvatar){
     ownStoryAvatar.replaceChildren();
@@ -14521,8 +14524,6 @@ async function loadJabzyStories(){
     }
   }
   row.replaceChildren();
-  const storyAdminResults=await Promise.all(ids.map(id=>isOfficialAdminUser(id)));
-  const storyAdminMap=new Map(ids.map((id,index)=>[id,storyAdminResults[index]===true]));
   for(const [userId,list] of groups.entries()){
     // Own stories are represented by the single fixed "Your Story" tile above.
     if(userId===me.id)continue;
@@ -14590,8 +14591,9 @@ async function openJabzyStory(userId,index){
   document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";
   const {data:profile}=await db.from("profiles").select("username,photo_url").eq("id",userId).maybeSingle();
   const storyUserName=document.getElementById("storyViewerUser");
-  storyUserName.textContent=userId===me.id?"Your Story":(profile?.username||"Story");
-  if(await isOfficialAdminUser(userId))addOfficialAdminMark(storyUserName);
+  const isOfficialStoryUser=await isOfficialAdminUser(userId);
+  storyUserName.textContent=userId===me.id?"Your Story":(isOfficialStoryUser?"JABZY OFFICIAL":(profile?.username||"Story"));
+  if(isOfficialStoryUser)addOfficialAdminMark(storyUserName);
   const avatar=document.getElementById("storyViewerAvatar");avatar.replaceChildren();
   if(profile?.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";avatar.appendChild(img);}else{avatar.textContent="👤";}
   document.getElementById("storyViewerCaption").textContent=story.caption||"";
@@ -15436,7 +15438,7 @@ async function switchJabzySearchCategory(category){
 }
 async function loadJabzySearchCategoryPage(reset=false){
  if(jabzySearchLoadingMore)return;jabzySearchLoadingMore=true;const loader=document.getElementById("jabzySearchPaginationLoader");if(!reset)loader.classList.remove("hidden");
- try{const page=reset?0:jabzySearchPage+1;const {data,error}=await db.functions.invoke("global-search",{body:{action:"results",query:jabzySearchQuery,category:jabzySearchCategory,page,limit:10}});if(error)throw error;const box=document.getElementById("jabzySearchCategoryResults");if(reset)box.replaceChildren();if(!reset)box.querySelector(".jabzy-search-load-more")?.remove();if(jabzySearchCategory==="profiles")await renderJabzySearchProfiles(data?.profiles||[],box,true,!reset);if(jabzySearchCategory==="videos")renderJabzySearchVideos(data?.videos||[],box,!reset);if(jabzySearchCategory==="posts")renderJabzySearchPosts(data?.posts||[],box,!reset);jabzySearchPage=page;jabzySearchHasMore=!!data?.hasMore;if(jabzySearchHasMore){const more=document.createElement("div");more.className="jabzy-search-load-more";more.textContent="Scroll for more";box.appendChild(more);}if(reset&&!box.children.length)document.getElementById("jabzySearchNoResults").classList.remove("hidden");else document.getElementById("jabzySearchNoResults").classList.add("hidden");
+ try{const page=reset?0:jabzySearchPage+1;const {data,error}=await db.functions.invoke("global-search",{body:{action:"results",query:jabzySearchQuery,category:jabzySearchCategory,page,limit:10}});if(error)throw error;const box=document.getElementById("jabzySearchCategoryResults");if(reset)box.replaceChildren();if(!reset)box.querySelector(".jabzy-search-load-more")?.remove();if(jabzySearchCategory==="profiles")await renderJabzySearchProfiles(data?.profiles||[],box,true,!reset);if(jabzySearchCategory==="videos"){const videos=await Promise.all((data?.videos||[]).map(async v=>({...v,creator:await jabzyOfficialDisplayProfile(v.creator)})));renderJabzySearchVideos(videos,box,!reset);}if(jabzySearchCategory==="posts"){const posts=await Promise.all((data?.posts||[]).map(async p=>({...p,author:await jabzyOfficialDisplayProfile(p.author)})));renderJabzySearchPosts(posts,box,!reset);}jabzySearchPage=page;jabzySearchHasMore=!!data?.hasMore;if(jabzySearchHasMore){const more=document.createElement("div");more.className="jabzy-search-load-more";more.textContent="Scroll for more";box.appendChild(more);}if(reset&&!box.children.length)document.getElementById("jabzySearchNoResults").classList.remove("hidden");else document.getElementById("jabzySearchNoResults").classList.add("hidden");
  }catch(e){console.error("JABZY category search:",e);document.getElementById("jabzySearchCategoryResults").innerHTML='<div class="jabzy-search-empty">Could not load this category. Please try again.</div>';}finally{jabzySearchLoadingMore=false;loader.classList.add("hidden");}
 }
 function scheduleJabzySearchPagination(){const screen=document.getElementById("jabzySearchScreen");if(!screen||screen.style.display==="none"||jabzySearchCategory==="all"||!jabzySearchHasMore||jabzySearchLoadingMore)return;if(screen.scrollTop+screen.clientHeight>=screen.scrollHeight-220)loadJabzySearchCategoryPage(false);}
