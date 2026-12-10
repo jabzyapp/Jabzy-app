@@ -9136,11 +9136,12 @@ const info=document.getElementById("chatProfileInfo");
 photo.classList.add("hidden");
 info.textContent="";
 
-const [profileResult]=await Promise.all([
+const [profileResult,isOfficialAdmin]=await Promise.all([
   db.from("profiles")
     .select("username,age,bio,photo_url,last_seen")
     .eq("id",id)
     .maybeSingle(),
+  isOfficialAdminUser(id),
   loadMessages()
 ]);
 
@@ -9150,13 +9151,28 @@ const {data:profile,error:profileError}=profileResult;
 if(profileError){
   appStatus(profileError.message);
 }else if(profile){
-  document.getElementById("chatTitle").innerText=profile.username||name;
-  info.textContent=profile.age ? profile.age+" years" : "";
-  renderChatOnlineStatus(profile.last_seen);
-
-  if(profile.photo_url){
-    photo.src=profile.photo_url;
+  if(isOfficialAdmin){
+    // Always show the official brand identity in the opened chat header,
+    // never the admin account's personal profile name or uploaded photo.
+    document.getElementById("chatTitle").innerText="JABZY OFFICIAL";
+    info.textContent="";
+    photo.src="./jabzy-app-icon.svg";
+    photo.alt="JABZY official logo";
+    photo.style.objectFit="contain";
+    photo.style.background="#160d2c";
     photo.classList.remove("hidden");
+  }else{
+    document.getElementById("chatTitle").innerText=profile.username||name;
+    info.textContent=profile.age ? profile.age+" years" : "";
+    photo.style.objectFit="cover";
+    photo.style.background="transparent";
+    renderChatOnlineStatus(profile.last_seen);
+
+    if(profile.photo_url){
+      photo.src=profile.photo_url;
+      photo.alt="Profile photo";
+      photo.classList.remove("hidden");
+    }
   }
 }else{
   renderChatOnlineStatus(null);
