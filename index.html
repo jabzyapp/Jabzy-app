@@ -6210,7 +6210,11 @@ async function setupJabzyRealtimeNotifications(){
     })
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"receiver_id=eq."+me.id},async payload=>{
       const m=payload.new||{};
-      if(!m.sender_id||jabzyUserSettings.notify_messages===false)return;
+      if(!m.sender_id)return;
+      // Refresh chat order immediately for every incoming message,
+      // regardless of notification preferences or the currently open chat.
+      loadChatList();
+      if(jabzyUserSettings.notify_messages===false)return;
       if(selected===m.sender_id&&document.getElementById("chatWindow")?.style.display==="flex")return;
       let senderName="Someone";
       const {data}=await db.from("profiles").select("username").eq("id",m.sender_id).maybeSingle();
@@ -6218,6 +6222,9 @@ async function setupJabzyRealtimeNotifications(){
       const body=m.message||"Sent you a photo or attachment.";
       const key="msg:"+m.sender_id+":"+body.slice(0,70);
       jabzyShowDedupedAlert(key,"New message • "+senderName,body,"jabzy-message-"+m.sender_id);
+    })
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"sender_id=eq."+me.id},()=>{
+      // Keep ordering correct on other logged-in devices for messages sent by this user.
       loadChatList();
     })
     .subscribe(status=>{
