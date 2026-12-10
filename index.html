@@ -18107,7 +18107,7 @@ async function loadJabzyReels(force=false){
     if(!rows.length){const empty=document.createElement("div");empty.className="jabzy-reels-empty";empty.innerHTML="<div class='jabzy-reels-empty-icon' aria-hidden='true'>🎬</div><b>No Reels yet</b><span>Be the first to share a Reel with the JABZY community.</span><button type='button' onclick='openJabzyReelUpload()'>＋ Create Reel</button>";feed.appendChild(empty);return;}
     rows.forEach(reel=>{
       const card=document.createElement("article");card.className="jabzy-reel-card";card.dataset.reelId=reel.id;
-      const video=document.createElement("video");video.className="jabzy-reel-video";video.src=reel.__jabzyMediaUrl;video.poster=reel.__jabzyThumbnailUrl||"";video.playsInline=true;video.loop=true;video.muted=true;video.preload="metadata";video.setAttribute("playsinline","");
+      const video=document.createElement("video");video.className="jabzy-reel-video";video.dataset.reelSrc=reel.__jabzyMediaUrl;video.poster=reel.__jabzyThumbnailUrl||"";video.playsInline=true;video.loop=true;video.muted=true;video.preload="none";video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
       let reelTapTimer=null,reelLastTapAt=0;
       video.addEventListener("click",event=>{
         if(event.detail>1)return;
@@ -18117,7 +18117,7 @@ async function loadJabzyReels(force=false){
           jabzyDoubleTapLike(reel.id,card);return;
         }
         reelLastTapAt=now;
-        reelTapTimer=setTimeout(()=>{if(video.paused)video.play().catch(()=>{});else video.pause();reelTapTimer=null;reelLastTapAt=0;},320);
+        reelTapTimer=setTimeout(()=>{if(video.paused){video.dataset.jabzyUserPaused="";video.play().catch(()=>{});}else{video.dataset.jabzyUserPaused="1";video.pause();}reelTapTimer=null;reelLastTapAt=0;},320);
       });
       video.addEventListener("dblclick",event=>{event.preventDefault();if(reelTapTimer){clearTimeout(reelTapTimer);reelTapTimer=null;}reelLastTapAt=0;jabzyDoubleTapLike(reel.id,card);});
       const shade=document.createElement("div");shade.className="jabzy-reel-shade";
@@ -18154,7 +18154,7 @@ async function loadJabzyReels(force=false){
       const makePlaybackButton=(kind)=>{const button=document.createElement("button");button.type="button";button.className="jabzy-reel-playback-button";button.style.cssText="width:44px;height:44px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(18,12,25,.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#fff;padding:0;pointer-events:auto;box-shadow:0 2px 12px rgba(0,0,0,.22);";
         button.setAttribute("aria-label",kind==="mute"?(video.muted?"Unmute":"Mute"):(video.paused?"Play":"Pause"));
         button.innerHTML=kind==="mute"?(video.muted?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 4 6m0-6-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>'):(video.paused?'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>');
-        button.onclick=event=>{event.stopPropagation();if(kind==="mute"){video.muted=!video.muted;button.setAttribute("aria-label",video.muted?"Unmute":"Mute");button.innerHTML=video.muted?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 4 6m0-6-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>';}else{if(video.paused)video.play().catch(()=>{});else video.pause();syncPlayback();}};
+        button.onclick=event=>{event.stopPropagation();if(kind==="mute"){video.muted=!video.muted;button.setAttribute("aria-label",video.muted?"Unmute":"Mute");button.innerHTML=video.muted?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 4 6m0-6-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>';}else{if(video.paused){video.dataset.jabzyUserPaused="";video.play().catch(()=>{});}else{video.dataset.jabzyUserPaused="1";video.pause();}syncPlayback();}};
         return button;};
       const muteControl=makePlaybackButton("mute"),pauseControl=makePlaybackButton("pause");
       const syncPlayback=()=>{playback.style.opacity=video.paused?"1":"0";playback.style.visibility=video.paused?"visible":"hidden";playback.style.pointerEvents=video.paused?"auto":"none";pauseControl.setAttribute("aria-label",video.paused?"Play":"Pause");pauseControl.innerHTML=video.paused?'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';muteControl.setAttribute("aria-label",video.muted?"Unmute":"Mute");muteControl.innerHTML=video.muted?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 4 6m0-6-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>';};
@@ -18175,19 +18175,33 @@ function jabzySetupReelAutoplay(){
   if(!("IntersectionObserver" in window))return;
   window.__jabzyReelObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
-      const video=entry.target.querySelector("video");if(!video)return;
-      if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
-        video.muted=false;
-        video.play().catch(()=>{video.muted=true;video.play().catch(()=>{});});
-        if(!entry.target.dataset.viewTracked){entry.target.dataset.viewTracked="1";recordJabzyReelView(entry.target.dataset.reelId,0);}
-        if(!entry.target.dataset.watchStartedAt)entry.target.dataset.watchStartedAt=String(Date.now());
+      const card=entry.target,video=card.querySelector("video");if(!video)return;
+      const ratio=entry.isIntersecting?entry.intersectionRatio:0;
+      // Fetch only the Reel entering the viewport; don't make dozens of metadata
+      // requests compete for bandwidth on mobile connections.
+      if(ratio>=0.15&&!video.src&&video.dataset.reelSrc){
+        video.preload=ratio>=0.65?"auto":"metadata";
+        video.src=video.dataset.reelSrc;
+        video.load();
+      }
+      if(ratio>=0.65){
+        card.dataset.jabzyActive="1";
+        video.preload="auto";
+        if(!video.dataset.jabzyUserPaused&&video.paused){
+          video.muted=false;
+          video.play().catch(()=>{video.muted=true;video.play().catch(()=>{});});
+        }
+        if(!card.dataset.viewTracked){card.dataset.viewTracked="1";recordJabzyReelView(card.dataset.reelId,0);}
+        if(!card.dataset.watchStartedAt)card.dataset.watchStartedAt=String(Date.now());
       }else{
-        video.pause();
-        const started=Number(entry.target.dataset.watchStartedAt||0);
-        if(started){const seconds=Math.max(0,Math.floor((Date.now()-started)/1000));entry.target.dataset.watchStartedAt="";if(seconds>0)recordJabzyReelView(entry.target.dataset.reelId,seconds);}
+        card.dataset.jabzyActive="0";
+        video.pause(); // pause preserves currentTime; never reset the Reel.
+        video.preload="none";
+        const started=Number(card.dataset.watchStartedAt||0);
+        if(started){const seconds=Math.max(0,Math.floor((Date.now()-started)/1000));card.dataset.watchStartedAt="";if(seconds>0)recordJabzyReelView(card.dataset.reelId,seconds);}
       }
     });
-  },{root:feed,threshold:[0,0.65,1]});
+  },{root:feed,rootMargin:"80px 0px",threshold:[0,0.15,0.65,1]});
   feed.querySelectorAll(".jabzy-reel-card").forEach(card=>window.__jabzyReelObserver.observe(card));
 }
 async function recordJabzyReelView(reelId,watchSeconds=0){
@@ -18471,8 +18485,29 @@ function shareJabzyReel(reel){
 }
 document.addEventListener("jabzy-realtime-update",event=>{
   const table=event.detail?.table,payload=event.detail?.payload;
-  if(table==="reel_likes"&&payload?.new?.user_id===me?.id)return;
-  if(localStorage.getItem("jabzyLastTab")==="reels"&&["reels","reel_likes","reel_comments","reel_views"].includes(table))loadJabzyReels(true);
+  if(localStorage.getItem("jabzyLastTab")!=="reels")return;
+  // View-count updates are frequent and must never rebuild the feed: doing so
+  // destroys the active <video> element and starts the Reel from zero.
+  if(table==="reel_views")return;
+  if(table==="reel_likes"){
+    const row=payload?.new||payload?.old;
+    if(!row?.reel_id||row.user_id===me?.id)return;
+    const card=document.querySelector('#jabzyReelsFeed [data-reel-id="'+String(row.reel_id).replace(/"/g,"")+'"]');
+    const button=card?.querySelector(".jabzy-reel-actions .jabzy-reel-action");
+    const count=button?.querySelector("small");
+    if(count){const delta=payload?.eventType==="DELETE"?-1:1;const next=Math.max(0,(parseInt(count.textContent||"0",10)||0)+delta);count.textContent=String(next);button.setAttribute("aria-label",String(next));}
+    return;
+  }
+  if(table==="reel_comments"){
+    const row=payload?.new||payload?.old;
+    if(!row?.reel_id||row.user_id===me?.id)return;
+    const card=document.querySelector('#jabzyReelsFeed [data-reel-id="'+String(row.reel_id).replace(/"/g,"")+'"]');
+    const button=card?.querySelectorAll(".jabzy-reel-actions .jabzy-reel-action")[1];
+    const count=button?.querySelector("small");
+    if(count){const delta=payload?.eventType==="DELETE"?-1:1;count.textContent=String(Math.max(0,(parseInt(count.textContent||"0",10)||0)+delta));}
+    return;
+  }
+  if(table==="reels")loadJabzyReels(true);
 });
 
 </script>
