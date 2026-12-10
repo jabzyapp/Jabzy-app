@@ -6818,6 +6818,12 @@ async function respondFriendRequest(requestId,status){
   const {data,error}=await db.rpc("is_jabzy_official_admin",{p_user_id:userId});
   return !error&&data===true;
 }
+async function jabzyOfficialDisplayProfile(profile){
+  if(!profile?.id)return profile;
+  if(!(await isOfficialAdminUser(profile.id)))return profile;
+  return {...profile,username:"JABZY OFFICIAL",photo_url:"./jabzy-app-icon.svg",bio:"Official account of JABZY 🚀 App updates, community announcements & support.",is_jabzy_official_admin:true};
+}
+async function jabzyNormalizeOfficialProfiles(profiles){return Promise.all((profiles||[]).map(jabzyOfficialDisplayProfile));}
 function addOfficialAdminMark(parent){
   const mark=document.createElement("span");
   mark.textContent="✓";
@@ -7246,7 +7252,14 @@ async function openPublicProfile(userId){
   if(adminPhotoDeleteBtn)adminPhotoDeleteBtn.style.display=(me && me.email==="jabirkhanmewati01@gmail.com" && userId!==me.id && p.photo_url)?"block":"none";
 
   const oldPublicAvatar=document.getElementById("publicDefaultAvatar");
-  if(p.photo_url){
+  if(!officialAdminError&&isOfficialAdmin===true){
+    if(oldPublicAvatar)oldPublicAvatar.remove();
+    photo.src="./jabzy-app-icon.svg";
+    photo.alt="JABZY official logo";
+    photo.style.objectFit="contain";
+    photo.style.background="#160d2c";
+    photo.classList.remove("hidden");
+  }else if(p.photo_url){
     if(oldPublicAvatar)oldPublicAvatar.remove();
     photo.src=p.photo_url;
     photo.classList.remove("hidden");
@@ -15331,9 +15344,9 @@ function jabzySearchInitial(name){return String(name||"J").trim().charAt(0).toUp
 function jabzySearchAvatar(url,name){return url?'<img src="'+jabzySearchEscape(url)+'" alt="" loading="lazy">':'<span class="jabzy-search-avatar">'+jabzySearchEscape(jabzySearchInitial(name))+'</span>';}
 function jabzySearchRecentAdd(value){const term=String(value||"").trim();if(!term)return;const next=[term,...jabzySearchRead(JABZY_SEARCH_RECENTS_KEY).filter(x=>String(x).toLowerCase()!==term.toLowerCase())].slice(0,8);jabzySearchWrite(JABZY_SEARCH_RECENTS_KEY,next);renderJabzyRecentSearches();}
 function jabzySearchVisitedAdd(profile){if(!profile?.id)return;const rows=[{id:profile.id,username:profile.username||"JABZY User",photo_url:profile.photo_url||""},...jabzySearchRead(JABZY_SEARCH_VISITED_KEY).filter(x=>x.id!==profile.id)].slice(0,6);jabzySearchWrite(JABZY_SEARCH_VISITED_KEY,rows);renderJabzyRecentSearches();}
-function renderJabzyRecentSearches(){
+async function renderJabzyRecentSearches(){
  const box=document.getElementById("jabzyRecentSearches");if(!box)return;box.replaceChildren();
- const terms=jabzySearchRead(JABZY_SEARCH_RECENTS_KEY),visited=jabzySearchRead(JABZY_SEARCH_VISITED_KEY);
+ const terms=jabzySearchRead(JABZY_SEARCH_RECENTS_KEY),visited=await jabzyNormalizeOfficialProfiles(jabzySearchRead(JABZY_SEARCH_VISITED_KEY));
  if(!terms.length&&!visited.length){const empty=document.createElement("div");empty.className="jabzy-search-empty";empty.textContent="Your recent searches will appear here.";box.appendChild(empty);return;}
  (jabzySearchRecentsExpanded?terms:terms.slice(0,3)).forEach((term,index)=>{const row=document.createElement("div");row.className="jabzy-search-recent-row";const icon=document.createElement("span");icon.className="recent-icon";icon.textContent="◷";const label=document.createElement("button");label.type="button";label.className="recent-label";label.textContent=term;label.onclick=()=>{document.getElementById("jabzyPeopleSearchInput").value=term;submitJabzyGlobalSearch();};const del=document.createElement("button");del.type="button";del.className="recent-delete";del.textContent="×";del.setAttribute("aria-label","Delete recent search");del.onclick=()=>{const next=terms.filter((_,i)=>i!==index);jabzySearchWrite(JABZY_SEARCH_RECENTS_KEY,next);renderJabzyRecentSearches();};row.append(icon,label,del);box.appendChild(row);});
  (jabzySearchRecentsExpanded?visited:visited.slice(0,3)).forEach(profile=>{const row=document.createElement("div");row.className="jabzy-search-recent-row";const avatar=document.createElement("span");avatar.innerHTML=jabzySearchAvatar(profile.photo_url,profile.username);const label=document.createElement("button");label.type="button";label.className="recent-label";label.textContent=profile.username;label.onclick=()=>openPublicProfile(profile.id);const del=document.createElement("button");del.type="button";del.className="recent-delete";del.textContent="×";del.setAttribute("aria-label","Remove visited profile");del.onclick=()=>{jabzySearchWrite(JABZY_SEARCH_VISITED_KEY,visited.filter(x=>x.id!==profile.id));renderJabzyRecentSearches();};row.append(avatar,label,del);box.appendChild(row);});
@@ -15345,7 +15358,7 @@ function updateJabzySearchClear(){const input=document.getElementById("jabzyPeop
 async function loadJabzySearchForYou(refresh=false){
  const box=document.getElementById("jabzySearchForYou");if(!box)return;if(!refresh&&box.dataset.loaded==="1")return;
  box.innerHTML='<div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div>';
- try{const {data,error}=await db.functions.invoke("global-search",{body:{action:"suggestions",query:""}});if(error)throw error;box.replaceChildren();const people=(data?.profiles||[]).slice(0,4);
+ try{const {data,error}=await db.functions.invoke("global-search",{body:{action:"suggestions",query:""}});if(error)throw error;box.replaceChildren();const people=await jabzyNormalizeOfficialProfiles((data?.profiles||[]).slice(0,4));
  if(!people.length){box.innerHTML='<div class="jabzy-search-empty">Discover people and creators on JABZY.</div>';return;}
  let followingIds=new Set();if(me){const ids=people.filter(p=>p.id!==me.id).map(p=>p.id);if(ids.length){const {data:followRows,error:followError}=await db.from("follows").select("following_id").eq("follower_id",me.id).in("following_id",ids);if(followError)throw followError;followingIds=new Set((followRows||[]).map(row=>String(row.following_id)));}}
  people.forEach(p=>{const isFollowing=followingIds.has(String(p.id));const row=document.createElement("div");row.className="jabzy-search-result jabzy-search-suggested-row";const open=document.createElement("button");open.type="button";open.className="jabzy-search-profile-open";open.innerHTML='<span class="jabzy-search-avatar-ring">'+jabzySearchAvatar(p.photo_url,p.username)+'</span><span class="jabzy-search-result-copy"><b>'+jabzySearchEscape(p.username||"JABZY User")+(p.is_creator?' <span class="jabzy-search-verified">✦</span>':'')+'</b><small>@'+jabzySearchEscape(p.username||"jabzyuser")+'</small></span>';open.onclick=()=>{jabzySearchVisitedAdd(p);openPublicProfile(p.id);};row.appendChild(open);if(me&&p.id!==me.id){const follow=document.createElement("button");follow.type="button";follow.className="jabzy-search-follow"+(isFollowing?" is-following":"");follow.textContent=isFollowing?"Following":"Follow";follow.onclick=async()=>{follow.disabled=true;const wasFollowing=follow.classList.contains("is-following");try{const {data:existing,error:checkError}=await db.from("follows").select("id").eq("follower_id",me.id).eq("following_id",p.id).maybeSingle();if(checkError)throw checkError;if(existing){const {error:deleteError}=await db.from("follows").delete().eq("id",existing.id);if(deleteError)throw deleteError;follow.textContent="Follow";follow.classList.remove("is-following");}else{const {error:insertError}=await db.from("follows").insert({follower_id:me.id,following_id:p.id});if(insertError&&insertError.code!=="23505")throw insertError;follow.textContent="Following";follow.classList.add("is-following");}}catch(e){appStatus(e.message||"Follow update nahi hua.");follow.classList.toggle("is-following",wasFollowing);follow.textContent=wasFollowing?"Following":"Follow";}finally{follow.disabled=false;}};row.appendChild(follow);}box.appendChild(row);});box.dataset.loaded="1";
@@ -15362,7 +15375,7 @@ function scheduleJabzyPeopleSearch(){
 async function loadJabzySearchSuggestions(term){
  const request=jabzySearchRequest;try{const {data,error}=await db.functions.invoke("global-search",{body:{action:"suggestions",query:term}});if(error)throw error;if(request!==jabzySearchRequest)return;
  const people=document.getElementById("jabzyPeopleSearchResults"),keywords=document.getElementById("jabzyKeywordSuggestions");people.replaceChildren();keywords.replaceChildren();
- const profiles=data?.profiles||[];if(!profiles.length)people.innerHTML='<div class="jabzy-search-empty">No matching profiles yet.</div>';
+ const profiles=await jabzyNormalizeOfficialProfiles(data?.profiles||[]);if(!profiles.length)people.innerHTML='<div class="jabzy-search-empty">No matching profiles yet.</div>';
  profiles.forEach(p=>{const row=document.createElement("button");row.type="button";row.className="jabzy-search-result";row.innerHTML=jabzySearchAvatar(p.photo_url,p.username)+'<span class="jabzy-search-result-copy"><b>'+jabzySearchEscape(p.username||"JABZY User")+(p.is_creator?' <span class="jabzy-search-verified">✦</span>':'')+'</b><small>'+(p.is_creator?"Creator on JABZY":jabzySearchEscape(p.bio||"JABZY member"))+'</small></span><span class="jabzy-search-arrow">›</span>';row.onclick=()=>{jabzySearchVisitedAdd(p);openPublicProfile(p.id);};people.appendChild(row);});
  const tags=data?.keywords||[];if(!tags.length)keywords.innerHTML='<div class="jabzy-search-empty">Press enter to search all categories.</div>';
  tags.forEach(tag=>{const row=document.createElement("button");row.type="button";row.className="jabzy-search-keyword";row.innerHTML='<span class="keyword-icon">⌕</span><span>#'+jabzySearchEscape(tag.value)+'</span><span class="jabzy-search-arrow" style="margin-left:auto">↗</span>';row.onclick=()=>{document.getElementById("jabzyPeopleSearchInput").value=tag.value;submitJabzyGlobalSearch();};keywords.appendChild(row);});
@@ -15384,17 +15397,20 @@ async function submitJabzyGlobalSearch(){
  document.getElementById("jabzySearchAllResults").classList.remove("hidden");document.getElementById("jabzySearchCategoryResults").classList.add("hidden");document.getElementById("jabzySearchNoResults").classList.add("hidden");
  ["jabzySearchTopProfiles","jabzySearchAllVideos","jabzySearchAllPosts"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div>';});
  let data;try{const response=await db.functions.invoke("global-search",{body:{action:"results",query:term,category:"all",page:0,limit:8}});if(response.error)throw response.error;data=response.data;}catch(error){console.error("JABZY global search:",error);document.getElementById("jabzySearchNoResults").classList.remove("hidden");appStatus("Search could not load. Please try again.");return;}
- jabzySearchResultsCache=data||{};renderJabzySearchAll(data||{});document.getElementById("jabzySearchScreen").scrollTop=0;
+ jabzySearchResultsCache=data||{};await renderJabzySearchAll(data||{});document.getElementById("jabzySearchScreen").scrollTop=0;
 }
-function renderJabzySearchAll(data){
- const profiles=data.profiles||[],videos=data.videos||[],posts=data.posts||[];
+async function renderJabzySearchAll(data){
+ const profiles=await jabzyNormalizeOfficialProfiles(data.profiles||[]);
+ const videos=await Promise.all((data.videos||[]).map(async v=>({...v,creator:await jabzyOfficialDisplayProfile(v.creator)})));
+ const posts=await Promise.all((data.posts||[]).map(async p=>({...p,author:await jabzyOfficialDisplayProfile(p.author)})));
  renderJabzySearchProfiles(profiles.slice(0,3),document.getElementById("jabzySearchTopProfiles"),true);
  renderJabzySearchVideos(videos,document.getElementById("jabzySearchAllVideos"));
  renderJabzySearchPosts(posts,document.getElementById("jabzySearchAllPosts"));
  const has=profiles.length||videos.length||posts.length;document.getElementById("jabzySearchNoResults").classList.toggle("hidden",!!has);
  ["jabzySearchTopProfilesSection","jabzySearchVideosSection","jabzySearchPostsSection"].forEach((id,i)=>document.getElementById(id).classList.toggle("hidden",![profiles.length,videos.length,posts.length][i]));
 }
-function renderJabzySearchProfiles(profiles,box,showFollow=true,append=false){
+async function renderJabzySearchProfiles(profiles,box,showFollow=true,append=false){
+ profiles=await jabzyNormalizeOfficialProfiles(profiles);
  if(!box)return;if(!append)box.replaceChildren();if(!profiles.length){box.innerHTML='<div class="jabzy-search-empty">No matching profiles.</div>';return;}
  profiles.forEach(p=>{const row=document.createElement("div");row.className="jabzy-search-result";const open=document.createElement("button");open.type="button";open.className="jabzy-search-profile-open";open.innerHTML=jabzySearchAvatar(p.photo_url,p.username)+'<span class="jabzy-search-result-copy"><b>'+jabzySearchEscape(p.username||"JABZY User")+(p.is_creator?' <span class="jabzy-search-verified">✦</span>':'')+'</b><small>'+(p.is_creator?"Creator on JABZY":jabzySearchEscape(p.bio||"JABZY member"))+'</small></span>';open.onclick=()=>{jabzySearchVisitedAdd(p);openPublicProfile(p.id);};row.appendChild(open);
  if(showFollow&&me&&p.id!==me.id){const follow=document.createElement("button");follow.type="button";follow.className="jabzy-search-follow"+(p.is_following?" is-following":"");follow.textContent=p.is_following?"Following":"Follow";follow.onclick=async()=>{follow.disabled=true;await toggleFollow(p.id,follow);const now=follow.textContent.toLowerCase().includes("following");follow.textContent=now?"Following":"Follow";follow.classList.toggle("is-following",now);follow.disabled=false;};row.appendChild(follow);}box.appendChild(row);});
@@ -15415,12 +15431,12 @@ async function openJabzySearchPostComments(post){
 async function switchJabzySearchCategory(category){
  jabzySearchCategory=category;jabzySearchPage=0;jabzySearchHasMore=false;jabzySearchLoadingMore=false;document.querySelectorAll("#jabzySearchCategoryTabs button").forEach(b=>b.classList.toggle("active",b.dataset.category===category));
  const all=document.getElementById("jabzySearchAllResults"),dedicated=document.getElementById("jabzySearchCategoryResults");all.classList.toggle("hidden",category!=="all");dedicated.classList.toggle("hidden",category==="all");document.getElementById("jabzySearchNoResults").classList.add("hidden");
- if(category==="all"){renderJabzySearchAll(jabzySearchResultsCache||{});return;}
+ if(category==="all"){await renderJabzySearchAll(jabzySearchResultsCache||{});return;}
  dedicated.innerHTML='<div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div><div class="jabzy-search-skeleton"></div>';await loadJabzySearchCategoryPage(true);
 }
 async function loadJabzySearchCategoryPage(reset=false){
  if(jabzySearchLoadingMore)return;jabzySearchLoadingMore=true;const loader=document.getElementById("jabzySearchPaginationLoader");if(!reset)loader.classList.remove("hidden");
- try{const page=reset?0:jabzySearchPage+1;const {data,error}=await db.functions.invoke("global-search",{body:{action:"results",query:jabzySearchQuery,category:jabzySearchCategory,page,limit:10}});if(error)throw error;const box=document.getElementById("jabzySearchCategoryResults");if(reset)box.replaceChildren();if(!reset)box.querySelector(".jabzy-search-load-more")?.remove();if(jabzySearchCategory==="profiles")renderJabzySearchProfiles(data?.profiles||[],box,true,!reset);if(jabzySearchCategory==="videos")renderJabzySearchVideos(data?.videos||[],box,!reset);if(jabzySearchCategory==="posts")renderJabzySearchPosts(data?.posts||[],box,!reset);jabzySearchPage=page;jabzySearchHasMore=!!data?.hasMore;if(jabzySearchHasMore){const more=document.createElement("div");more.className="jabzy-search-load-more";more.textContent="Scroll for more";box.appendChild(more);}if(reset&&!box.children.length)document.getElementById("jabzySearchNoResults").classList.remove("hidden");else document.getElementById("jabzySearchNoResults").classList.add("hidden");
+ try{const page=reset?0:jabzySearchPage+1;const {data,error}=await db.functions.invoke("global-search",{body:{action:"results",query:jabzySearchQuery,category:jabzySearchCategory,page,limit:10}});if(error)throw error;const box=document.getElementById("jabzySearchCategoryResults");if(reset)box.replaceChildren();if(!reset)box.querySelector(".jabzy-search-load-more")?.remove();if(jabzySearchCategory==="profiles")await renderJabzySearchProfiles(data?.profiles||[],box,true,!reset);if(jabzySearchCategory==="videos")renderJabzySearchVideos(data?.videos||[],box,!reset);if(jabzySearchCategory==="posts")renderJabzySearchPosts(data?.posts||[],box,!reset);jabzySearchPage=page;jabzySearchHasMore=!!data?.hasMore;if(jabzySearchHasMore){const more=document.createElement("div");more.className="jabzy-search-load-more";more.textContent="Scroll for more";box.appendChild(more);}if(reset&&!box.children.length)document.getElementById("jabzySearchNoResults").classList.remove("hidden");else document.getElementById("jabzySearchNoResults").classList.add("hidden");
  }catch(e){console.error("JABZY category search:",e);document.getElementById("jabzySearchCategoryResults").innerHTML='<div class="jabzy-search-empty">Could not load this category. Please try again.</div>';}finally{jabzySearchLoadingMore=false;loader.classList.add("hidden");}
 }
 function scheduleJabzySearchPagination(){const screen=document.getElementById("jabzySearchScreen");if(!screen||screen.style.display==="none"||jabzySearchCategory==="all"||!jabzySearchHasMore||jabzySearchLoadingMore)return;if(screen.scrollTop+screen.clientHeight>=screen.scrollHeight-220)loadJabzySearchCategoryPage(false);}
