@@ -11578,20 +11578,18 @@ const jabzyBootTask=restoreJabzyLoginSession().catch(error=>{
   document.body.classList.remove("jabzy-authenticated");
   document.getElementById("app")?.classList.add("hidden");
   showAuthScreen("welcome");
-});
-const jabzyBootTimeout=new Promise(resolve=>setTimeout(()=>{
-  if(jabzyBootFinished)return;
-  if(window.jabzyLoginInProgress){resolve();return;}
-  // A slow/offline connection must never discard an existing Supabase login.
-  // Let session restoration continue in the background instead of showing Login.
-  const statusBox=document.getElementById("status");
-  if(statusBox&&!me)statusBox.innerText="Connection slow hai. Aapka login session check ho raha hai; internet aate hi app khul jayega.";
-  resolve();
-},10000));
-Promise.race([jabzyBootTask,jabzyBootTimeout]).finally(()=>{
+}).finally(()=>{
+  // Keep every auth screen hidden until session restoration has actually
+  // finished; a timer must never reveal Login while a valid session is pending.
   jabzyBootFinished=true;
   document.body.classList.remove("jabzy-auth-booting");
 });
+setTimeout(()=>{
+  if(jabzyBootFinished||window.jabzyLoginInProgress)return;
+  // Inform the user about a slow connection without exposing the login screen.
+  const statusBox=document.getElementById("status");
+  if(statusBox&&!me)statusBox.innerText="Connection slow hai. Aapka login session check ho raha hai; internet aate hi app khul jayega.";
+},10000);
   
 async function logout(){
 
