@@ -4073,10 +4073,24 @@ table:"messages"
     tick.setAttribute("aria-label",isRead?"Read":"Sent");
   });
 })
-.subscribe((status)=>{
-  if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
-    console.warn("Chat realtime status:",status);
-  }
+return await new Promise(resolve=>{
+  let settled=false;
+  const finish=status=>{
+    if(settled)return;
+    settled=true;
+    clearTimeout(subscriptionTimer);
+    const ready=status==="SUBSCRIBED";
+    if(!ready)console.warn("Chat realtime subscription status:",status);
+    resolve(ready);
+  };
+  const subscriptionTimer=setTimeout(()=>finish("TIMEOUT"),10000);
+  const activeChannel=chatChannel;
+  activeChannel.subscribe(status=>{
+    if(chatChannel!==activeChannel){finish("CLOSED");return;}
+    if(status==="SUBSCRIBED" || status==="CHANNEL_ERROR" || status==="TIMED_OUT" || status==="CLOSED"){
+      finish(status);
+    }
+  });
 });
 }
 
