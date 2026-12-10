@@ -2299,14 +2299,14 @@ body.jabzy-auth-booting #app{visibility:hidden!important}
 <style id="jabzy-premium-redesign-v2">
 :root{--j-bg:#0B0A10;--j-glass:rgba(255,255,255,.04);--j-glass-strong:rgba(255,255,255,.065);--j-line:rgba(255,255,255,.10);--j-pink:#EC4899;--j-purple:#8B5CF6;--j-cta:linear-gradient(135deg,#EC4899,#8B5CF6);--j-muted:#8E8B9E;--j-input:#161421;--j-danger:#f07886;}
 html{background:var(--j-bg);font-family:Inter,system-ui,sans-serif}body{background:var(--j-bg)!important;color:#fff;font-family:Inter,system-ui,sans-serif!important}h1,h2,h3,h4,.daily-rewards-title,.jabzy-chats-heading{font-family:"Plus Jakarta Sans",Inter,sans-serif!important;font-weight:700!important;color:#fff}small,.jabzy-post-date,.jabzy-muted,.jabzy-profile-bio-under-photo{color:var(--j-muted)}
-.card,.user,#swipeCard,.daily-balance-card,.daily-reward-tile,.daily-bonus-card,.frame-exchange-section,.daily-history-card,.jabzy-friend-requests-shell,#messageRequestsList>*,#friendRequestsList>*,.jabzy-chat-topbar,.jabzy-room-card,.room-card{background:var(--j-glass)!important;border:1px solid var(--j-line)!important;border-radius:18px!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.card,.user,#swipeCard,.daily-balance-card,.daily-reward-tile,.daily-bonus-card,.daily-history-card,.jabzy-friend-requests-shell,#messageRequestsList>*,#friendRequestsList>*,.jabzy-chat-topbar,.jabzy-room-card,.room-card{background:var(--j-glass)!important;border:1px solid var(--j-line)!important;border-radius:18px!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.18)}
 input,textarea,select{background:var(--j-input)!important;color:#fff!important;border:1px solid var(--j-line)!important}input::placeholder,textarea::placeholder{color:#8E8B9E!important;opacity:1}button{transition:transform .18s ease,filter .18s ease,background .22s ease!important}button:active,.bottom-nav button:active{transform:scale(.96)!important}
 button.primary,button[type=submit],.jabzy-friend-find-button,.daily-bonus-button{background:var(--j-cta)!important;color:#fff!important;border:0!important}.bottom-nav{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:560px!important;margin:0 auto!important;padding:8px!important;border:1px solid var(--j-line)!important;border-radius:22px!important;background:rgba(18,16,25,.82)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;box-shadow:0 12px 40px rgba(0,0,0,.42)!important;z-index:9990!important}.bottom-nav button{border-radius:15px!important}.bottom-nav button.active{background:var(--j-cta)!important;color:#fff!important;box-shadow:0 5px 18px rgba(139,92,246,.22)!important}
 #jabzyChatTabs button.active,#requestTypeTabs button.active,.jabzy-request-type-tabs button.active,.jabzy-friend-requests-tabs button.active,.jabzy-profile-tabs button.active{background:var(--j-cta)!important;color:#fff!important;border-color:transparent!important}
-#profileView .jabzy-profile-photo-column{display:contents!important}#profileView .jabzy-profile-identity{display:grid!important;grid-template-columns:108px minmax(0,1fr)!important;align-items:center!important;column-gap:16px!important;row-gap:12px!important}#profileView .jabzy-profile-photo-frame-wrap{grid-column:1;grid-row:1;width:108px!important;height:108px!important;border-radius:50%!important;background:transparent!important}#profileView .jabzy-profile-right{grid-column:2;grid-row:1;min-width:0}#profileView .jabzy-profile-bio-under-photo{grid-column:1/-1!important;width:100%!important;margin:0!important;padding:0!important;line-height:1.5!important}#profileView .jabzy-profile-actions{width:100%}
+#profileView .jabzy-profile-photo-column{display:contents!important}#profileView .jabzy-profile-identity{display:grid!important;grid-template-columns:108px minmax(0,1fr)!important;align-items:center!important;column-gap:16px!important;row-gap:12px!important}#profileView .jabzy-profile-photo-wrap{grid-column:1;grid-row:1;width:108px!important;height:108px!important;border-radius:50%!important;background:transparent!important}#profileView .jabzy-profile-right{grid-column:2;grid-row:1;min-width:0}#profileView .jabzy-profile-bio-under-photo{grid-column:1/-1!important;width:100%!important;margin:0!important;padding:0!important;line-height:1.5!important}#profileView .jabzy-profile-actions{width:100%}
 #dailyRewardsScreen{background:var(--j-bg)!important}#dailyRewardsScreen .daily-rewards-shell{background:transparent!important}#dailyRewardsScreen .daily-reward-tile{background:var(--j-glass)!important}#dailyRewardsScreen .daily-reward-tile.exchange{background:var(--j-glass-strong)!important}#dailyRewardsScreen .daily-balance-card{background:linear-gradient(135deg,rgba(236,72,153,.14),rgba(139,92,246,.16))!important}#dailyRewardsScreen .daily-reward-detail{color:#c6c1d1!important}
 body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong:rgba(255,255,255,.94);--j-line:rgba(48,35,62,.12);--j-input:#fff;color-scheme:light}body.light-theme,body.light-theme #dailyRewardsScreen{background:#f7f5fa!important;color:#211a2b!important}body.light-theme h1,body.light-theme h2,body.light-theme h3,body.light-theme h4{color:#211a2b!important}body.light-theme input,body.light-theme textarea,body.light-theme select{color:#211a2b!important}body.light-theme .bottom-nav{background:rgba(255,255,255,.88)!important;border-color:var(--j-line)!important}body.light-theme .bottom-nav button.active{color:#fff!important}
-@media(max-width:380px){#profileView .jabzy-profile-identity{grid-template-columns:92px minmax(0,1fr)!important;column-gap:11px!important}#profileView .jabzy-profile-photo-frame-wrap{width:92px!important;height:92px!important}}
+@media(max-width:380px){#profileView .jabzy-profile-identity{grid-template-columns:92px minmax(0,1fr)!important;column-gap:11px!important}#profileView .jabzy-profile-photo-wrap{width:92px!important;height:92px!important}}
 </style>
 </head>
 <body class="jabzy-auth-booting">
@@ -2650,7 +2650,7 @@ body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong
   </div>
   <section class="jabzy-profile-identity">
     <div class="jabzy-profile-photo-column">
-      <div id="myProfilePhotoFrameWrap" class="jabzy-profile-photo-frame-wrap"><img id="myPhoto" class="photo hidden" alt="Your profile photo"><div id="myProfileFrameOverlay" class="jabzy-equipped-profile-frame" aria-hidden="true"></div></div>
+      <div id="myProfilePhotoWrap" class="jabzy-profile-photo-wrap"><img id="myPhoto" class="photo hidden" alt="Your profile photo"></div>
       <p id="viewBio" class="jabzy-profile-bio-under-photo"></p>
     </div>
     <div class="jabzy-profile-right">
@@ -3183,9 +3183,7 @@ box-sizing:border-box;
     <div id="publicOfficialCover" class="jabzy-official-cover" style="display:none">
       <span>JABZY</span><small>FRIENDS • GAMING • CREATORS</small>
     </div>
-    <div id="publicProfilePhotoFrameWrap" class="jabzy-public-photo-frame-wrap"><img id="publicPhoto" class="photo hidden"
-    alt="Profile photo"
-    style="width:150px;height:150px;object-fit:cover;border-radius:50%"><div id="publicProfileFrameOverlay" class="jabzy-equipped-profile-frame public" aria-hidden="true"></div></div>
+    <img id="publicPhoto" class="photo hidden" alt="Profile photo" style="width:150px;height:150px;object-fit:cover;border-radius:50%">
     <button id="adminDeleteProfilePhotoBtn" type="button" onclick="adminDeleteProfilePhoto()" style="display:none;width:auto;margin:8px auto;padding:6px 12px;border-radius:18px;background:#a83245;font-size:12px;">🗑️ Remove Photo</button>
 
     <div class="jabzy-official-name-row">
@@ -3769,11 +3767,6 @@ box-sizing:border-box;
         <div class="daily-reward-name">Daily Streak</div>
         <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> <span id="dailyRewardsStreakUnit">Days</span><br>Tap to claim daily coins</div>
       </button>
-      <button type="button" class="daily-reward-tile exchange" onclick="openProfileFrameExchange()">
-        <div class="daily-reward-icon">🛍️</div>
-        <div class="daily-reward-name">Coin Exchange</div>
-        <div class="daily-reward-detail">Unlock special rewards<br>Explore →</div>
-      </button>
     </div>
     <div class="daily-bonus-card">
       <div class="daily-bonus-head"><span>🎁 Daily Bonus</span><span class="daily-bonus-pill">DAILY</span></div>
@@ -3781,11 +3774,6 @@ box-sizing:border-box;
       <button type="button" class="daily-bonus-button" onclick="showDailyRewardsStatus('Rewarded ads are not connected yet. Coins will be credited only after a verified ad completion.')">Watch Ad &amp; Earn Coins</button>
       <div id="dailyRewardsStatus" class="daily-rewards-status" aria-live="polite"></div>
     </div>
-    <section id="profileFrameExchange" class="frame-exchange-section" aria-label="Profile frame exchange">
-      <div class="frame-exchange-heading"><div><strong>Profile Frames</strong><small>Unlock a frame with Coins</small></div><span>6 FRAMES</span></div>
-      <div id="profileFrameExchangeGrid" class="frame-exchange-grid"><div class="daily-history-empty">Loading frames…</div></div>
-      <div id="profileFrameExchangeStatus" class="daily-rewards-status" aria-live="polite"></div>
-    </section>
     <section class="daily-history-card" aria-label="Coin transaction history">
       <div class="daily-history-heading">Coin History</div>
       <div id="dailyRewardsHistory" class="daily-history-list"><div class="daily-history-empty">Your coin activity will appear here.</div></div>
@@ -6519,7 +6507,6 @@ if(isOwnOfficialAdmin){
   if(!oldAvatar){const avatar=jabzyDefaultAvatarElement(data.username,"jabzy-profile-default-avatar");avatar.id="myDefaultAvatar";img.parentElement.insertBefore(avatar,img);}
 }
 }
-await applyEquippedProfileFrame(me.id,"myProfileFrameOverlay");
 
 // Load profile counts and the profile grid without mixing their results.
 const [followersResult,followingResult]=await Promise.all([
@@ -7269,7 +7256,6 @@ async function openPublicProfile(userId){
     else oldPublicAvatar.textContent=jabzyInitial(p.username);
   }
 
-  await applyEquippedProfileFrame(userId,"publicProfileFrameOverlay");
 
   const officialProfileName=(!officialAdminError&&isOfficialAdmin===true)?"JABZY OFFICIAL":(p.username||"User");
   document.getElementById("publicUsername").innerText=officialProfileName;
@@ -15793,84 +15779,6 @@ function showDailyRewardsStatus(message){
 }
 
 
-// JABZY Profile Frame Exchange: all purchases are verified by the database RPC.
-const JABZY_PROFILE_FRAMES=[
- {code:"royal",name:"JABZY Royal",price:500},
- {code:"gold",name:"Golden King",price:1000},
- {code:"love",name:"Love Frame",price:300},
- {code:"moon_dream",name:"Moon Dream",price:600},
- {code:"gaming_pro",name:"Gaming Pro",price:800},
- {code:"fairy_shine",name:"Fairy Shine",price:700}
-];
-// Original six-frame concepts, drawn as transparent SVG overlays around a sample avatar.
-// Keep these designs self-contained so they render sharply at every mobile size.
-function renderProfileFrameArtwork(code){
- const positions={royal:"0% 0%",gold:"50% 0%",love:"100% 0%",moon_dream:"0% 100%",gaming_pro:"50% 100%",fairy_shine:"100% 100%"};
- const pos=positions[code]||"0% 0%";
- return '<div role="img" aria-label="'+code+' premium profile frame" style="width:100%;height:100%;background-image:url(\'./assets/jabzy-profile-frames.webp\');background-size:300% 200%;background-position:'+pos+';background-repeat:no-repeat"></div>';
-}
-async function applyEquippedProfileFrame(userId,overlayId){
- const overlay=document.getElementById(overlayId);if(!overlay)return;
- overlay.style.display="none";overlay.style.backgroundImage="none";
- if(!userId)return;
- const {data,error}=await db.from("jabzy_profile_frame_inventory").select("frame_code").eq("user_id",userId).eq("is_equipped",true).maybeSingle();
- if(error){console.warn("Equipped profile frame:",error.message);return;}
- if(!data?.frame_code)return;
- const positions={royal:"0% 0%",gold:"50% 0%",love:"100% 0%",moon_dream:"0% 100%",gaming_pro:"50% 100%",fairy_shine:"100% 100%"};
- const pos=positions[data.frame_code];if(!pos)return;
- overlay.style.backgroundImage="url('./assets/jabzy-profile-frames.webp?v=6b46dd5')";
- overlay.style.backgroundSize="300% 200%";overlay.style.backgroundPosition=pos;overlay.style.backgroundRepeat="no-repeat";overlay.style.display="block";
-}
-async function openProfileFrameExchange(){
- const section=document.getElementById("profileFrameExchange");
- if(section)section.scrollIntoView({behavior:"smooth",block:"start"});
- await loadProfileFrameExchange();
-}
-async function loadProfileFrameExchange(){
- const grid=document.getElementById("profileFrameExchangeGrid");
- const status=document.getElementById("profileFrameExchangeStatus");
- if(!grid)return;
- if(!me?.id){grid.textContent="Please sign in to use the Exchange.";return;}
- grid.textContent="Loading your frames…";
- const {data:owned,error}=await db.from("jabzy_profile_frame_inventory").select("frame_code,is_equipped").eq("user_id",me.id);
- if(error){grid.textContent="Could not load frames. Please try again.";if(status)status.textContent=error.message;return;}
- const ownedMap=new Map((owned||[]).map(row=>[row.frame_code,row]));
- grid.replaceChildren();
- JABZY_PROFILE_FRAMES.forEach(frame=>{
-  const item=document.createElement("div");item.className="frame-exchange-item";
-  const preview=document.createElement("div");preview.className="frame-exchange-preview "+frame.code;preview.innerHTML=renderProfileFrameArtwork(frame.code);
-  const name=document.createElement("strong");name.textContent=frame.name;
-  const price=document.createElement("small");price.textContent=frame.price.toLocaleString("en-IN")+" Coins";
-  const btn=document.createElement("button");const record=ownedMap.get(frame.code);
-  btn.textContent=record?(record.is_equipped?"Equipped":"Equip"):"Buy Frame";
-  btn.disabled=!!record?.is_equipped;btn.onclick=()=>record?equipProfileFrame(frame.code):purchaseProfileFrame(frame.code,btn);
-  item.append(preview,name,price,btn);grid.appendChild(item);
- });
- if(status)status.textContent="Choose a frame to buy or equip. Purchased frames stay in your collection.";
-}
-async function purchaseProfileFrame(code,button){
- const frame=JABZY_PROFILE_FRAMES.find(item=>item.code===code);if(!frame||!me?.id)return;
- if(button)button.disabled=true;
- const status=document.getElementById("profileFrameExchangeStatus");
- if(status)status.textContent="Processing secure purchase…";
- const {data,error}=await db.rpc("purchase_jabzy_profile_frame",{p_frame_code:code});
- if(error){
-  if(status)status.textContent=error.message.includes("INSUFFICIENT_COINS")?"Not enough Coins for this frame.":error.message;
-  if(button)button.disabled=false;return;
- }
- if(status)status.textContent=data?.already_owned?"You already own this frame. No Coins were deducted.":"Purchased "+frame.name+" successfully!";
- const balance=await db.from("user_coins").select("balance").eq("user_id",me.id).maybeSingle();
- const balanceEl=document.getElementById("dailyRewardsCoinBalance");if(balanceEl&&!balance.error)balanceEl.textContent=String(balance.data?.balance??0);
- await loadDailyRewardsHistory();await loadProfileFrameExchange();
-}
-async function equipProfileFrame(code){
- const status=document.getElementById("profileFrameExchangeStatus");
- if(status)status.textContent="Applying your frame…";
- const {error}=await db.rpc("equip_jabzy_profile_frame",{p_frame_code:code});
- if(error){if(status)status.textContent=error.message;return;}
- if(status)status.textContent="Frame selected. It is now saved as your active frame.";
- await loadProfileFrameExchange();
-}
 </script>
 
 <style id="jabzyAuthBootScreen">
@@ -15892,28 +15800,7 @@ body.jabzy-auth-booting #signup{
   visibility:hidden!important;
 }
 </style>
-<style id="jabzyProfileFrameExchangeStyle">
-#profileFrameExchange{margin-top:14px;padding:15px;border:1px solid #68477d;border-radius:17px;background:#2c1e3a;color:#fff}
-.frame-exchange-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.frame-exchange-heading strong{display:block;font-size:15px;font-weight:900}
-.frame-exchange-heading small{display:block;margin-top:4px;font-size:11px;color:#cbb8df}
-.frame-exchange-heading>span{font-size:9px;letter-spacing:1px;color:#d8b5f2;font-weight:900}
-.frame-exchange-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.frame-exchange-item{min-width:0;padding:11px 9px;border:1px solid #634779;border-radius:13px;background:#21152f;color:#fff;text-align:center}
-.frame-exchange-preview{position:relative;width:min(100%,104px);aspect-ratio:1;height:auto;margin:0 auto 8px;display:grid;place-items:center;background:transparent;border:0;border-radius:0;overflow:visible}
-.frame-exchange-preview svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28))}
-.frame-exchange-item{display:flex;flex-direction:column;align-items:center}
-.frame-exchange-item strong{min-height:16px}
-@media(max-width:360px){.frame-exchange-grid{gap:6px}.frame-exchange-item{padding:8px 5px}.frame-exchange-preview{width:min(100%,92px)}}
-.frame-exchange-item strong{display:block;font-size:12px}
-.frame-exchange-item small{display:block;margin:5px 0 8px;color:#d6c4e5;font-size:10px}
-.frame-exchange-item button{width:100%;margin:0;padding:8px 5px;border:0;border-radius:9px;background:linear-gradient(90deg,#9a55c5,#7138a1);color:#fff;font-size:10px;font-weight:900}
-.frame-exchange-item button:disabled{opacity:.55}
-body.light-theme #profileFrameExchange{background:#fff;border-color:#e1d5e9;color:#39264a}
-body.light-theme .frame-exchange-heading small{color:#756681}
-body.light-theme .frame-exchange-item{background:#f7f1fb;border-color:#e1d5e9;color:#39264a}
-body.light-theme .frame-exchange-item small{color:#756681}
-</style>
+
 <style id="jabzyAuthGateStyle">
 /* Never render private Home/app content before a verified login flow unlocks it. */
 body:not(.jabzy-authenticated) #app{display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -17437,15 +17324,7 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 
 
 </style>
-<style id="jabzyEquippedProfileFrameStyle">
-#profileView .jabzy-profile-photo-column{position:relative!important;}
-#profileView .jabzy-profile-photo-frame-wrap{position:relative;width:108px;height:108px;flex:0 0 108px;display:flex;align-items:center;justify-content:center;}
-#profileView .jabzy-profile-photo-frame-wrap #myPhoto{position:relative;z-index:3;}
-.jabzy-equipped-profile-frame{display:none;position:absolute;z-index:4;pointer-events:none;width:112px;height:112px;left:50%;top:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;}
-#publicProfileView .jabzy-public-photo-frame-wrap{position:relative;width:168px;height:168px;margin:0 auto;display:flex;align-items:center;justify-content:center;}
-#publicProfileView .jabzy-public-photo-frame-wrap #publicPhoto{position:relative;z-index:3;}
-#publicProfileView .jabzy-equipped-profile-frame.public{width:168px;height:168px;z-index:4;mix-blend-mode:screen;}
-</style>
+
 
 <script id="jabzy-premium-ux-v2">
 (function(){
