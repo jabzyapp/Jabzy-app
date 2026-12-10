@@ -5122,6 +5122,9 @@ await initJabzyFirstTimeGuide();
 
 Promise.resolve().then(async()=>{
   await registerJabzyServiceWorker();
+  if("Notification" in window&&Notification.permission==="granted"){
+    try{await syncJabzyPushSubscription();}catch(error){console.warn("JABZY push resubscribe:",error);}
+  }
   await setupJabzyRealtimeNotifications();
   await setupJabzyGlobalDataRealtime();
   await setupVoiceCallListener();
@@ -6200,10 +6203,39 @@ async function toggleJabzyMobileNotifications(){
   }
   await enableJabzyNotifications();
 }
+function jabzyBase64UrlToUint8Array(value){
+  const padding="=".repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");
+  const raw=atob(base64);
+  const output=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+  return output;
+}
+async function syncJabzyPushSubscription(){
+  if(!me||!("Notification" in window)||Notification.permission!=="granted"||!("PushManager" in window))return false;
+  const registration=await registerJabzyServiceWorker();
+  if(!registration)return false;
+  await navigator.serviceWorker.ready;
+  const {data:keyData,error:keyError}=await db.functions.invoke("get-vapid-public-key");
+  if(keyError||!keyData?.publicKey)throw new Error("Push public key fetch nahi ho payi.");
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+    subscription=await registration.pushManager.subscribe({
+      userVisibleOnly:true,
+      applicationServerKey:jabzyBase64UrlToUint8Array(keyData.publicKey)
+    });
+  }
+  const {error:saveError}=await db.functions.invoke("register-push",{
+    body:{subscription:subscription.toJSON()}
+  });
+  if(saveError)throw saveError;
+  try{localStorage.setItem(jabzyMobileNotificationKey(),"true");}catch(error){}
+  return true;
+}
 async function enableJabzyNotifications(){
   const statusBox=document.getElementById("jabzyPushPermissionStatus");
-  if(!("Notification" in window)){
-    if(statusBox)statusBox.textContent="Is browser mein mobile notifications supported nahi hain.";
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
+    if(statusBox)statusBox.textContent="Is browser mein push notifications supported nahi hain.";
     return;
   }
   if(!window.isSecureContext){
@@ -6211,24 +6243,16 @@ async function enableJabzyNotifications(){
     return;
   }
   try{
-    const permission=await Notification.requestPermission();
+    const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
     if(permission!=="granted"){
       if(statusBox)statusBox.textContent="Notification permission allow nahi hui. Browser settings se JABZY notifications allow karein.";
       return;
     }
-    await registerJabzyServiceWorker();
-    try{localStorage.setItem(jabzyMobileNotificationKey(),"true");}catch(error){}
+    const saved=await syncJabzyPushSubscription();
     refreshJabzyMobileNotificationToggle();
-    if(statusBox)statusBox.textContent="✅ Mobile notifications ON. Ye setting refresh ke baad bhi saved rahegi.";
-    if(jabzyServiceWorkerRegistration){
-      await jabzyServiceWorkerRegistration.showNotification("JABZY notifications enabled",{
-        body:"Ab JABZY ke alerts yahan dikh sakte hain.",
-        icon:"./jabzy-app-icon.svg",
-        badge:"./jabzy-app-icon.svg",
-        tag:"jabzy-permission-test"
-      });
-    }
+    if(statusBox)statusBox.textContent=saved?"✅ JABZY push notifications setup ho gaya.":"Push subscription abhi setup nahi ho payi.";
   }catch(error){
+    console.error("JABZY push subscription setup:",error);
     if(statusBox)statusBox.textContent="Notification setup error: "+(error.message||error);
   }
 }
