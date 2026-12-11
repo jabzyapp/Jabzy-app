@@ -15803,7 +15803,19 @@ function showRoomGiftAnimation(row){
  const value=document.createElement("div");value.className="room-gift-animation-value";value.textContent=cost.toLocaleString("en-IN")+" Coins";
  content.append(burst,emoji,title,sender,value);box.style.display="flex";
  if(window.roomGiftAnimationTimer)clearTimeout(window.roomGiftAnimationTimer);
- window.roomGiftAnimationTimer=setTimeout(()=>{box.style.display="none";content.replaceChildren();},duration);
+ window.roomGiftAnimationTimer=setTimeout(()=>{box.style.display="none";content.replaceChildren();window.roomGiftAnimationTimer=null;},duration);
+}
+function dismissRoomGiftAnimation(){
+ const box=document.getElementById("roomGiftAnimation");
+ if(!box||box.style.display==="none")return;
+ if(window.roomGiftAnimationTimer){clearTimeout(window.roomGiftAnimationTimer);window.roomGiftAnimationTimer=null;}
+ box.style.display="none";
+ const content=document.getElementById("roomGiftAnimationContent");
+ if(content)content.replaceChildren();
+}
+if(!window.jabzyGiftTapDismissBound){
+ document.addEventListener("pointerdown",dismissRoomGiftAnimation,true);
+ window.jabzyGiftTapDismissBound=true;
 }
 let selectedChatGift = null;
 let activeChatGiftCategory="All";
