@@ -6719,13 +6719,21 @@ async function loadPublicProfilePosts(userId){
     friendView=!friendError&&!!friendRows?.length;
   }
   let postsQuery=db.from("posts").select("id,user_id,content,media_url,media_type,created_at,audience").eq("user_id",userId);
+  let reelsQuery=db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,created_at,audience,status").eq("user_id",userId).eq("status","published");
   postsQuery=friendView?postsQuery.in("audience",["public","friends"]):postsQuery.eq("audience","public");
-  const postsResult=await postsQuery.order("created_at",{ascending:false}).limit(100);
-  if(postsResult.error){
-    console.warn("Public profile posts:",postsResult.error.message);
+  reelsQuery=friendView?reelsQuery.in("audience",["everyone","followers"]):reelsQuery.eq("audience","everyone");
+  const [postsResult,reelsResult]=await Promise.all([
+    postsQuery.order("created_at",{ascending:false}).limit(100),
+    reelsQuery.order("created_at",{ascending:false}).limit(100)
+  ]);
+  if(postsResult.error||reelsResult.error){
+    console.warn("Public profile content:",postsResult.error?.message||reelsResult.error?.message);
     box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye.</div>';return;
   }
-  const items=postsResult.data||[];
+  const items=[
+    ...(postsResult.data||[]).map(item=>({...item,_kind:"post"})),
+    ...(reelsResult.data||[]).map(item=>({...item,_kind:"reel"}))
+  ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
   box.replaceChildren();
   if(!items.length){
     box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No public posts yet</strong></div>';
@@ -6733,13 +6741,23 @@ async function loadPublicProfilePosts(userId){
   }
   for(const item of items){
     const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";
-    if(item.media_url&&item.media_type==="image"){
+    if(item._kind==="reel"){
+      const video=document.createElement("video");
+      video.src=await getJabzyPrivateMediaUrl("reels",item.media_url);
+      video.poster=item.thumbnail_url?await getJabzyPrivateMediaUrl("reels",item.thumbnail_url):"";
+      video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",item.caption||"JABZY Reel");
+      const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
+      const open=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};
+      tile.setAttribute("role","button");tile.tabIndex=0;tile.onclick=open;
+      tile.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}};
+      tile.append(video,play);
+    }else if(item.media_url&&item.media_type==="image"){
       const mediaUrl=await getJabzyPostMediaUrl(item.media_url);
       const img=document.createElement("img");img.src=mediaUrl;img.alt="Profile post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Profile post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(item.media_url&&item.media_type==="video"){
       const mediaUrl=await getJabzyPostMediaUrl(item.media_url);
       const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="none";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
-      const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(video);tile.appendChild(mark);
+      const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{
       const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=item.content||"JABZY";tile.appendChild(content);
     }
