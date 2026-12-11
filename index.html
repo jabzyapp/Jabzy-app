@@ -11109,149 +11109,75 @@ async function loadAdminFeedback(silent=false){
   });
 }
 
+function jabzyModerationStyles(){
+ if(document.getElementById("jabzyModerationStyles"))return;
+ const style=document.createElement("style");style.id="jabzyModerationStyles";
+ style.textContent=""+
+ "#adminSectionReports .mod-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}"+
+ "#adminSectionReports .mod-toolbar input,#adminSectionReports .mod-toolbar select{flex:1;min-width:130px;padding:11px;border-radius:12px;background:var(--card-bg,#211a2c);color:var(--text-color,#fff);border:1px solid #76549a}"+
+ "#adminSectionReports .mod-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}"+
+ "#adminSectionReports .mod-stat{padding:12px;border:1px solid #8b5cf633;border-radius:14px;background:linear-gradient(145deg,#352047,#21182d)}"+
+ "#adminSectionReports .mod-stat b{display:block;font-size:20px;color:#fff}#adminSectionReports .mod-stat span{font-size:11px;color:#d8c4ed}"+
+ "#adminSectionReports .mod-card{margin:13px 0;padding:15px;border:1px solid #76549a66;border-radius:18px;background:linear-gradient(145deg,#251a32,#17131f);box-shadow:0 12px 28px #08030d55;color:#f8f2ff;overflow:hidden}"+
+ "body.light-theme #adminSectionReports .mod-card{background:linear-gradient(145deg,#fff,#f7f0ff);color:#24152f;border-color:#d8c2ec}"+
+ "body.light-theme #adminSectionReports .mod-stat{background:linear-gradient(145deg,#f4eaff,#fff);border-color:#dec9f3}body.light-theme #adminSectionReports .mod-stat b{color:#271333}body.light-theme #adminSectionReports .mod-stat span{color:#725486}"+
+ "#adminSectionReports .mod-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}"+
+ "#adminSectionReports .mod-badge{font-size:10px;font-weight:800;letter-spacing:.07em;padding:6px 9px;border-radius:30px;background:#8b5cf633;color:#d9b8ff;border:1px solid #a855f766}"+
+ "#adminSectionReports .mod-status{margin-left:auto;background:#f59e0b20;color:#fbbf24;border:1px solid #f59e0b55}#adminSectionReports .mod-status.resolved{background:#10b98120;color:#34d399}#adminSectionReports .mod-status.dismissed{background:#94a3b820;color:#cbd5e1}"+
+ "#adminSectionReports .mod-meta{font-size:11px;opacity:.7;margin-top:7px}#adminSectionReports .mod-preview{margin:13px 0;padding:13px;border:1px solid #a855f744;border-radius:14px;background:#8b5cf30d}"+
+ "#adminSectionReports .mod-userrow{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border-radius:13px;background:#ffffff08;border:1px solid #ffffff12}#adminSectionReports .mod-userrow.reported{background:#a855f719;border-color:#a855f755}"+
+ "#adminSectionReports .mod-avatar{width:37px;height:37px;flex:0 0 37px;border-radius:50%;object-fit:cover;background:#49345e}#adminSectionReports .mod-userinfo{min-width:0;flex:1}#adminSectionReports .mod-userinfo b{display:block;font-size:13px}#adminSectionReports .mod-userinfo small{font-size:10px;opacity:.65}"+
+ "#adminSectionReports .mod-link{width:auto!important;margin:0!important;padding:8px 10px!important;border-radius:10px!important;font-size:11px!important;background:#8b5cf326!important;border:1px solid #a855f755!important;color:inherit!important}"+
+ "#adminSectionReports .mod-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid #ffffff16}#adminSectionReports .mod-actions button{flex:1;min-width:115px;width:auto!important;margin:0!important;padding:10px!important;border-radius:11px!important;font-size:12px!important}"+
+ "#adminSectionReports .mod-ban{background:linear-gradient(135deg,#dc2626,#991b1b)!important;color:#fff!important}#adminSectionReports .mod-warn{background:linear-gradient(135deg,#d97706,#92400e)!important;color:#fff!important}#adminSectionReports .mod-delete{background:#64748b22!important;border:1px solid #94a3b855!important;color:inherit!important}#adminSectionReports .mod-dismiss{background:#ffffff0b!important;border:1px solid #ffffff20!important;color:inherit!important}"+
+ "#adminSectionReports .mod-panel{margin:18px 0;padding:15px;border:1px solid #8b5cf355;border-radius:18px;background:linear-gradient(145deg,#281b38,#17131f);color:#f8f2ff}body.light-theme #adminSectionReports .mod-panel{background:#fbf7ff;color:#24152f}"+
+ "#adminSectionReports .mod-panel input,#adminSectionReports .mod-panel textarea,#adminSectionReports .mod-panel select{width:100%;box-sizing:border-box;margin:6px 0;padding:11px;border-radius:11px;border:1px solid #8b5cf366;background:#171020;color:inherit}"+
+ "#adminSectionReports .mod-modal-backdrop{position:fixed;inset:0;z-index:2147483000;background:#08040dcc;display:grid;place-items:center;padding:18px}#adminSectionReports .mod-modal{width:min(100%,440px);padding:19px;border-radius:20px;border:1px solid #a855f766;background:linear-gradient(145deg,#2a1c3b,#171020);color:#fff;box-shadow:0 24px 80px #0009}"+
+ "#adminSectionReports .mod-modal textarea,#adminSectionReports .mod-modal select{width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:11px;border:1px solid #a855f766;background:#100b18;color:#fff}"+
+ "@media(max-width:480px){#adminSectionReports .mod-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#adminSectionReports .mod-card{padding:12px}}";
+ document.head.appendChild(style);
+}
+function jabzyReportCategory(r){if(r.category)return r.category;const m=(r.reason||"").match(/Category:\s*([^|]+)/i);if(m)return m[1].trim();return /reel/i.test(r.reason||"")?"Reel report":/post/i.test(r.reason||"")?"Post report":"Profile / User report";}
+function jabzyReportContentRef(r){const t=r.reason||"";const p=t.match(/Post ID:\s*([0-9]+)/i);if(p)return{type:"post",id:p[1]};const v=t.match(/Reel ID:\s*([0-9a-f-]{20,})/i);if(v)return{type:"reel",id:v[1]};return r.content_type&&r.content_id?{type:r.content_type,id:String(r.content_id)}:null;}
+function jabzyCreateModerationDialog(r,action,onDone){
+ const wrap=document.createElement("div");wrap.className="mod-modal-backdrop";
+ const panel=document.createElement("div");panel.className="mod-modal";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+ const title=document.createElement("h3");title.textContent=action==="ban"?"Suspend JABZY account":action==="warning"?"Issue community warning":"Dismiss this report";
+ const desc=document.createElement("p");desc.textContent=action==="ban"?"Select duration and enter the reason that the user will see.":action==="warning"?"The warning reason will be sent to the reported user.":"Add an optional resolution note.";
+ const reason=document.createElement("textarea");reason.rows=4;reason.maxLength=1000;reason.placeholder=action==="dismiss"?"Resolution note (optional)":"Write a clear reason...";
+ const duration=document.createElement("select");[["24 hours","24 hours"],["7 days","7 days"],["30 days","30 days"],["permanent","Permanent"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;duration.appendChild(o);});duration.value="7 days";if(action!=="ban")duration.style.display="none";
+ const cancel=document.createElement("button");cancel.textContent="Cancel";cancel.onclick=()=>wrap.remove();
+ const confirm=document.createElement("button");confirm.textContent=action==="ban"?"Confirm suspension":action==="warning"?"Send warning":"Dismiss report";confirm.style.background=action==="ban"?"#dc2626":action==="warning"?"#d97706":"#64748b";
+ confirm.onclick=async()=>{const text=reason.value.trim();if(action!=="dismiss"&&text.length<3){reason.focus();return;}confirm.disabled=true;confirm.textContent="Processing...";
+  const {error}=await db.rpc("admin_apply_report_action",{p_report_id:r.id,p_action:action,p_reason:text||null,p_duration:action==="ban"?duration.value:null});
+  if(error){alert(error.message);confirm.disabled=false;confirm.textContent="Try again";return;}wrap.remove();await onDone();};
+ panel.append(title,desc);if(action==="ban")panel.append(duration);panel.append(reason,cancel,confirm);wrap.appendChild(panel);wrap.addEventListener("click",e=>{if(e.target===wrap)wrap.remove();});document.body.appendChild(wrap);reason.focus();
+}
 async function loadAdminReports(){
-
-const box=document.getElementById("adminReports");
-box.innerText="Loading reports...";
-
-const {data:reports,error}=await db
-.from("reports")
-.select("*")
-.order("created_at",{ascending:false});
-
-if(error){
-box.innerText=error.message;
-return;
+ const box=document.getElementById("adminReports");if(!box)return;jabzyModerationStyles();box.replaceChildren();
+ const loading=document.createElement("p");loading.textContent="Loading JABZY moderation centre...";box.appendChild(loading);
+ const [rr,ar,lr]=await Promise.all([db.from("reports").select("*").order("created_at",{ascending:false}).limit(100),db.from("moderation_appeals").select("*").order("created_at",{ascending:false}).limit(50),db.from("moderation_action_logs").select("*").order("created_at",{ascending:false}).limit(30)]);
+ if(rr.error){box.textContent="Reports load error: "+rr.error.message;return;}if(ar.error){box.textContent="Appeals load error: "+ar.error.message;return;}if(lr.error){box.textContent="History load error: "+lr.error.message;return;}
+ const reports=rr.data||[],appeals=ar.data||[],logs=lr.data||[];const ids=[...new Set([...reports.flatMap(r=>[r.reporter_id,r.reported_id]),...appeals.map(a=>a.user_id),...logs.map(a=>a.target_user_id)].filter(Boolean))];
+ const pr=ids.length?await db.from("profiles").select("id,username,photo_url").in("id",ids):{data:[],error:null};if(pr.error){box.textContent=pr.error.message;return;}const users={};(pr.data||[]).forEach(p=>users[p.id]=p);
+ const stats=document.createElement("div");stats.className="mod-stats";[["Pending",reports.filter(r=>r.status==="pending").length],["Under review",reports.filter(r=>r.status==="reviewed").length],["Resolved",reports.filter(r=>r.status==="resolved").length],["Appeals",appeals.filter(a=>a.status==="pending").length]].forEach(([label,n])=>{const tile=document.createElement("div");tile.className="mod-stat";const b=document.createElement("b");b.textContent=n;const span=document.createElement("span");span.textContent=label;tile.append(b,span);stats.appendChild(tile);});box.appendChild(stats);
+ const toolbar=document.createElement("div");toolbar.className="mod-toolbar";const search=document.createElement("input");search.placeholder="Search user, report ID or reason...";const filter=document.createElement("select");[["all","All statuses"],["pending","Pending"],["reviewed","Under review"],["resolved","Resolved"],["dismissed","Dismissed"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;filter.appendChild(o);});toolbar.append(search,filter);box.appendChild(toolbar);
+ const list=document.createElement("div");box.appendChild(list);
+ const render=()=>{list.replaceChildren();const q=search.value.trim().toLowerCase();const visible=reports.filter(r=>(filter.value==="all"||r.status===filter.value)&&(!q||[r.id,r.reason,users[r.reporter_id]?.username,users[r.reported_id]?.username].join(" ").toLowerCase().includes(q)));
+  if(!visible.length){const e=document.createElement("div");e.className="mod-card";e.textContent="Is filter mein koi report nahi hai.";list.appendChild(e);return;}
+  visible.forEach(r=>{const card=document.createElement("article");card.className="mod-card";const top=document.createElement("div");top.className="mod-top";const cat=document.createElement("span");cat.className="mod-badge";cat.textContent=jabzyReportCategory(r).toUpperCase();const st=document.createElement("span");st.className="mod-badge mod-status "+(r.status||"pending");st.textContent=(r.status||"pending").replace("_"," ").toUpperCase();top.append(cat,st);
+   const meta=document.createElement("div");meta.className="mod-meta";meta.textContent="REPORT #"+r.id+" · "+new Date(r.created_at).toLocaleString()+" · PRIORITY "+(r.priority||"medium").toUpperCase();
+   const preview=document.createElement("div");preview.className="mod-preview";const ph=document.createElement("b");ph.textContent="Reported content";const pt=document.createElement("p");pt.style.whiteSpace="pre-wrap";pt.textContent=(r.reason||"No report details").replace(/\s*\|\s*(Post ID|Reel ID):\s*[^|]+/ig,"").replace(/\s*\|\s*Category:\s*[^|]+/ig,"").replace(/\s*\|\s*Details:/ig,"\nDetails:");preview.append(ph,pt);
+   const ref=jabzyReportContentRef(r);if(ref){const open=document.createElement("button");open.className="mod-link";open.textContent="Open "+ref.type+" #"+ref.id;open.onclick=async()=>{try{let data=null;if(ref.type==="post"){const x=await db.from("posts").select("id,user_id,content,media_url,media_type,created_at").eq("id",ref.id).maybeSingle();if(x.error)throw x.error;data=x.data;}else if(ref.type==="reel"){const x=await db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,created_at").eq("id",ref.id).maybeSingle();if(x.error)throw x.error;data=x.data;}if(!data){alert("Content is no longer available. Report record is retained.");return;}const w=window.open("","_blank");if(!w){alert("Allow popups to view evidence.");return;}const pre=w.document.createElement("pre");pre.style.cssText="white-space:pre-wrap;font:15px sans-serif;padding:20px";pre.textContent=JSON.stringify(data,null,2);w.document.body.appendChild(pre);if(data.media_url){const a=w.document.createElement("a");a.href=data.media_url;a.textContent="Open media";a.target="_blank";w.document.body.appendChild(a);}}catch(e){alert(e.message);}};preview.appendChild(open);}
+   const userRow=(id,u,label,highlight)=>{const row=document.createElement("div");row.className="mod-userrow"+(highlight?" reported":"");const img=document.createElement("img");img.className="mod-avatar";img.src=u.photo_url||"";img.alt="";const info=document.createElement("div");info.className="mod-userinfo";const name=document.createElement("b");name.textContent="@"+(u.username||"Unknown");const sub=document.createElement("small");sub.textContent=label;info.append(name,sub);const btn=document.createElement("button");btn.className="mod-link";btn.textContent="View profile";btn.onclick=()=>openAdminUserProfile(id);row.append(img,info,btn);return row;};
+   const usersBlock=document.createElement("div");usersBlock.append(userRow(r.reported_id,users[r.reported_id]||{},"Reported user",true),userRow(r.reporter_id,users[r.reporter_id]||{},"Reported by",false));card.append(top,meta,preview,usersBlock);
+   const actions=document.createElement("div");actions.className="mod-actions";if(!["resolved","dismissed"].includes(r.status)){const mk=(label,cls,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=fn;return b;};actions.append(mk("Ban user","mod-ban",()=>jabzyCreateModerationDialog(r,"ban",loadAdminReports)),mk("Give warning","mod-warn",()=>jabzyCreateModerationDialog(r,"warning",loadAdminReports)),mk("Delete content","mod-delete",()=>alert("Safe content deletion and restore workflow is not yet enabled. Report evidence is preserved.")),mk("Dismiss report","mod-dismiss",()=>jabzyCreateModerationDialog(r,"dismiss",loadAdminReports)));}else{const note=document.createElement("small");note.textContent=(r.status==="dismissed"?"Dismissed":"Resolved")+(r.resolution_note?" · "+r.resolution_note:"");actions.appendChild(note);}card.appendChild(actions);list.appendChild(card);
+  });};
+ search.addEventListener("input",render);filter.addEventListener("change",render);render();
+ const appealsPanel=document.createElement("section");appealsPanel.className="mod-panel";const at=document.createElement("h4");at.textContent="Appeals review";appealsPanel.appendChild(at);const pending=appeals.filter(a=>a.status==="pending");if(!pending.length){const e=document.createElement("p");e.textContent="No pending appeals.";appealsPanel.appendChild(e);}
+ pending.forEach(a=>{const item=document.createElement("div");item.style.cssText="padding:12px;margin:9px 0;border:1px solid #a855f744;border-radius:13px";const name=document.createElement("b");name.textContent="@"+(users[a.user_id]?.username||"Unknown user");const msg=document.createElement("p");msg.style.whiteSpace="pre-wrap";msg.textContent=a.explanation;const date=document.createElement("small");date.textContent="Submitted "+new Date(a.created_at).toLocaleString();const note=document.createElement("textarea");note.rows=2;note.placeholder="Admin decision note (required)";const yes=document.createElement("button");yes.textContent="Approve appeal";yes.style.background="#059669";const no=document.createElement("button");no.textContent="Reject appeal";no.style.background="#b45309";const decide=async d=>{if(note.value.trim().length<3){alert("Decision note likhein.");return;}yes.disabled=no.disabled=true;const {error}=await db.rpc("admin_review_moderation_appeal",{p_appeal_id:a.id,p_decision:d,p_admin_note:note.value.trim()});if(error){alert(error.message);yes.disabled=no.disabled=false;return;}await loadAdminReports();};yes.onclick=()=>decide("approved");no.onclick=()=>decide("rejected");item.append(name,msg,date,note,yes,no);appealsPanel.appendChild(item);});box.appendChild(appealsPanel);
+ const history=document.createElement("section");history.className="mod-panel";const ht=document.createElement("h4");ht.textContent="Moderation activity log";history.appendChild(ht);if(!logs.length){const e=document.createElement("p");e.textContent="No moderation actions recorded yet.";history.appendChild(e);}logs.slice(0,15).forEach(log=>{const row=document.createElement("div");row.style.cssText="padding:9px 0;border-bottom:1px solid #ffffff18;font-size:12px";row.textContent=log.action.toUpperCase()+" · "+(users[log.target_user_id]?.username||"User")+" · "+(log.reason||"No reason")+" · "+new Date(log.created_at).toLocaleString();history.appendChild(row);});box.appendChild(history);
 }
-
-if(!reports || reports.length===0){
-box.innerText="No reports found.";
-return;
-}
-
-const ids=[...new Set(
-reports.flatMap(r=>[r.reporter_id,r.reported_id])
-)];
-
-const {data:profiles,error:profileError}=await db
-.from("profiles")
-.select("id,username")
-.in("id",ids);
-
-if(profileError){
-box.innerText=profileError.message;
-return;
-}
-
-const users={};
-(profiles||[]).forEach(p=>{
-users[p.id]=p.username;
-});
-
-box.innerHTML="";
-
-reports.forEach(r=>{
-
-const card=document.createElement("div");
-card.className="card";
-
-const reporter=document.createElement("p");
-reporter.textContent="Reporter Name: "+
-(users[r.reporter_id]||"Unknown");
-
-const reporterBtn=document.createElement("button");
-reporterBtn.textContent="View Reporter Profile";
-reporterBtn.onclick=()=>openAdminUserProfile(r.reporter_id);
-
-const reported=document.createElement("p");
-reported.textContent="Reported User Name: "+
-(users[r.reported_id]||"Unknown");
-
-const reportedBtn=document.createElement("button");
-reportedBtn.textContent="View Reported User Profile";
-reportedBtn.onclick=()=>openAdminUserProfile(r.reported_id);
-
-const reason=document.createElement("p");
-reason.textContent="Reason: "+(r.reason||"Not specified");
-
-const date=document.createElement("p");
-date.textContent="Date: "+
-new Date(r.created_at).toLocaleString();
-if(r.status!=="resolved"){
-
-  const warnBtn=document.createElement("button");
-  warnBtn.textContent="⚠️ Give Warning";
-
-  warnBtn.onclick=async()=>{
-
-    const warningReason=prompt("Warning ka reason likhein:");
-    if(!warningReason || !warningReason.trim())return;
-
-    warnBtn.disabled=true;
-
-    const {error}=await db.rpc("admin_warn_report",{
-      p_report_id:r.id,
-      p_reason:warningReason.trim()
-    });
-
-    if(error){
-      alert(error.message);
-      warnBtn.disabled=false;
-      return;
-    }
-
-    alert("Warning successfully sent!");
-    await loadAdminReports();
-  };
-
-  card.appendChild(warnBtn);
-
-    const banBtn=document.createElement("button");
-  banBtn.textContent="🚫 Ban User";
-
-  banBtn.onclick=async()=>{
-
-    const banReason=prompt("Ban reason:");
-    if(!banReason || !banReason.trim())return;
-
-    banBtn.disabled=true;
-
-    const {error}=await db.rpc("admin_ban_report",{
-      p_report_id:r.id,
-      p_reason:banReason.trim()
-    });
-
-    if(error){
-      alert(error.message);
-      banBtn.disabled=false;
-      return;
-    }
-
-    alert("User Banned!");
-    await loadAdminReports();
-  };
-
-  card.appendChild(banBtn);
-  
-  }
-
-card.append(
-reporter,
-reporterBtn,
-reported,
-reportedBtn,
-reason,
-date
-);
-
-box.appendChild(card);
-
-});
-
-  }
-  
-
-  
 
 async function loadAdminUsers(){
 const box=document.getElementById("adminUsers");
