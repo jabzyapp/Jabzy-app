@@ -5624,7 +5624,7 @@ function jabzyDiversifyFeed(items,limitPerCreator=2){
   }
   return result;
 }
-async function loadHomePosts(){
+async function loadHomePosts(targetPostId=null){
   const loadToken=++jabzyHomePostsLoadToken;
   const box=document.getElementById("homeFeed");if(!box||!me)return;
   const [interestsReady,friendsResult]=await Promise.all([
@@ -5641,7 +5641,14 @@ async function loadHomePosts(){
   const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(30);
   if(loadToken!==jabzyHomePostsLoadToken)return;
   if(error){console.error("Home posts loading:",error.message);box.textContent="Posts load nahi ho payi.";return;}
-  const uniquePosts=[...new Map((posts||[]).map(post=>[String(post.id),post])).values()];
+  let sharedPost=null;
+  if(targetPostId){
+    const {data:target,error:targetError}=await db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").eq("id",targetPostId).maybeSingle();
+    if(loadToken!==jabzyHomePostsLoadToken)return;
+    if(targetError)console.warn("Shared post lookup:",targetError.message);
+    sharedPost=target||null;
+  }
+  const uniquePosts=[...new Map([...(posts||[]),...(sharedPost?[sharedPost]:[])].map(post=>[String(post.id),post])).values()];
   const [followResult,postLikesResult,postCommentsResult]=await Promise.all([
     db.from("follows").select("following_id").eq("follower_id",me.id),
     uniquePosts.length?db.from("post_likes").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]},
@@ -17596,8 +17603,9 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
       if(route.type==="profile"){
         await openPublicProfile(route.id);
       }else if(route.type==="post"){
+        jabzyActiveHomeTopic="All";
         showTab("home");
-        await loadHomePosts();
+        await loadHomePosts(route.id);
         const card=document.querySelector('#homeFeed [data-post-id="'+CSS.escape(route.id)+'"]');
         if(card){card.scrollIntoView({behavior:"smooth",block:"start"});card.style.outline="2px solid #c084fc";setTimeout(()=>{card.style.outline="";},2600);}
         else appStatus("Ye post abhi aapke liye available nahi hai.");
