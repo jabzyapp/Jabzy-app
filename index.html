@@ -5917,6 +5917,10 @@ async function loadHomePosts(targetPostId=null){
         const item=makeMenuItem(label,color||"inherit");
         item.onclick=async()=>{menu.style.display="none";await handler();};
         const clean=cleanMenuLabel(label);
+        const target=clean==="Report Post"||clean==="Delete Post"?shareCard:(clean==="Interested"||clean==="Not Interested"?otherCard:editCard);
+        if(clean==="Report Post"||clean==="Delete Post"){item.style.color="#FF453A";item.querySelector("span:first-child").style.color="#FF453A";}
+        target.appendChild(item);
+        if(target.children.length>1){const divider=document.createElement("div");divider.style.cssText="height:1px;margin-left:41px;background:"+(menuLight?"rgba(40,20,60,.07)":"rgba(255,255,255,.08)")+ ";";target.insertBefore(divider,item);}
         return item;
       };
       const copyPostLink=async()=>{
