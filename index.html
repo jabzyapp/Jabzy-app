@@ -17642,12 +17642,6 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
     finally{handling=false;}
   }
   function addProfileShareButtons(){
-    const ownTop=document.querySelector("#profileView .jabzy-profile-topbar");
-    if(ownTop&&!ownTop.querySelector(".jabzy-profile-share-link")){
-      const b=document.createElement("button");b.type="button";b.className="jabzy-profile-share-link";b.textContent="↗";b.title="Share Profile";b.setAttribute("aria-label","Share Profile");
-      b.onclick=()=>shareProfile(window.me?.id,document.getElementById("viewUsername")?.textContent||"JABZY user");
-      const settings=ownTop.querySelector('button[aria-label="Profile settings"]');if(settings)ownTop.insertBefore(b,settings);else ownTop.appendChild(b);
-    }
     const publicTop=document.querySelector("#publicProfileView .public-profile-topbar");
     if(publicTop&&!publicTop.querySelector(".jabzy-public-profile-share")){
       const b=document.createElement("button");b.type="button";b.className="jabzy-public-profile-share";b.textContent="↗";b.title="Share Profile";b.setAttribute("aria-label","Share Profile");
