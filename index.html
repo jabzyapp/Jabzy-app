@@ -5646,7 +5646,12 @@ async function loadHomePosts(targetPostId=null){
     const {data:target,error:targetError}=await db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").eq("id",targetPostId).maybeSingle();
     if(loadToken!==jabzyHomePostsLoadToken)return;
     if(targetError)console.warn("Shared post lookup:",targetError.message);
-    sharedPost=target||null;
+    const canViewTarget=target&&(
+      (target.audience||"public")==="public"||
+      String(target.user_id)===String(me.id)||
+      ((target.audience||"public")==="friends"&&friendIds.includes(target.user_id))
+    );
+    sharedPost=canViewTarget?target:null;
   }
   const uniquePosts=[...new Map([...(posts||[]),...(sharedPost?[sharedPost]:[])].map(post=>[String(post.id),post])).values()];
   const [followResult,postLikesResult,postCommentsResult]=await Promise.all([
