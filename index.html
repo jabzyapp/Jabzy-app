@@ -7275,6 +7275,7 @@ function openJabzyPhotoViewer(src,alt="Photo"){
   const img=viewer.querySelector("img");img.src=src;img.alt=alt;viewer.style.display="flex";
 }
 async function openPublicProfile(userId){
+  window.jabzyCurrentPublicProfileId=userId;
   const fromFollowList=followListReturnActive;
   const searchScreen=document.getElementById("jabzySearchScreen");
   const openedFromSearch=searchScreen&&getComputedStyle(searchScreen).display!=="none";
@@ -17559,6 +17560,87 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
  window.jabzyRelativeTime=function(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const now=new Date(),ms=now-d;if(ms<60000)return 'Just now';if(ms<3600000)return Math.floor(ms/60000)+'m ago';if(ms<86400000)return Math.floor(ms/3600000)+'h ago';if(ms<172800000)return 'Yesterday';if(ms<604800000)return Math.floor(ms/86400000)+'d ago';return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});};
 })();
 </script>
+
+<script id="jabzy-universal-share-links-20261211">
+(function(){
+  "use strict";
+  let handling=false, lastHandled="";
+  function currentBase(){return location.origin+location.pathname;}
+  function profileLink(id){return currentBase()+"#profile="+encodeURIComponent(id);}
+  function shareProfile(id,name){
+    if(!id){appStatus("Profile link available nahi hai.");return;}
+    const url=profileLink(id),data={title:"JABZY Profile",text:"JABZY par "+(name||"profile")+" dekhein",url};
+    if(navigator.share){navigator.share(data).catch(e=>{if(e.name!=="AbortError")appStatus("Share nahi ho paya.");});}
+    else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>appStatus("Profile link copied."),()=>window.prompt("Copy profile link:",url));}
+    else window.prompt("Copy profile link:",url);
+  }
+  window.jabzyShareProfile=shareProfile;
+  function readRoute(){
+    const raw=(location.hash||"").replace(/^#/,"");
+    if(!raw)return null;
+    let m=raw.match(/^profile(?:=|-)([\w-]+)$/i);if(m)return {type:"profile",id:decodeURIComponent(m[1])};
+    m=raw.match(/^post(?:=|-)([\w-]+)$/i);if(m)return {type:"post",id:decodeURIComponent(m[1])};
+    m=raw.match(/^reel(?:=|-)([\w-]+)$/i);if(m)return {type:"reel",id:decodeURIComponent(m[1])};
+    return null;
+  }
+  async function openRoute(){
+    if(handling||!document.body.classList.contains("jabzy-authenticated")||!window.me||!window.db)return;
+    const route=readRoute();if(!route)return;
+    const key=route.type+":"+route.id;if(lastHandled===key)return;
+    handling=true;lastHandled=key;
+    try{
+      if(route.type==="profile"){
+        await openPublicProfile(route.id);
+      }else if(route.type==="post"){
+        showTab("home");
+        await loadHomePosts();
+        const card=document.querySelector('#homeFeed [data-post-id="'+CSS.escape(route.id)+'"]');
+        if(card){card.scrollIntoView({behavior:"smooth",block:"start"});card.style.outline="2px solid #c084fc";setTimeout(()=>{card.style.outline="";},2600);}
+        else appStatus("Ye post abhi aapke liye available nahi hai.");
+      }else if(route.type==="reel"){
+        showTab("reels");
+        await loadJabzyReels(true);
+        let card=document.querySelector('#jabzyReelsFeed [data-reel-id="'+CSS.escape(route.id)+'"]');
+        if(!card){
+          for(let i=0;i<12&&!card;i++){await new Promise(resolve=>setTimeout(resolve,250));card=document.querySelector('#jabzyReelsFeed [data-reel-id="'+CSS.escape(route.id)+'"]');}
+        }
+        if(card){card.scrollIntoView({behavior:"instant",block:"start"});const video=card.querySelector("video");if(video){video.muted=true;video.play().catch(()=>{});}}
+        else appStatus("Ye Reel abhi available nahi hai.");
+      }
+    }catch(error){console.error("JABZY shared link:",error);appStatus("Shared content open nahi ho paya. Dobara try karein.");}
+    finally{handling=false;}
+  }
+  function addProfileShareButtons(){
+    const ownTop=document.querySelector("#profileView .jabzy-profile-topbar");
+    if(ownTop&&!ownTop.querySelector(".jabzy-profile-share-link")){
+      const b=document.createElement("button");b.type="button";b.className="jabzy-profile-share-link";b.textContent="↗";b.title="Share Profile";b.setAttribute("aria-label","Share Profile");
+      b.onclick=()=>shareProfile(window.me?.id,document.getElementById("viewUsername")?.textContent||"JABZY user");
+      const settings=ownTop.querySelector('button[aria-label="Profile settings"]');if(settings)ownTop.insertBefore(b,settings);else ownTop.appendChild(b);
+    }
+    const publicTop=document.querySelector("#publicProfileView .public-profile-topbar");
+    if(publicTop&&!publicTop.querySelector(".jabzy-public-profile-share")){
+      const b=document.createElement("button");b.type="button";b.className="jabzy-public-profile-share";b.textContent="↗";b.title="Share Profile";b.setAttribute("aria-label","Share Profile");
+      b.style.cssText="width:36px;height:36px;min-width:36px;margin:0 5px;padding:0;border:1px solid #80569b;border-radius:11px;background:#30203f;color:#fff;font-size:18px;";
+      b.onclick=()=>shareProfile(window.jabzyCurrentPublicProfileId,document.getElementById("publicUsername")?.textContent||"JABZY user");
+      const menu=publicTop.querySelector(".public-profile-menu-wrap");if(menu)publicTop.insertBefore(b,menu);else publicTop.appendChild(b);
+    }
+  }
+  function init(){
+    addProfileShareButtons();
+    const observer=new MutationObserver(()=>{addProfileShareButtons();if(document.body.classList.contains("jabzy-authenticated"))openRoute();});
+    observer.observe(document.body,{attributes:true,attributeFilter:["class"],childList:true,subtree:true});
+    window.addEventListener("hashchange",()=>{lastHandled="";openRoute();});
+    document.addEventListener("DOMContentLoaded",openRoute,{once:true});
+    setTimeout(openRoute,700);setTimeout(openRoute,1800);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+<style id="jabzy-share-profile-button-style">
+#profileView .jabzy-profile-topbar .jabzy-profile-share-link{width:36px!important;height:36px!important;min-width:36px!important;margin:0 5px!important;padding:0!important;border:1px solid #80569b!important;border-radius:11px!important;background:#30203f!important;color:#fff!important;font-size:18px!important;}
+body.light-theme #profileView .jabzy-profile-topbar .jabzy-profile-share-link{background:#f1e8f7!important;border-color:#dfcfe8!important;color:#654579!important;}
+</style>
+
 </body>
   </html>
   
