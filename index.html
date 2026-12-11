@@ -5902,7 +5902,7 @@ async function loadHomePosts(targetPostId=null){
         menu.style.display="none";
         if(!await showJabzyDeleteConfirmation("post"))return;
         deletePostButton.disabled=true;
-        const {data:deletedRows,error}=await db.from("posts").delete().eq("id",post.id).select("id");
+        const {data:deletedRows,error}=await db.from("posts").delete().eq("id",post.id).eq("user_id",me.id).select("id");
         deletePostButton.disabled=false;
         if(error){appStatus("Post delete nahi hui: "+error.message);return;}
         if(!deletedRows||deletedRows.length===0){appStatus("Post delete confirm nahi hui. Refresh karke dobara try karein.");return;}
@@ -5972,7 +5972,7 @@ async function loadHomePosts(targetPostId=null){
           buttons.append(cancel,submit);panel.append(title,subtitle,choices,details,buttons);overlay.appendChild(panel);document.body.appendChild(overlay);
         });
       }
-      menuSheet.style.minHeight="0";menu.appendChild(menuSheet);menu.addEventListener("click",event=>{if(event.target===menu)menu.style.display="none";});menuButton.onclick=event=>{event.stopPropagation();menu.style.display=menu.style.display==="none"?"flex":"none";};
+      Array.from(menuSheet.children).filter(el=>el.tagName==="SECTION").forEach(section=>{if(!Array.from(section.querySelectorAll("button")).some(button=>!button.hidden))section.remove();});menuSheet.style.minHeight="0";menu.appendChild(menuSheet);menu.addEventListener("click",event=>{if(event.target===menu)menu.style.display="none";});menuButton.onclick=event=>{event.stopPropagation();menu.style.display=menu.style.display==="none"?"flex":"none";};
       document.addEventListener("click",event=>{if(!menuWrap.contains(event.target))menu.style.display="none";},{once:false});
       menuWrap.append(menuButton);header.appendChild(menuWrap);document.body.appendChild(menu);
     }
