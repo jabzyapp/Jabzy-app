@@ -5029,28 +5029,44 @@ document.body.classList.remove("jabzy-authenticated");
 
 const {data:banned,error}=await db
 .from("banned_users")
-.select("user_id,reason")
+.select("user_id,reason,duration,starts_at,ends_at,status,created_at")
 .eq("user_id",me.id)
 .maybeSingle();
 
-if(error){
-throw error;
-}
+if(error)throw error;
 if(window.jabzyBootTimedOut && options.manualLogin!==true)return;
-
-if(banned){
-const reason=banned.reason || "Reason not provided";
-
-await db.auth.signOut();
-me=null;
-
-
-
-document.getElementById("status").innerText=
-"Your account has been banned. Reason: "+reason;
-
-return;
+if(banned && banned.status==="active" && (!banned.ends_at || new Date(banned.ends_at).getTime()>Date.now())){
+ document.body.classList.remove("jabzy-authenticated");
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("signup").classList.add("hidden");
+ document.getElementById("welcomeScreen").style.display="none";
+ let screen=document.getElementById("jabzySuspensionScreen");
+ if(!screen){screen=document.createElement("div");screen.id="jabzySuspensionScreen";screen.style.cssText="position:fixed;inset:0;z-index:2147482500;overflow:auto;background:radial-gradient(ellipse at 50% 0,#52256d,#171020 58%,#0d0a13);color:#fff;padding:24px 18px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-family:inherit";document.body.appendChild(screen);}
+ screen.replaceChildren();
+ const card=document.createElement("section");card.style.cssText="width:min(100%,480px);padding:25px 21px;border:1px solid #b36be866;border-radius:24px;background:linear-gradient(145deg,#2a1b3a,#171020);box-shadow:0 24px 80px #0009;text-align:center";
+ const icon=document.createElement("div");icon.textContent="⛔";icon.style.fontSize="42px";
+ const title=document.createElement("h1");title.textContent="Account Suspended";title.style.fontSize="25px";
+ const intro=document.createElement("p");intro.textContent="Your JABZY account has been restricted by our moderation team. Review the reason and submit an appeal below.";intro.style.cssText="color:#d8c8e7;line-height:1.55;font-size:13px";
+ const details=document.createElement("div");details.style.cssText="text-align:left;padding:15px;margin:18px 0;border:1px solid #a855f755;border-radius:15px;background:#ffffff08";
+ const reasonTitle=document.createElement("b");reasonTitle.textContent="Reason for suspension";
+ const reasonText=document.createElement("p");reasonText.textContent=banned.reason||"Reason not provided";reasonText.style.cssText="white-space:pre-wrap;line-height:1.5";
+ const duration=document.createElement("small");duration.textContent="Duration: "+(banned.duration||"permanent")+" · Ends: "+(banned.ends_at?new Date(banned.ends_at).toLocaleString():"Until further notice");duration.style.color="#d8b4fe";
+ details.append(reasonTitle,reasonText,duration);
+ const appealTitle=document.createElement("h3");appealTitle.textContent="Request a review";appealTitle.style.textAlign="left";
+ const explanation=document.createElement("textarea");explanation.rows=5;explanation.maxLength=3000;explanation.placeholder="Explain why you believe this suspension should be reviewed (20–3000 characters).";explanation.style.cssText="box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #9d68c5;background:#120d1b;color:#fff";
+ const appealStatus=document.createElement("p");appealStatus.style.cssText="font-size:12px;color:#d8c8e7;text-align:left";
+ const send=document.createElement("button");send.type="button";send.textContent="Submit appeal";send.style.cssText="width:100%;margin:12px 0;padding:13px;border:0;border-radius:12px;background:linear-gradient(110deg,#9333ea,#db2777);color:white;font-weight:800";
+ send.onclick=async()=>{const text=explanation.value.trim();if(text.length<20){appealStatus.textContent="Please write at least 20 characters.";return;}send.disabled=true;send.textContent="Submitting...";const {error}=await db.from("moderation_appeals").insert({user_id:me.id,ban_user_id:me.id,explanation:text});if(error){appealStatus.textContent="Appeal submit nahi hui: "+error.message;send.disabled=false;send.textContent="Submit appeal";return;}explanation.value="";appealStatus.textContent="Your appeal has been submitted for review.";send.textContent="Appeal submitted";};
+ const logout=document.createElement("button");logout.type="button";logout.textContent="Log out";logout.style.cssText="width:100%;padding:11px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff10;color:#fff";
+ logout.onclick=async()=>{await db.auth.signOut();me=null;screen.remove();document.getElementById("welcomeScreen").style.display="";};
+ card.append(icon,title,intro,details,appealTitle,explanation,send,appealStatus,logout);screen.appendChild(card);
+ const {data:appeal,error:appealError}=await db.from("moderation_appeals").select("status,created_at,admin_note").eq("user_id",me.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ if(appealError)appealStatus.textContent="Appeal status unavailable: "+appealError.message;
+ else if(appeal){appealStatus.textContent="Latest appeal: "+appeal.status.toUpperCase()+" · "+new Date(appeal.created_at).toLocaleString()+(appeal.admin_note?" · "+appeal.admin_note:"");if(appeal.status==="pending"){send.disabled=true;send.textContent="Appeal under review";}}
+ return;
 }
+const oldSuspension=document.getElementById("jabzySuspensionScreen");if(oldSuspension)oldSuspension.remove();
 
   if(me && me.app_metadata?.provider==="google"){
   const {data:profile,error:profileError}=await db
@@ -5965,7 +5981,8 @@ async function loadHomePosts(targetPostId=null){
             const selected=choices.querySelector("input:checked");if(!selected)return;
             submit.disabled=true;submit.textContent="Submitting...";
             const reason="Home Post report | Post ID: "+post.id+" | Category: "+selected.value+(details.value.trim()?" | Details: "+details.value.trim():"");
-            const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:post.user_id,reason:reason.slice(0,500)});
+            const snapshot={id:post.id,user_id:post.user_id,content:post.content||"",media_url:post.media_url||null,media_type:post.media_type||null,created_at:post.created_at||null};
+            const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:post.user_id,reason:reason.slice(0,500),content_type:"post",content_id:String(post.id),category:selected.value,content_snapshot:snapshot});
             if(error){submit.disabled=false;submit.textContent="Submit Report";appStatus("Report submit nahi hui: "+error.message);return;}
             closeReport();appStatus("Report admin ko bhej di gayi. Shukriya.");
           };
@@ -18632,7 +18649,8 @@ function openJabzyReelReportPopup(reel){
     const extra=details.value.trim();
     const reason="Reel report | Reel ID: "+String(reel.id)+" | Category: "+selected.value+(extra?" | Details: "+extra:"");
     try{
-      const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:reel.user_id,reason});
+      const snapshot={id:reel.id,user_id:reel.user_id,caption:reel.caption||"",media_url:reel.media_url||null,thumbnail_url:reel.thumbnail_url||null,created_at:reel.created_at||null};
+      const {error}=await db.from("reports").insert({reporter_id:me.id,reported_id:reel.user_id,reason,content_type:"reel",content_id:String(reel.id),category:selected.value,content_snapshot:snapshot});
       if(error)throw error;
       closeJabzyReelReportPopup();jabzyReelMenuToast("Report submitted ✓ JABZY admins will review it");
     }catch(error){submit.disabled=false;submit.textContent="Submit Report";jabzyReelMenuToast("Report submit nahi hui: "+(error.message||"Try again"));}
