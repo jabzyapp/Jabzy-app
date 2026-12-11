@@ -11163,7 +11163,7 @@ function jabzyModerationStyles(){
  document.head.appendChild(style);
 }
 function jabzyReportCategory(r){if(r.category)return r.category;const m=(r.reason||"").match(/Category:\s*([^|]+)/i);if(m)return m[1].trim();return /reel/i.test(r.reason||"")?"Reel report":/post/i.test(r.reason||"")?"Post report":"Profile / User report";}
-function jabzyReportContentRef(r){const t=r.reason||"";const p=t.match(/Post ID:\s*([0-9]+)/i);if(p)return{type:"post",id:p[1]};const v=t.match(/Reel ID:\s*([0-9a-f-]{20,})/i);if(v)return{type:"reel",id:v[1]};return r.content_type&&r.content_id?{type:r.content_type,id:String(r.content_id)}:null;}
+function jabzyReportContentRef(r){const type=String(r.content_type||"").toLowerCase();if((type==="post"||type==="reel")&&r.content_id!==null&&r.content_id!==undefined&&String(r.content_id).trim())return{type,id:String(r.content_id).trim()};const t=r.reason||"";const p=t.match(/Post ID:\s*([a-z0-9-]+)/i);if(p)return{type:"post",id:p[1]};const v=t.match(/Reel ID:\s*([a-z0-9-]+)/i);if(v)return{type:"reel",id:v[1]};return null;}
 function jabzyCreateModerationDialog(r,action,onDone){
  const wrap=document.createElement("div");wrap.className="mod-modal-backdrop";
  const panel=document.createElement("div");panel.className="mod-modal";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
