@@ -17584,7 +17584,7 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
     return null;
   }
   async function openRoute(){
-    if(handling||!document.body.classList.contains("jabzy-authenticated")||!window.me||!window.db)return;
+    if(handling||!document.body.classList.contains("jabzy-authenticated")||typeof me==="undefined"||!me||typeof db==="undefined")return;
     const route=readRoute();if(!route)return;
     const key=route.type+":"+route.id;if(lastHandled===key)return;
     handling=true;lastHandled=key;
