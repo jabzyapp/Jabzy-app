@@ -3690,17 +3690,30 @@ box-sizing:border-box;
   </div>
 </div>
   
-<div id="notificationsScreen" class="app-screen" style="display:none">
-
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <h2>🔔 Notifications</h2>
-    <button type="button" class="jabzy-back-button" onclick="closeNotifications()" aria-label="Close notifications" title="Close">✕</button>
+<div id="notificationsScreen" class="app-screen jabzy-notifications-screen" style="display:none">
+  <header class="jabzy-notifications-header">
+    <button type="button" class="jabzy-notifications-icon-btn" onclick="closeNotifications()" aria-label="Back" title="Back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h2>Notifications</h2>
+    <div class="jabzy-notifications-header-actions">
+      <button type="button" class="jabzy-notifications-icon-btn" onclick="markAllJabzyNotificationsRead()" aria-label="Mark all as read" title="Mark all as read">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/><path d="M4 6h5"/></svg>
+      </button>
+      <button type="button" class="jabzy-notifications-icon-btn" onclick="openJabzySettings('notifications')" aria-label="Notification settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9L16 20.5h-2.8l-.3-1.8a8 8 0 0 1-1.8-.6l-1.6.9-2-2 1-1.6a8 8 0 0 1-.6-1.8L6 13.3v-2.8l1.8-.3a8 8 0 0 1 .7-1.7l-.9-1.6 2-2 1.6.9a8 8 0 0 1 1.8-.6L13.3 3h2.8l.3 1.8a8 8 0 0 1 1.7.7l1.6-.9 2 2-.9 1.6a8 8 0 0 1 .6 1.8l1.8.3v2.8l-1.8.3a8 8 0 0 1-.7 1.6Z"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="jabzy-notification-filters" aria-label="Notification filters">
+    <button type="button" class="active" data-filter="all" onclick="setJabzyNotificationFilter('all',this)">All</button>
+    <button type="button" data-filter="calls" onclick="setJabzyNotificationFilter('calls',this)">Calls</button>
+    <button type="button" data-filter="follows" onclick="setJabzyNotificationFilter('follows',this)">Follows</button>
+    <button type="button" data-filter="mentions" onclick="setJabzyNotificationFilter('mentions',this)">Mentions</button>
+  </nav>
+  <div id="notificationsList" class="jabzy-notifications-list" aria-live="polite">
+    <p class="jabzy-notifications-empty">No notifications yet.</p>
   </div>
-
-  <div id="notificationsList">
-    <p>No notifications yet.</p>
-  </div>
-
 </div>
   
 
@@ -3854,46 +3867,183 @@ function loadJabzyAgoraSdk(){
       if(window.AgoraRTC)resolve(window.AgoraRTC);
       else{window.jabzyAgoraSdkPromise=null;reject(new Error("Agora SDK load nahi hua."));}
     };
-    script.onerror=()=>{window.jabzyAgoraSdkPromise=null;reject(new Error("Agora SDK load nahi hua. Internet connection check karein."));};
-    document.head.appendChild(script);
-  });
-  return window.jabzyAgoraSdkPromise;
+    script.onerror=()=>{window.jabzyAgoraSdkPromilet jabzyNotificationFilter="all";
+let jabzyNotificationCache=[];
+
+function setJabzyNotificationFilter(filter,button){
+  jabzyNotificationFilter=filter||"all";
+  document.querySelectorAll(".jabzy-notification-filters button").forEach(item=>item.classList.toggle("active",item===button));
+  renderJabzyNotifications();
 }
 
-async function getAgoraToken(roomId) {
-  const { data: { session }, error } = await db.auth.getSession();
-  if (error || !session) throw new Error("Please login first");
-  const { data, error: tokenError } = await db.functions.invoke("agora-token", {
-    body: { roomId },
-    headers: { Authorization: `Bearer ${session.access_token}` }
-  });
-  if (tokenError) throw tokenError;
-  if (!data || !data.token || !data.appId || !data.channel || data.uid === undefined) {
-    throw new Error("Agora token response incomplete");
+function jabzyNotificationTime(value){
+  if(!value)return "";
+  const date=new Date(value),now=new Date(),seconds=Math.max(0,Math.floor((now-date)/1000));
+  if(seconds<60)return "Just now";
+  if(seconds<3600)return Math.floor(seconds/60)+"m ago";
+  if(seconds<86400)return Math.floor(seconds/3600)+"h ago";
+  if(seconds<172800)return "Yesterday";
+  if(seconds<604800)return Math.floor(seconds/86400)+"d ago";
+  return date.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+}
+
+function jabzyNotificationDay(value){
+  const date=new Date(value),now=new Date();
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const day=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const diff=Math.floor((today-day)/86400000);
+  if(diff===0)return "Today";
+  if(diff===1)return "Yesterday";
+  if(diff<7)return "This Week";
+  return "Earlier";
+}
+
+function jabzyNotificationCategory(type){
+  type=String(type||"").toLowerCase();
+  if(type==="missed_call"||type==="voice_call"||type==="video_call"||type==="call")return "calls";
+  if(type==="follow"||type==="friend_request"||type==="friend_accepted")return "follows";
+  if(type.includes("mention"))return "mentions";
+  return "all";
+}
+
+function jabzyNotificationCopy(n,username){
+  const type=String(n.type||"").toLowerCase();
+  const name=username||"Someone";
+  const labels={
+    like:"liked your content",
+    match:"matched with you",
+    follow:"started following you",
+    message:"sent you a message",
+    missed_call:"tried to call you",
+    voice_call:"started a voice call",
+    video_call:"started a video call",
+    friend_request:"sent you a friend request",
+    friend_accepted:"accepted your friend request",
+    report_received:"Your report was received. Our team will review it.",
+    report_dismissed:"Your report was reviewed and dismissed.",
+    report_warned:"Your report was reviewed. The reported user received a warning.",
+    report_banned:"Your report was reviewed. The reported account was banned.",
+    story_removed:"Your story was removed for violating JABZY Community Guidelines.",
+    post_removed:"Your post was removed for violating JABZY Community Guidelines."
+  };
+  if(n.message)return String(n.message);
+  return (labels[type]||"sent you a notification");
+}
+
+function jabzyNotificationIcon(type){
+  const icons={
+    missed_call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a15 15 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1C10 20 4 14 4 5a1 1 0 0 1 1-1Z"/><path d="m4 4 16 16"/></svg>',
+    follow:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0M19 8v8m-4-4h8"/></svg>',
+    like:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>',
+    report:'<svg viewBox="0 0 24 24"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>',
+    message:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg>',
+    system:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+  const key=String(type||"").toLowerCase();
+  return icons[key]||((key.startsWith("report")||key.includes("removed")||key.includes("warning"))?icons.report:(key==="message"?icons.message:icons.system));
+}
+
+function renderJabzyNotifications(){
+  const box=document.getElementById("notificationsList");
+  if(!box)return;
+  let rows=(jabzyNotificationCache||[]).slice();
+  if(jabzyNotificationFilter!=="all")rows=rows.filter(n=>jabzyNotificationCategory(n.type)===jabzyNotificationFilter);
+  if(!rows.length){
+    box.innerHTML='<div class="jabzy-notifications-empty"><span class="jabzy-notifications-empty-icon"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span><strong>No notifications yet</strong><span>When something happens, you’ll see it here.</span></div>';
+    return;
   }
-  return data;
+  const profiles={};
+  (window.jabzyNotificationProfiles||[]).forEach(p=>profiles[p.id]=p);
+  const following=new Set(window.jabzyNotificationFollowing||[]);
+  const grouped=[],groupMap=new Map();
+  rows.forEach(n=>{
+    const type=String(n.type||"").toLowerCase();
+    const isReport=type.startsWith("report_");
+    const canGroup=isReport||type==="missed_call";
+    const key=canGroup?(isReport?"report:"+type:"call:"+String(n.actor_id||"unknown")):"single:"+n.id;
+    if(!groupMap.has(key)){
+      const group={notification:n,items:[n],type:type};
+      groupMap.set(key,group);grouped.push(group);
+    }else groupMap.get(key).items.push(n);
+  });
+  box.replaceChildren();
+  let currentDay="";
+  grouped.forEach(group=>{
+    const n=group.notification,profile=profiles[n.actor_id]||{},username=profile.username||"JABZY User";
+    const day=jabzyNotificationDay(n.created_at);
+    if(day!==currentDay){
+      currentDay=day;
+      const heading=document.createElement("h3");heading.className="jabzy-notification-day";heading.textContent=day;box.appendChild(heading);
+    }
+    const row=document.createElement("article");
+    row.className="jabzy-notification-row"+(group.items.some(item=>!item.is_read)?" is-unread":"");
+    const avatar=document.createElement("button");avatar.type="button";avatar.className="jabzy-notification-avatar";avatar.setAttribute("aria-label","Open "+username+" profile");
+    if(profile.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.alt="";img.loading="lazy";img.onerror=function(){this.remove();};avatar.appendChild(img);}
+    else avatar.textContent=(username.trim().charAt(0)||"J").toUpperCase();
+    if(n.actor_id)avatar.onclick=()=>openPublicProfile(n.actor_id);
+    else avatar.disabled=true;
+    const content=document.createElement("div");content.className="jabzy-notification-content";
+    const title=document.createElement("div");title.className="jabzy-notification-text";
+    const isSystem=!n.actor_id||String(n.type||"").startsWith("report_")||String(n.type||"").includes("removed");
+    if(isSystem){
+      const strong=document.createElement("strong");strong.textContent=(String(n.type||"").startsWith("report_")?"Report Update":"JABZY Moderation");
+      title.appendChild(strong);
+      const body=document.createElement("span");body.textContent=jabzyNotificationCopy(n,username);title.appendChild(body);
+    }else{
+      const strong=document.createElement("strong");strong.textContent=username;title.appendChild(strong);
+      const body=document.createElement("span");body.textContent=" "+jabzyNotificationCopy(n,username);title.appendChild(body);
+    }
+    if(group.items.length>1){
+      const count=document.createElement("span");count.className="jabzy-notification-group-count";
+      count.textContent=group.type==="missed_call"?" × "+group.items.length:" · "+group.items.length+" updates";
+      title.appendChild(count);
+    }
+    const meta=document.createElement("div");meta.className="jabzy-notification-meta";meta.textContent=jabzyNotificationTime(n.created_at);
+    content.append(title,meta);
+    if(isSystem&&(String(n.type||"").startsWith("report_")||String(n.type||"").includes("removed")||String(n.type||"").includes("warn"))){
+      const details=document.createElement("button");details.type="button";details.className="jabzy-notification-details";details.textContent="Tap to view details";
+      details.onclick=()=>{const full=document.createElement("div");full.className="jabzy-notification-detail-overlay";full.innerHTML='<div class="jabzy-notification-detail"><button type="button" aria-label="Close">×</button><h3>Notification details</h3><p></p></div>';full.querySelector("p").textContent=jabzyNotificationCopy(n,username);full.querySelector("button").onclick=()=>full.remove();document.body.appendChild(full);};
+      content.appendChild(details);
+    }
+    row.append(avatar,content);
+    const action=document.createElement("div");action.className="jabzy-notification-action";
+    if(n.type==="follow"&&n.actor_id&&!following.has(n.actor_id)){
+      const follow=document.createElement("button");follow.type="button";follow.className="jabzy-notification-follow";follow.textContent="Follow Back";
+      follow.onclick=async event=>{event.stopPropagation();follow.disabled=true;await toggleFollow(n.actor_id,follow);follow.textContent="Following";following.add(n.actor_id);};
+      action.appendChild(follow);
+    }else if((n.type==="missed_call"||n.type==="voice_call")&&n.actor_id){
+      const call=document.createElement("button");call.type="button";call.className="jabzy-notification-call";call.setAttribute("aria-label","Call back");call.title="Call back";
+      call.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a15 15 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1C10 20 4 14 4 5a1 1 0 0 1 1-1Z"/></svg>';
+      call.onclick=()=>{selected=n.actor_id;startCall("audio");};
+      action.appendChild(call);
+    }
+    if(group.items.some(item=>!item.is_read)){
+      const dot=document.createElement("span");dot.className="jabzy-notification-unread-dot";dot.setAttribute("aria-label","Unread");action.appendChild(dot);
+    }
+    row.appendChild(action);
+    row.addEventListener("click",async event=>{
+      if(event.target.closest("button"))return;
+      const unreadIds=group.items.filter(item=>!item.is_read).map(item=>item.id);
+      if(unreadIds.length){
+        const {error}=await db.from("notifications").update({is_read:true}).in("id",unreadIds);
+        if(!error){group.items.forEach(item=>item.is_read=true);renderJabzyNotifications();loadNotificationCount();}
+      }
+      if(n.actor_id&&!isSystem)openPublicProfile(n.actor_id);
+    });
+    box.appendChild(row);
+  });
 }
 
-let me=null;
-let selected=null;
-let replyingTo=null;
-let chatSendInProgress=false;
-let jabzyPendingSend=null;
-function jabzyCreateMessageId(){return (globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);});}
-let chatChannel=null;
-let globalRoomRealtimeChannel = null;
-let globalRoomRealtimeUserId = null;
-
-db.auth.onAuthStateChange((event, session)=>{
-if(event==="PASSWORD_RECOVERY"){
-document.getElementById("login").classList.add("hidden");
-document.getElementById("app").classList.add("hidden");
-document.getElementById("resetPassword").classList.remove("hidden");
+async function markAllJabzyNotificationsRead(){
+  if(!me)return;
+  const ids=(jabzyNotificationCache||[]).filter(n=>!n.is_read).map(n=>n.id);
+  if(!ids.length)return;
+  const {error}=await db.from("notifications").update({is_read:true}).in("id",ids);
+  if(error){appStatus(error.message);return;}
+  jabzyNotificationCache.forEach(n=>n.is_read=true);
+  renderJabzyNotifications();
+  loadNotificationCount();
 }
-});
-
-
-let notificationReturnTab="home";
 
 function closeNotifications(){
   const target=["home","discover","likes","matches","friends","chats","rooms","profile"].includes(notificationReturnTab)?notificationReturnTab:"home";
@@ -3902,32 +4052,35 @@ function closeNotifications(){
 
 async function openNotifications(){
   const previousTab=localStorage.getItem("jabzyLastTab");
-  notificationReturnTab=previousTab && previousTab!=="notifications" && ["home","discover","likes","matches","friends","chats","rooms","profile"].includes(previousTab)?previousTab:"home";
+  notificationReturnTab=previousTab&&previousTab!=="notifications"&&["home","discover","likes","matches","friends","chats","rooms","profile"].includes(previousTab)?previousTab:"home";
   await loadJabzyUserSettings();
   showTab("notifications");
-
   const box=document.getElementById("notificationsList");
-  box.innerText="Loading notifications...";
-
-  const {data:notifications,error}=await db
-    .from("notifications")
+  if(!box)return;
+  box.innerHTML='<p class="jabzy-notifications-loading">Loading notifications…</p>';
+  const {data:notifications,error}=await db.from("notifications")
     .select("id,type,actor_id,is_read,created_at,message")
-    .eq("recipient_id",me.id)
-    .order("created_at",{ascending:false});
-
-  if(error){
-    box.innerText=error.message;
-    return;
-  }
-
-  const visibleNotifications=(notifications||[]).filter(n=>{
+    .eq("recipient_id",me.id).order("created_at",{ascending:false});
+  if(error){box.textContent=error.message;return;}
+  jabzyNotificationCache=(notifications||[]).filter(n=>{
     if(n.type==="like")return jabzyUserSettings.notify_likes!==false;
     if(n.type==="match")return jabzyUserSettings.notify_matches!==false;
     if(n.type==="follow")return jabzyUserSettings.notify_follows!==false;
     if(n.type==="message")return jabzyUserSettings.notify_messages!==false;
     return true;
   });
-  if(!visibleNotifications || visibleNotifications.length===0){
+  const ids=[...new Set(jabzyNotificationCache.map(n=>n.actor_id).filter(Boolean))];
+  const [profilesResult,followsResult]=await Promise.all([
+    ids.length?db.from("profiles").select("id,username,photo_url").in("id",ids):Promise.resolve({data:[],error:null}),
+    ids.length?db.from("follows").select("following_id").eq("follower_id",me.id).in("following_id",ids):Promise.resolve({data:[],error:null})
+  ]);
+  if(profilesResult.error){box.textContent=profilesResult.error.message;return;}
+  if(followsResult.error){console.warn("JABZY notification follow status:",followsResult.error.message);}
+  window.jabzyNotificationProfiles=profilesResult.data||[];
+  window.jabzyNotificationFollowing=(followsResult.data||[]).map(row=>row.following_id);
+  renderJabzyNotifications();
+}
+tions.length===0){
     box.innerText="No notifications yet ❤️";
     return;
   }
@@ -17601,6 +17754,76 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 <style id="jabzy-share-profile-button-style">
 #profileView .jabzy-profile-topbar .jabzy-profile-share-link{width:36px!important;height:36px!important;min-width:36px!important;margin:0 5px!important;padding:0!important;border:1px solid #80569b!important;border-radius:11px!important;background:#30203f!important;color:#fff!important;font-size:18px!important;}
 body.light-theme #profileView .jabzy-profile-topbar .jabzy-profile-share-link{background:#f1e8f7!important;border-color:#dfcfe8!important;color:#654579!important;}
+</style>
+
+
+<style id="jabzy-notifications-premium-20261212">
+#notificationsScreen.jabzy-notifications-screen{
+  min-height:100dvh!important;height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;
+  padding:calc(12px + env(safe-area-inset-top)) 0 calc(132px + env(safe-area-inset-bottom))!important;
+  margin:0!important;border-radius:0!important;background:#171421!important;color:#f8f5fc!important;
+}
+#notificationsScreen .jabzy-notifications-header{display:flex;align-items:center;gap:12px;padding:4px 16px 14px;position:sticky;top:0;z-index:5;background:rgba(23,20,33,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+#notificationsScreen .jabzy-notifications-header h2{flex:1;margin:0!important;color:#fff!important;font-size:21px!important;font-weight:800;letter-spacing:-.35px;}
+#notificationsScreen .jabzy-notifications-header-actions{display:flex;align-items:center;gap:7px;}
+#notificationsScreen .jabzy-notifications-icon-btn{display:grid;place-items:center;width:36px!important;height:36px!important;min-width:36px;margin:0!important;padding:0!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:12px!important;background:rgba(255,255,255,.055)!important;color:#e8ddf5!important;}
+#notificationsScreen .jabzy-notifications-icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#notificationsScreen .jabzy-notification-filters{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none;position:sticky;top:54px;z-index:4;background:#171421;}
+#notificationsScreen .jabzy-notification-filters::-webkit-scrollbar{display:none}
+#notificationsScreen .jabzy-notification-filters button{width:auto!important;flex:0 0 auto;margin:0!important;padding:8px 15px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:999px!important;background:#292536!important;color:#c9bfd5!important;font-size:12px!important;font-weight:700!important;}
+#notificationsScreen .jabzy-notification-filters button.active{background:#7545d6!important;border-color:#7545d6!important;color:#fff!important;}
+#notificationsScreen .jabzy-notifications-list{padding:0 16px 22px!important;background:transparent!important;}
+#notificationsScreen .jabzy-notification-day{margin:18px 0 5px!important;padding:0!important;color:#b9a9cb!important;font-size:13px!important;font-weight:800!important;letter-spacing:.2px;}
+#notificationsScreen .jabzy-notification-row{display:flex;align-items:center;gap:11px;min-height:76px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.085);background:transparent!important;color:#f7f3fb!important;}
+#notificationsScreen .jabzy-notification-row.is-unread{background:linear-gradient(90deg,rgba(124,83,190,.13),transparent 85%)!important;}
+#notificationsScreen .jabzy-notification-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 46px;width:46px!important;height:46px!important;min-width:46px;margin:0!important;padding:0!important;overflow:hidden;border:1px solid rgba(255,255,255,.12)!important;border-radius:50%!important;background:linear-gradient(135deg,#65408e,#30233f)!important;color:#fff!important;font-size:16px!important;font-weight:800;}
+#notificationsScreen .jabzy-notification-avatar img{width:100%;height:100%;object-fit:cover;}
+#notificationsScreen .jabzy-notification-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+#notificationsScreen .jabzy-notification-text{display:block;color:#e9e2f0!important;font-size:13px;line-height:1.42;overflow-wrap:anywhere;}
+#notificationsScreen .jabzy-notification-text strong{color:#fff!important;font-weight:800;margin-right:3px;}
+#notificationsScreen .jabzy-notification-group-count{color:#c3a6ef;font-size:11px;font-weight:700;}
+#notificationsScreen .jabzy-notification-meta{color:#9f93ad!important;font-size:11px;line-height:1.2;}
+#notificationsScreen .jabzy-notification-action{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+#notificationsScreen .jabzy-notification-follow{width:auto!important;margin:0!important;padding:8px 11px!important;border:0!important;border-radius:10px!important;background:#7545d6!important;color:#fff!important;font-size:11px!important;font-weight:800!important;white-space:nowrap;}
+#notificationsScreen .jabzy-notification-call{display:grid;place-items:center;width:34px!important;height:34px!important;min-width:34px;margin:0!important;padding:0!important;border:1px solid rgba(167,139,250,.28)!important;border-radius:50%!important;background:rgba(124,83,190,.16)!important;color:#c4a5fd!important;}
+#notificationsScreen .jabzy-notification-call svg,#notificationsScreen .jabzy-notifications-empty-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#notificationsScreen .jabzy-notification-unread-dot{width:8px;height:8px;border-radius:50%;background:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.12);}
+#notificationsScreen .jabzy-notification-details{width:auto!important;margin:1px 0 0!important;padding:0!important;background:transparent!important;color:#b99af0!important;font-size:11px!important;text-align:left!important;font-weight:700!important;}
+#notificationsScreen .jabzy-notifications-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:70px 20px!important;color:#a99db7!important;text-align:center;font-size:12px;}
+#notificationsScreen .jabzy-notifications-empty strong{color:#f4edf9;font-size:15px;}
+#notificationsScreen .jabzy-notifications-empty-icon{display:grid;place-items:center;width:54px;height:54px;margin-bottom:5px;border-radius:18px;background:rgba(124,83,190,.16);color:#c4a5fd;}
+#notificationsScreen .jabzy-notifications-empty-icon svg{width:26px;height:26px;}
+#notificationsScreen .jabzy-notifications-loading{padding:28px 4px;color:#b9a9cb!important;font-size:13px;}
+.jabzy-notification-detail-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.68);}
+.jabzy-notification-detail{position:relative;width:min(100%,380px);padding:22px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:#211a2d;color:#f8f5fc;box-shadow:0 20px 60px #0008;}
+.jabzy-notification-detail h3{margin:0 35px 12px 0;color:#fff;font-size:17px;}
+.jabzy-notification-detail p{margin:0;color:#d7cce2;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+.jabzy-notification-detail>button{position:absolute;right:12px;top:10px;width:32px!important;height:32px;margin:0!important;padding:0!important;border-radius:10px!important;background:rgba(255,255,255,.08)!important;color:#fff!important;}
+body.light-theme #notificationsScreen.jabzy-notifications-screen{background:#faf7fc!important;color:#30233b!important;}
+body.light-theme #notificationsScreen .jabzy-notifications-header{background:rgba(250,247,252,.96);}
+body.light-theme #notificationsScreen .jabzy-notifications-header h2{color:#30233b!important;}
+body.light-theme #notificationsScreen .jabzy-notifications-icon-btn{background:#fff!important;border-color:#e7dced!important;color:#654579!important;}
+body.light-theme #notificationsScreen .jabzy-notification-filters{background:#faf7fc;}
+body.light-theme #notificationsScreen .jabzy-notification-filters button{background:#f0e9f5!important;border-color:#e6d9ed!important;color:#705d7e!important;}
+body.light-theme #notificationsScreen .jabzy-notification-filters button.active{background:#7545d6!important;color:#fff!important;border-color:#7545d6!important;}
+body.light-theme #notificationsScreen .jabzy-notification-day{color:#806c90!important;}
+body.light-theme #notificationsScreen .jabzy-notification-row{border-bottom-color:#e9e0ef;color:#30233b!important;}
+body.light-theme #notificationsScreen .jabzy-notification-row.is-unread{background:linear-gradient(90deg,rgba(124,83,190,.09),transparent 85%)!important;}
+body.light-theme #notificationsScreen .jabzy-notification-avatar{border-color:#e2d5eb!important;background:linear-gradient(135deg,#a779ca,#74518e)!important;color:#fff!important;}
+body.light-theme #notificationsScreen .jabzy-notification-text{color:#51425e!important;}
+body.light-theme #notificationsScreen .jabzy-notification-text strong{color:#30233b!important;}
+body.light-theme #notificationsScreen .jabzy-notification-meta{color:#8b7c98!important;}
+body.light-theme #notificationsScreen .jabzy-notification-empty strong{color:#30233b!important;}
+body.light-theme #notificationsScreen .jabzy-notifications-empty strong{color:#30233b;}
+body.light-theme .jabzy-notification-detail{background:#fff;color:#30233b;border-color:#e6d9ed;}
+body.light-theme .jabzy-notification-detail h3{color:#30233b;}
+body.light-theme .jabzy-notification-detail p{color:#62536e;}
+body.light-theme .jabzy-notification-detail>button{background:#f1e8f7!important;color:#654579!important;}
+@media(max-width:360px){
+ #notificationsScreen .jabzy-notification-row{gap:8px;}
+ #notificationsScreen .jabzy-notification-avatar{flex-basis:42px;width:42px!important;height:42px!important;min-width:42px;}
+ #notificationsScreen .jabzy-notification-follow{padding:7px 8px!important;font-size:10px!important;}
+}
 </style>
 
 </body>
