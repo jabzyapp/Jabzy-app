@@ -2348,6 +2348,19 @@ body.light-theme .jabzy-notifications-list{background:#fff!important}
 </style>
 </head>
 <body class="jabzy-auth-booting">
+<script>
+/* Apply the saved appearance before the page content can paint. */
+(function(){
+  try{
+    if(localStorage.getItem("jabzyAppearance")==="light"){
+      document.body.classList.add("light-theme");
+      document.documentElement.style.backgroundColor="#f4f1f8";
+    }else{
+      document.documentElement.style.backgroundColor="#10101c";
+    }
+  }catch(_){}
+})();
+</script>
   
   
 <div id="welcomeScreen" class="jabzy-welcome-screen">
