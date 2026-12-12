@@ -2309,32 +2309,42 @@ body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong
 @media(max-width:380px){#profileView .jabzy-profile-identity{grid-template-columns:92px minmax(0,1fr)!important;column-gap:11px!important}#profileView .jabzy-profile-photo-wrap{width:92px!important;height:92px!important}}
 </style>
 <style id="jabzy-notifications-premium-css">
-.jabzy-notifications-premium{padding:0 0 130px!important;box-sizing:border-box;min-height:100%;background:var(--bg,#121218);color:var(--text,#fff)}
-.jabzy-notifications-header{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;position:sticky;top:0;z-index:5;background:var(--bg,#121218)}
-.jabzy-notifications-header h2{font-size:20px;margin:0;font-weight:800;flex:1}
+.jabzy-notifications-premium{padding:0 0 90px!important;box-sizing:border-box;min-height:100%;background:var(--bg,#121218);color:var(--text,#fff)}
+.jabzy-notifications-header{display:flex;align-items:center;gap:10px;padding:14px;position:sticky;top:0;z-index:5;background:var(--bg,#121218);border-bottom:1px solid #7772}
+.jabzy-notifications-header h2{font-size:20px;margin:0;font-weight:800;flex:1;color:inherit}
 .jabzy-notifications-head-actions{display:flex;align-items:center;gap:6px}
 .jabzy-notifications-iconbtn{border:0;background:transparent;color:inherit;font-size:25px;width:34px;height:36px;padding:0;margin:0;display:flex;align-items:center;justify-content:center}
 .jabzy-notifications-textbtn{border:0;background:transparent;color:#a98bff;font-size:12px;font-weight:700;padding:7px 5px;margin:0;width:auto;white-space:nowrap}
 .jabzy-notification-filters{display:flex;gap:8px;padding:8px 14px 13px;overflow-x:auto;border-bottom:1px solid #7772}
 .jabzy-notification-filters button{width:auto;flex:0 0 auto;margin:0;padding:7px 15px;border:1px solid #7774;border-radius:22px;background:transparent;color:inherit;font-size:12px;font-weight:700}
 .jabzy-notification-filters button.active{background:#7950d8;color:#fff;border-color:#7950d8}
-.jabzy-notifications-list{padding:0 14px}
-.jabzy-notification-day{font-size:14px;font-weight:800;padding:18px 0 8px;color:var(--text,#fff)}
-.jabzy-notification-row{display:flex;align-items:center;gap:11px;min-height:67px;padding:9px 5px;border-bottom:1px solid #7772;position:relative}
-.jabzy-notification-row.is-unread{background:linear-gradient(90deg,#7950d814,transparent);border-radius:10px}
-.jabzy-notification-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;background:linear-gradient(135deg,#7548d8,#bd4d9d);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:white;overflow:hidden}
+.jabzy-notifications-list{padding:0 14px 90px}
+.jabzy-notification-day{display:block;width:100%;box-sizing:border-box;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-size:13px;font-weight:700;padding:18px 0 8px;color:var(--muted,#999)}
+.jabzy-notification-row{display:flex;align-items:center;gap:11px;min-height:67px;padding:9px 5px;border:0;border-bottom:1px solid #7772;border-radius:0;position:relative;background:transparent}
+.jabzy-notification-row.is-unread{background:#7950d814;border-radius:8px}
+.jabzy-notification-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;background:linear-gradient(135deg,#7548d8,#bd4d9d);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:white;overflow:hidden}
 .jabzy-notification-avatar img{width:100%;height:100%;object-fit:cover}
 .jabzy-notification-copy{flex:1;min-width:0}
 .jabzy-notification-message{font-size:13px;line-height:1.45;color:var(--text,#fff);overflow-wrap:anywhere}
 .jabzy-notification-message strong{font-weight:800}
 .jabzy-notification-time{font-size:11px;color:var(--muted,#999);margin-top:4px}
 .jabzy-notification-unread-dot{width:8px;height:8px;border-radius:50%;background:#8b5cf6;flex:0 0 8px}
-.jabzy-notification-action{width:auto;flex:0 0 auto;margin:0;padding:7px 10px;border:0;border-radius:18px;background:#7548d8;color:#fff;font-size:11px;font-weight:700}
-.jabzy-notification-action:disabled{opacity:.65}
+.jabzy-notification-action{width:auto;flex:0 0 auto;margin:0;padding:6px 14px;border:1px solid #7548d8;border-radius:18px;background:#7548d8;color:#fff;font-size:13px;font-weight:600;line-height:1.2;min-height:30px}
+.jabzy-notification-action.is-following{background:transparent;color:var(--muted,#999);border-color:#9998}
+.jabzy-notification-action:disabled{opacity:.75}
 .jabzy-notifications-empty{padding:55px 15px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted,#999);font-size:13px}
 .jabzy-notifications-empty strong{color:var(--text,#fff);font-size:16px}
 .jabzy-notifications-empty-icon{font-size:32px;color:#9b78ee}
 .jabzy-notifications-loading{padding:30px 10px;text-align:center;color:var(--muted,#999);font-size:13px}
+body.light-theme .jabzy-notifications-premium{background:#fff!important;color:#1c1c1e!important}
+body.light-theme .jabzy-notifications-header{background:#fff!important;color:#111827!important;border-bottom:1px solid #e5e7eb!important}
+body.light-theme .jabzy-notifications-iconbtn,body.light-theme .jabzy-notifications-header h2{color:#111827!important}
+body.light-theme .jabzy-notification-message{color:#1c1c1e!important}
+body.light-theme .jabzy-notification-time,body.light-theme .jabzy-notification-day{color:#6b7280!important}
+body.light-theme .jabzy-notification-row{border-bottom:1px solid #f0f0f5!important;background:transparent}
+body.light-theme .jabzy-notification-row.is-unread{background:#f5f3ff!important}
+body.light-theme .jabzy-notification-action.is-following{color:#6b7280!important;border-color:#d1d5db!important;background:#fff!important}
+body.light-theme .jabzy-notifications-list{background:#fff!important}
 </style>
 </head>
 <body class="jabzy-auth-booting">
@@ -3973,42 +3983,35 @@ function setJabzyNotificationFilter(filter,button){
   renderJabzyNotifications();
 }
 function renderJabzyNotifications(){
-  const box=document.getElementById("notificationsList");if(!box)return;
-  const filtered=jabzyNotificationItems.filter(n=>jabzyNotificationFilter==="all"||jabzyNotificationKind(n.type)===jabzyNotificationFilter);
-  if(!filtered.length){box.innerHTML='<div class="jabzy-notifications-empty"><div class="jabzy-notifications-empty-icon">♧</div><strong>All caught up</strong><span>New activity will appear here.</span></div>';return;}
-  const groups={};
-  filtered.forEach(n=>{const day=jabzyNotificationDay(n.created_at);(groups[day]||(groups[day]=[])).push(n);});
-  box.innerHTML="";
-  ["Today","Yesterday","This Week","Earlier"].forEach(day=>{
-    if(!groups[day])return;
-    const heading=document.createElement("div");heading.className="jabzy-notification-day";heading.textContent=day;box.appendChild(heading);
-    const seen=new Set();
-    groups[day].forEach(n=>{
-      const kind=jabzyNotificationKind(n.type),key=(kind==="calls"?"call":String(n.type||""))+":"+(n.actor_id||"");
-      if((kind==="calls"||String(n.type||"").startsWith("report"))&&seen.has(key))return;
-      if(kind==="calls"||String(n.type||"").startsWith("report"))seen.add(key);
-      const row=document.createElement("div");row.className="jabzy-notification-row"+(n.is_read?"":" is-unread");
-      const avatar=document.createElement("div");avatar.className="jabzy-notification-avatar";
-      if(n.actor_photo){const img=document.createElement("img");img.src=n.actor_photo;img.alt="";avatar.appendChild(img);}else{avatar.textContent=kind==="calls"?"☎":kind==="follows"?"＋":kind==="mentions"?"@":"•";}
-      const body=document.createElement("div");body.className="jabzy-notification-copy";
-      const message=document.createElement("div");message.className="jabzy-notification-message";
-      const name=document.createElement("strong");name.textContent=n.actor_name||"JABZY";
-      message.appendChild(name);message.appendChild(document.createTextNode(" "+jabzyNotificationText(n,n.actor_name||"")));
-      const meta=document.createElement("div");meta.className="jabzy-notification-time";meta.textContent=jabzyNotificationAgo(n.created_at);
-      body.appendChild(message);body.appendChild(meta);
-      row.appendChild(avatar);row.appendChild(body);
-      if(!n.is_read){const dot=document.createElement("span");dot.className="jabzy-notification-unread-dot";row.appendChild(dot);}
-      if(n.actor_id&&["like","post_like","comment","follow","follow_request","match","message","mention","tag"].includes(String(n.type||"").toLowerCase())){
-        row.tabIndex=0;row.setAttribute("role","button");row.onclick=()=>{openPublicProfile(n.actor_id);};
-      }
-      if(String(n.type||"").toLowerCase()==="follow"&&n.actor_id){
-        const action=document.createElement("button");action.className="jabzy-notification-action";action.textContent="Follow back";
-        action.onclick=async ev=>{ev.stopPropagation();action.disabled=true;try{await toggleFollow(n.actor_id,action);action.textContent="Following";}catch(e){action.disabled=false;appStatus("Follow back nahi ho saka.");}};
-        row.appendChild(action);
-      }
-      box.appendChild(row);
-    });
+ const box=document.getElementById("notificationsList");if(!box)return;
+ const filtered=jabzyNotificationItems.filter(n=>jabzyNotificationFilter==="all"||jabzyNotificationKind(n.type)===jabzyNotificationFilter);
+ if(!filtered.length){box.innerHTML='<div class="jabzy-notifications-empty"><strong>All caught up</strong><span>New activity will appear here.</span></div>';return;}
+ const groups={},latestFollowByUser=new Set();
+ filtered.forEach(n=>{if(String(n.type||"").toLowerCase()==="follow"&&n.actor_id){if(latestFollowByUser.has(n.actor_id))return;latestFollowByUser.add(n.actor_id);}const day=jabzyNotificationDay(n.created_at);(groups[day]||(groups[day]=[])).push(n);});
+ box.innerHTML="";
+ ["Today","Yesterday","This Week","Earlier"].forEach(day=>{
+  if(!groups[day])return;
+  const heading=document.createElement("div");heading.className="jabzy-notification-day";heading.textContent=day;box.appendChild(heading);
+  const seen=new Set();
+  groups[day].forEach(n=>{
+   const kind=jabzyNotificationKind(n.type),type=String(n.type||"").toLowerCase(),key=(kind==="calls"?"call":type)+":"+(n.actor_id||"");
+   if((kind==="calls"||type.startsWith("report"))&&seen.has(key))return;if(kind==="calls"||type.startsWith("report"))seen.add(key);
+   const row=document.createElement("div");row.className="jabzy-notification-row"+(n.is_read?"":" is-unread");
+   const avatar=document.createElement("div");avatar.className="jabzy-notification-avatar";
+   if(n.actor_photo){const img=document.createElement("img");img.src=n.actor_photo;img.alt="";avatar.appendChild(img);}else{avatar.textContent=(n.actor_name||"").trim().charAt(0).toUpperCase()||"👤";}
+   const body=document.createElement("div");body.className="jabzy-notification-copy";
+   const message=document.createElement("div");message.className="jabzy-notification-message";
+   const name=document.createElement("strong");name.textContent=n.actor_name||"JABZY";message.appendChild(name);
+   let text=jabzyNotificationText(n,n.actor_name||"");if(n.actor_name&&text.toLowerCase().startsWith(n.actor_name.toLowerCase()))text=text.slice(n.actor_name.length).trim();
+   message.appendChild(document.createTextNode(" "+text));
+   const meta=document.createElement("div");meta.className="jabzy-notification-time";meta.textContent=jabzyNotificationAgo(n.created_at);
+   body.appendChild(message);body.appendChild(meta);row.appendChild(avatar);row.appendChild(body);
+   if(!n.is_read){const dot=document.createElement("span");dot.className="jabzy-notification-unread-dot";row.appendChild(dot);}
+   if(n.actor_id&&["like","post_like","comment","follow","follow_request","match","message","mention","tag"].includes(type)){row.tabIndex=0;row.setAttribute("role","button");row.onclick=()=>openPublicProfile(n.actor_id);}
+   if(type==="follow"&&n.actor_id){const action=document.createElement("button");action.className="jabzy-notification-action";action.textContent="Follow back";action.onclick=async ev=>{ev.stopPropagation();if(action.disabled)return;action.disabled=true;try{await toggleFollow(n.actor_id,action);action.textContent="Following";action.classList.add("is-following");action.disabled=false;}catch(e){action.disabled=false;appStatus("Follow back nahi ho saka.");}};row.appendChild(action);}
+   box.appendChild(row);
   });
+ });
 }
 async function markAllJabzyNotificationsRead(){
   if(!me)return;
