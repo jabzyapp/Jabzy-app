@@ -4080,66 +4080,6 @@ async function openNotifications(){
   window.jabzyNotificationFollowing=(followsResult.data||[]).map(row=>row.following_id);
   renderJabzyNotifications();
 }
-tions.length===0){
-    box.innerText="No notifications yet ❤️";
-    return;
-  }
-
-  const ids=[...new Set(visibleNotifications.map(n=>n.actor_id))];
-
-  const {data:profiles}=await db
-    .from("profiles")
-    .select("id,username")
-    .in("id",ids);
-
-  const names={};
-  (profiles||[]).forEach(p=>{
-    names[p.id]=p.username||"Someone";
-  });
-
-  box.innerHTML="";
-
-  visibleNotifications.forEach(n=>{
-    const item=document.createElement("div");
-    item.style.cssText="padding:12px;margin:8px 0;background:#252538;border-radius:10px;";
-
-    const messages={
-      like:"❤️ liked you",
-      match:"💕 It's a Match!",
-      follow:"➕ started following you",
-      message:"💬 sent you a message",
-      report_received:"🚩 Aapki report mil gayi hai. Admin review karega.",
-report_banned:"🚫 Aapki report par action liya gaya hai. Account ban kar diya gaya hai.",
-report_warned:"⚠️ Aapki report par action liya gaya hai. User ko warning di gayi hai."
-    };
-
-    item.textContent=n.message || ((names[n.actor_id]||"Someone")+" "+(messages[n.type]||"sent a notification"));
-
-if(["like","match","follow","message"].includes(n.type)){
-  item.style.cursor="pointer";
-  item.onclick=()=>{
-    openPublicProfile(n.actor_id);
-  };
-  }
-
-box.appendChild(item);
-  });
-
-  const unread=visibleNotifications.filter(n=>!n.is_read).map(n=>n.id);
-
-  if(unread.length){
-    await db.from("notifications")
-      .update({is_read:true})
-      .in("id",unread);
-  }
-
-  ["Home","Discover","Matches","Chats"].forEach(name=>{
-    const count=document.getElementById("notificationCount"+name);
-    if(count) count.textContent="0";
-  });
-  }
-  
-                                               
 async function startChatRealtime(){
 if(chatChannel){
 await db.removeChannel(chatChannel);
