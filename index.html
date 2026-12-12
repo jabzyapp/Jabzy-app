@@ -2682,7 +2682,7 @@ body.light-theme .jabzy-notifications-list{background:#fff!important}
 
   <div class="discover-actions">
   <button type="button" class="skip-btn" onclick="dislikeUser()" aria-label="Skip profile">✕</button>
-  <button type="button" class="friend-btn" id="discoverAddFriendBtn" onclick="likeUser()">＋ Add Friend</button>
+  <button type="button" class="friend-btn" id="discoverAddFriendBtn" style="display:none" aria-hidden="true">＋ Add Friend</button>
   <button type="button" class="message-btn" onclick="messageCurrentUser()" aria-label="Message user">💬</button>
   </div>
     
@@ -3249,7 +3249,7 @@ box-sizing:border-box;
 
 <div class="public-profile-actions">
   <button id="publicFollowBtn" type="button" style="flex:1">＋ Follow</button>
-  <button id="publicFriendBtn" type="button" style="flex:1">👥 Add Friend</button>
+  <button id="publicFriendBtn" type="button" style="display:none" aria-hidden="true">👥 Add Friend</button>
   <button id="publicMessageBtn" type="button" style="flex:1">Message</button>
   <button id="publicHelpSupportBtn" type="button" onclick="openUserSupport('help')" style="display:none;flex:1">Help &amp; Support</button>
 </div>
@@ -7120,12 +7120,14 @@ async function loadMyFriends(silent=false){
   if(!box||!countBox){friendsRefreshInProgress=false;return;}
   if(!silent&&box.dataset.loaded!=="true")box.innerText="Loading your circle...";
   try{
-    const {data:requests,error}=await db.from("friend_requests")
-      .select("sender_id,receiver_id")
-      .eq("status","accepted")
-      .or("sender_id.eq."+me.id+",receiver_id.eq."+me.id);
+    // Friendship is automatic when both accounts follow each other.
+    const {data:followRows,error}=await db.from("follows")
+      .select("follower_id,following_id")
+      .or("follower_id.eq."+me.id+",following_id.eq."+me.id);
     if(error)throw error;
-    const ids=[...new Set((requests||[]).map(r=>r.sender_id===me.id?r.receiver_id:r.sender_id))];
+    const following=new Set((followRows||[]).filter(row=>row.follower_id===me.id).map(row=>String(row.following_id)));
+    const followers=new Set((followRows||[]).filter(row=>row.following_id===me.id).map(row=>String(row.follower_id)));
+    const ids=[...following].filter(id=>followers.has(id));
     const nextContent=document.createElement("div");
     nextContent.className="jabzy-friends-list";
     if(ids.length===0){
@@ -7591,66 +7593,16 @@ async function openPublicProfile(userId){
   document.getElementById("publicReportBtn").onclick=
     ()=>reportUser(userId,p.username||"User");
 
-  const {data:f}=await db.from("follows")
-    .select("id")
-    .eq("follower_id",me.id)
-    .eq("following_id",userId)
-    .maybeSingle();
-
-  followBtn.textContent=f?"✓ Following":"➕ Follow";
+  const {data:relationshipRows,error:relationshipError}=await db.from("follows")
+    .select("id,follower_id,following_id")
+    .or(`and(follower_id.eq.${me.id},following_id.eq.${userId}),and(follower_id.eq.${userId},following_id.eq.${me.id})`);
+  if(relationshipError){appStatus(relationshipError.message);return;}
+  const iFollow= (relationshipRows||[]).some(row=>row.follower_id===me.id&&row.following_id===userId);
+  const followsMe=(relationshipRows||[]).some(row=>row.follower_id===userId&&row.following_id===me.id);
+  followBtn.textContent=iFollow?(followsMe?"✓ Friends":"✓ Following"):(followsMe?"Follow Back":"＋ Follow");
   followBtn.onclick=()=>toggleFollow(userId,followBtn);
-
-  const {data:requests,error:requestError}=await db
-    .from("friend_requests")
-    .select("id,status,sender_id,receiver_id")
-    .or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`);
-
-  if(requestError){
-    appStatus(requestError.message);
-    return;
-  }
-
-  const accepted=(requests||[]).find(r=>r.status==="accepted");
-  const incoming=(requests||[]).find(r=>r.status==="pending" && r.receiver_id===me.id);
-  const outgoing=(requests||[]).find(r=>r.status==="pending" && r.sender_id===me.id);
-
-  if(accepted) friendBtn.textContent="Unfriend";
-  else if(incoming) friendBtn.textContent="✓ Accept Request";
-  else if(outgoing) friendBtn.textContent="Request Sent";
-  else friendBtn.textContent="👥 Add Friend";
-
-  friendBtn.disabled=!!outgoing;
-
-  friendBtn.onclick=async()=>{
-    if(accepted){
-      const {error}=await db.from("friend_requests")
-        .delete().eq("id",accepted.id).eq("status","accepted");
-
-      if(error){appStatus(error.message);return;}
-      appStatus("Friend removed.");
-    }
-    else if(incoming){
-      const {error}=await db.from("friend_requests")
-        .update({status:"accepted"})
-        .eq("id",incoming.id)
-        .eq("receiver_id",me.id)
-        .eq("status","pending");
-
-      if(error){appStatus(error.message);return;}
-      appStatus("Friend request accepted ❤️");
-    }
-    else if(!outgoing){
-      const {error}=await db.from("friend_requests").insert({
-        sender_id:me.id,
-        receiver_id:userId
-      });
-
-      if(error){appStatus(error.message);return;}
-      appStatus("Friend Request sent!");
-    }
-
-    await openPublicProfile(userId);
-  };
+  // Friend requests are replaced by automatic mutual-follow friendship.
+  if(friendBtn){friendBtn.style.display="none";friendBtn.onclick=null;}
 
   messageBtn.onclick=async()=>{
     await openMessageRequestChat(userId,p.username||"User");
@@ -7771,13 +7723,11 @@ return;
 
 const candidateRows=(data||[]).filter(p=>p.id!==me.id&&!blocked.has(p.id));
   const candidateIds=candidateRows.map(p=>p.id);
-  const [friendResult,followResult,interestResult]=await Promise.all([
-    db.from("friend_requests").select("sender_id,receiver_id,status").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id),
+  const [followResult,interestResult]=await Promise.all([
     db.from("follows").select("following_id").eq("follower_id",me.id),
     candidateIds.length?db.rpc("get_discover_user_interests",{p_user_ids:candidateIds}):Promise.resolve({data:[],error:null})
   ]);
-  const relationships=friendResult.data||[];
-  const connectedIds=new Set(relationships.filter(r=>r.status==="accepted"||r.status==="pending").map(r=>r.sender_id===me.id?r.receiver_id:r.sender_id));
+  const connectedIds=new Set();
   const followingIds=new Set((followResult.data||[]).map(r=>String(r.following_id)));
   const myInterests=await getJabzyMyInterests();
   const candidateInterestMap=new Map();
@@ -8227,38 +8177,39 @@ box.appendChild(item);
   
 
 async function toggleFollow(userId,button){
-const {data:existing,error:checkError}=await db
-.from("follows")
-.select("id")
-.eq("follower_id",me.id)
-.eq("following_id",userId)
-.maybeSingle();
-
-if(checkError){
-appStatus(checkError.message);
-return;
-}
-
-if(existing){
-const {error}=await db.from("follows")
-.delete()
-.eq("id",existing.id);
-
-if(error){appStatus(error.message);return;}
-
-button.textContent="➕ Follow";
-}else{
-const {error}=await db.from("follows")
-.insert({
-follower_id:me.id,
-following_id:userId
-});
-
-if(error){appStatus(error.message);return;}
-
-button.textContent="✓ Following";
-}
+if(!me||!userId||userId===me.id)return;
+button.disabled=true;
+try{
+  const {data:existing,error:checkError}=await db.from("follows")
+    .select("id").eq("follower_id",me.id).eq("following_id",userId).maybeSingle();
+  if(checkError)throw checkError;
+  if(existing){
+    const {error}=await db.from("follows").delete().eq("id",existing.id);
+    if(error)throw error;
+  }else{
+    const {error}=await db.from("follows").insert({follower_id:me.id,following_id:userId});
+    if(error)throw error;
   }
+  const {data:rows,error:statusError}=await db.from("follows")
+    .select("follower_id,following_id")
+    .or(`and(follower_id.eq.${me.id},following_id.eq.${userId}),and(follower_id.eq.${userId},following_id.eq.${me.id})`);
+  if(statusError)throw statusError;
+  const iFollow=(rows||[]).some(row=>row.follower_id===me.id&&row.following_id===userId);
+  const followsMe=(rows||[]).some(row=>row.follower_id===userId&&row.following_id===me.id);
+  const label=iFollow?(followsMe?"✓ Friends":"✓ Following"):(followsMe?"Follow Back":"＋ Follow");
+  if(button)button.textContent=label;
+  const publicButton=document.getElementById("publicFollowBtn");
+  if(publicButton&&window.currentPublicProfileId===userId)publicButton.textContent=label;
+  const discoverButton=document.querySelector('#swipeCard .discover-follow-pill');
+  if(discoverButton&&window.jabzyPeople?.[window.jabzyIndex]?.id===userId)discoverButton.textContent=label;
+  if(document.getElementById("myFriendsList")?.dataset.loaded==="true")loadMyFriends(true);
+  appStatus(iFollow&&followsMe?"You are now friends ❤️":(iFollow?"Followed successfully.":"Unfollowed."));
+}catch(error){
+  appStatus("Follow update nahi ho saka: "+(error.message||"Please try again."));
+}finally{
+  if(button)button.disabled=false;
+}
+}
 
   
 function showChatSection(section){
