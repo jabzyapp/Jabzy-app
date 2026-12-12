@@ -5246,6 +5246,29 @@ showTab("home");
 document.body.classList.add("jabzy-authenticated");
 document.getElementById("app").classList.remove("hidden");
 
+// Re-apply the Home navigation after the authenticated app shell becomes
+// visible. showTab("home") runs just before this shell is unhidden, so some
+// mobile browsers can miss the first fixed-nav paint until a manual refresh.
+requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+    const nav=document.querySelector("#app .bottom-nav");
+    const settings=document.getElementById("accountSettingsPanel");
+    const settingsOpen=!!settings&&getComputedStyle(settings).display!=="none";
+    const home=document.getElementById("homeScreen");
+    const homeActive=!!home&&getComputedStyle(home).display!=="none";
+    const fullScreenTab=["reels","dailyRewards"].includes(localStorage.getItem("jabzyLastTab")||"home");
+    if(nav&&homeActive&&!settingsOpen&&!fullScreenTab){
+      nav.style.setProperty("display","flex","important");
+      nav.style.setProperty("visibility","visible","important");
+      nav.style.setProperty("opacity","1","important");
+      nav.querySelectorAll("button[data-tab]").forEach(button=>{
+        button.style.setProperty("display","block","important");
+        button.style.setProperty("visibility","visible","important");
+      });
+    }
+  });
+});
+
 // Publish presence as soon as the authenticated app shell is visible;
 // do not wait for the first-time guide or other startup data requests.
 Promise.resolve().then(()=>updateOnlineStatus()).catch(error=>{
