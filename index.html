@@ -4008,7 +4008,37 @@ function renderJabzyNotifications(){
    body.appendChild(message);body.appendChild(meta);row.appendChild(avatar);row.appendChild(body);
    if(!n.is_read){const dot=document.createElement("span");dot.className="jabzy-notification-unread-dot";row.appendChild(dot);}
    if(n.actor_id&&["like","post_like","comment","follow","follow_request","match","message","mention","tag"].includes(type)){row.tabIndex=0;row.setAttribute("role","button");row.onclick=()=>openPublicProfile(n.actor_id);}
-   if(type==="follow"&&n.actor_id){const action=document.createElement("button");action.className="jabzy-notification-action";action.textContent="Follow back";action.onclick=async ev=>{ev.stopPropagation();if(action.disabled)return;action.disabled=true;try{await toggleFollow(n.actor_id,action);action.textContent="Following";action.classList.add("is-following");action.disabled=false;}catch(e){action.disabled=false;appStatus("Follow back nahi ho saka.");}};row.appendChild(action);}
+   if(type==="follow"&&n.actor_id){
+    const action=document.createElement("button");
+    action.type="button";
+    action.className="jabzy-notification-action"+(n.is_following?" is-message":"");
+    action.textContent=n.is_following?"Message":"Follow Back";
+    action.onclick=async ev=>{
+      ev.stopPropagation();
+      if(action.disabled)return;
+      if(n.is_following){
+        action.disabled=true;
+        try{await chooseUser(n.actor_id,n.actor_name||"User");}
+        finally{action.disabled=false;}
+        return;
+      }
+      action.disabled=true;
+      try{
+        const {data:existing,error:checkError}=await db.from("follows").select("id").eq("follower_id",me.id).eq("following_id",n.actor_id).maybeSingle();
+        if(checkError)throw checkError;
+        if(!existing){
+          const {error}=await db.from("follows").insert({follower_id:me.id,following_id:n.actor_id});
+          if(error)throw error;
+        }
+        n.is_following=true;
+        renderJabzyNotifications();
+      }catch(e){
+        action.disabled=false;
+        appStatus("Follow back nahi ho saka: "+(e.message||"Please try again."));
+      }
+    };
+    row.appendChild(action);
+   }
    box.appendChild(row);
   });
  });
@@ -4045,10 +4075,19 @@ async function openNotifications(){
     return true;
   });
   const ids=[...new Set(visible.map(n=>n.actor_id).filter(Boolean))];
-  let profiles=[];
-  if(ids.length){const result=await db.from("profiles").select("id,username,photo_url").in("id",ids);profiles=result.data||[];}
+  let profiles=[],myFollowing=[];
+  if(ids.length){
+    const [profileResult,followResult]=await Promise.all([
+      db.from("profiles").select("id,username,photo_url").in("id",ids),
+      db.from("follows").select("following_id").eq("follower_id",me.id).in("following_id",ids)
+    ]);
+    profiles=profileResult.data||[];
+    if(followResult.error)throw followResult.error;
+    myFollowing=followResult.data||[];
+  }
   const byId={};profiles.forEach(p=>byId[p.id]=p);
-  jabzyNotificationItems=visible.map(n=>({...n,actor_name:byId[n.actor_id]?.username||"",actor_photo:byId[n.actor_id]?.photo_url||""}));
+  const followingIds=new Set(myFollowing.map(f=>String(f.following_id)));
+  jabzyNotificationItems=visible.map(n=>({...n,actor_name:byId[n.actor_id]?.username||"",actor_photo:byId[n.actor_id]?.photo_url||"",is_following:followingIds.has(String(n.actor_id))}));
   renderJabzyNotifications();
   const unread=jabzyNotificationItems.filter(n=>!n.is_read).map(n=>n.id);
   if(unread.length){const result=await db.from("notifications").update({is_read:true}).in("id",unread);if(!result.error)jabzyNotificationItems=jabzyNotificationItems.map(n=>({...n,is_read:true}));}
