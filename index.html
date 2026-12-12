@@ -19751,3 +19751,36 @@ body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notifica
   outline:0!important;
 }
 </style>
+
+
+<style id="jabzy-settings-bottom-nav-visibility-fix">
+/* Hide primary navigation only while the account settings drawer is open. */
+body.jabzy-account-settings-open>.bottom-nav{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+</style>
+<script id="jabzy-settings-bottom-nav-visibility-script">
+(function(){
+  function syncSettingsNavigation(){
+    const panel=document.getElementById("accountSettingsPanel");
+    const isOpen=!!panel&&getComputedStyle(panel).display!=="none";
+    document.body.classList.toggle("jabzy-account-settings-open",isOpen);
+  }
+  function initSettingsNavigation(){
+    const panel=document.getElementById("accountSettingsPanel");
+    if(!panel)return;
+    syncSettingsNavigation();
+    new MutationObserver(syncSettingsNavigation).observe(panel,{
+      attributes:true,
+      attributeFilter:["style","class","hidden"]
+    });
+  }
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",initSettingsNavigation,{once:true});
+  }else{
+    initSettingsNavigation();
+  }
+})();
+</script>
