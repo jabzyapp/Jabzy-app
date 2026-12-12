@@ -9952,23 +9952,37 @@ row.appendChild(img);
 }
 }else{
  const rawText=String(m.message||"");
- const urlMatch=rawText.match(/https?:\/\/[^\s<>"']+/i);
- const cleanUrl=urlMatch?urlMatch[0].replace(/[),.!?]+$/,""):"";
- const isDirectVideo=!!cleanUrl&&/\.(mp4|webm|mov)(\?|$)/i.test(cleanUrl);
- if(cleanUrl && rawText.trim()===urlMatch[0]){
-  const preview=document.createElement("div");preview.className="jabzy-chat-link-preview";
-  if(isDirectVideo){
-   const video=document.createElement("video");video.src=cleanUrl;video.controls=true;video.playsInline=true;video.preload="metadata";preview.appendChild(video);
-   const label=document.createElement("div");label.className="jabzy-chat-link-label";label.textContent="Video · Tap to play";preview.appendChild(label);
-  }else{
-   const link=document.createElement("a");link.href=cleanUrl;link.target="_blank";link.rel="noopener noreferrer";link.className="jabzy-chat-link-anchor";
-   const domain=document.createElement("strong");try{domain.textContent=new URL(cleanUrl).hostname.replace(/^www\./,"");}catch(e){domain.textContent="Shared link";}
-   const detail=document.createElement("span");detail.textContent="Open shared link ↗";link.append(domain,detail);preview.appendChild(link);
-  }
+ const sharedMatch=rawText.match(/https?:\/\/[^\s<>"']*#(?:post|reel)[=-][\w-]+/i);
+ const sharedUrl=sharedMatch?sharedMatch[0].replace(/[),.!?]+$/,""):"";
+ const sharedRoute=sharedUrl?(()=>{try{const hash=new URL(sharedUrl).hash;const match=hash.match(/^#(post|reel)[=-]([\w-]+)$/i);return match?{type:match[1].toLowerCase(),id:decodeURIComponent(match[2])}:null;}catch(_){return null;}})():null;
+ if(sharedRoute){
+  const preview=document.createElement("button");preview.type="button";preview.className="jabzy-chat-shared-content";
+  preview.style.cssText="display:flex;align-items:center;gap:12px;width:100%;max-width:270px;margin:3px 0;padding:12px;text-align:left;border:1px solid rgba(210,175,235,.28);border-radius:14px;background:rgba(15,10,25,.24);color:inherit;cursor:pointer;";
+  const icon=document.createElement("span");icon.textContent=sharedRoute.type==="reel"?"▶":"▧";icon.style.cssText="display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:linear-gradient(135deg,#c13ca7,#6354dc);font-size:21px;color:white;";
+  const info=document.createElement("span");info.style.cssText="display:flex;flex-direction:column;gap:4px;min-width:0;";
+  const title=document.createElement("strong");title.textContent=sharedRoute.type==="reel"?"JABZY Reel":"JABZY Post";
+  const hint=document.createElement("small");hint.textContent=sharedRoute.type==="reel"?"Tap to watch in Reels":"Tap to view post";hint.style.opacity=".8";
+  info.append(title,hint);preview.append(icon,info);
+  preview.addEventListener("click",()=>{location.hash=sharedRoute.type+"="+encodeURIComponent(sharedRoute.id);});
   row.appendChild(preview);
+  const caption=rawText.replace(sharedUrl,"").replace(/https?:\/\/[^\s<>"']+/g,"").trim();
+  if(caption){const text=document.createElement("p");text.textContent=caption;text.style.cssText="margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;";row.appendChild(text);}
  }else{
-  p.textContent+=rawText;
-  row.appendChild(p);
+  const urlMatch=rawText.match(/https?:\/\/[^\s<>"']+/i);
+  const cleanUrl=urlMatch?urlMatch[0].replace(/[),.!?]+$/,""):"";
+  const isDirectVideo=!!cleanUrl&&/\.(mp4|webm|mov)(\?|$)/i.test(cleanUrl);
+  if(cleanUrl && rawText.trim()===urlMatch[0]){
+   const preview=document.createElement("div");preview.className="jabzy-chat-link-preview";
+   if(isDirectVideo){
+    const video=document.createElement("video");video.src=cleanUrl;video.controls=true;video.playsInline=true;video.preload="metadata";preview.appendChild(video);
+    const label=document.createElement("div");label.className="jabzy-chat-link-label";label.textContent="Video · Tap to play";preview.appendChild(label);
+   }else{
+    const link=document.createElement("a");link.href=cleanUrl;link.target="_blank";link.rel="noopener noreferrer";link.className="jabzy-chat-link-anchor";
+    const domain=document.createElement("strong");try{domain.textContent=new URL(cleanUrl).hostname.replace(/^www\./,"");}catch(e){domain.textContent="Shared link";}
+    const detail=document.createElement("span");detail.textContent="Open shared link ↗";link.append(domain,detail);preview.appendChild(link);
+   }
+   row.appendChild(preview);
+  }else{p.textContent+=rawText;row.appendChild(p);}
  }
 }
 
@@ -17671,7 +17685,7 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
         else appStatus("Ye post abhi aapke liye available nahi hai.");
       }else if(route.type==="reel"){
         showTab("reels");
-        await loadJabzyReels(true);
+        await loadJabzyReels(true,route.id);
         let card=document.querySelector('#jabzyReelsFeed [data-reel-id="'+CSS.escape(route.id)+'"]');
         if(!card){
           for(let i=0;i<12&&!card;i++){await new Promise(resolve=>setTimeout(resolve,250));card=document.querySelector('#jabzyReelsFeed [data-reel-id="'+CSS.escape(route.id)+'"]');}
@@ -18402,7 +18416,7 @@ closeJabzyReelUpload();await loadJabzyReels(true);await refreshMyPostCount();hid
 }catch(error){hideJabzyReelUploadLine();console.error("JABZY Reel upload failed:",error);const paths=[storagePath,coverPath].filter(Boolean);if(paths.length){try{await db.storage.from("reels").remove(paths);}catch(cleanupError){console.warn("Reel media cleanup:",cleanupError);}}jabzyReelStatus(error.message||"Reel upload nahi ho payi. Dobara try karein.");}
 finally{jabzyReelUploadBusy=false;if(button){button.disabled=false;button.textContent="Share";}}
 }
-async function loadJabzyReels(force=false){
+async function loadJabzyReels(force=false,targetReelId=null){
   const feed=document.getElementById("jabzyReelsFeed");
   if(!feed||jabzyReelsLoading)return;
   jabzyReelsLoading=true;
@@ -18413,7 +18427,12 @@ async function loadJabzyReels(force=false){
   try{
     const {data,error}=await db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,duration_seconds,created_at,location,tagged_user_ids,audience").eq("status","published").order("created_at",{ascending:false}).limit(40);
     if(error)throw error;
-    const rows=data||[];
+    let rows=data||[];
+    if(targetReelId&&!rows.some(row=>String(row.id)===String(targetReelId))){
+      const {data:target,error:targetError}=await db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,duration_seconds,created_at,location,tagged_user_ids,audience").eq("id",targetReelId).eq("status","published").maybeSingle();
+      if(targetError)console.warn("Shared Reel lookup:",targetError.message);
+      if(target)rows=[target,...rows];
+    }
     const ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
     let profiles={};
     if(ids.length){
