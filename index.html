@@ -2308,6 +2308,34 @@ button.primary,button[type=submit],.jabzy-friend-find-button,.daily-bonus-button
 body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong:rgba(255,255,255,.94);--j-line:rgba(48,35,62,.12);--j-input:#fff;color-scheme:light}body.light-theme,body.light-theme #dailyRewardsScreen{background:#f7f5fa!important;color:#211a2b!important}body.light-theme h1,body.light-theme h2,body.light-theme h3,body.light-theme h4{color:#211a2b!important}body.light-theme input,body.light-theme textarea,body.light-theme select{color:#211a2b!important}body.light-theme .bottom-nav{background:rgba(255,255,255,.88)!important;border-color:var(--j-line)!important}body.light-theme .bottom-nav button.active{color:#fff!important}
 @media(max-width:380px){#profileView .jabzy-profile-identity{grid-template-columns:92px minmax(0,1fr)!important;column-gap:11px!important}#profileView .jabzy-profile-photo-wrap{width:92px!important;height:92px!important}}
 </style>
+<style id="jabzy-notifications-premium-css">
+.jabzy-notifications-premium{padding:0 0 130px!important;box-sizing:border-box;min-height:100%;background:var(--bg,#121218);color:var(--text,#fff)}
+.jabzy-notifications-header{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;position:sticky;top:0;z-index:5;background:var(--bg,#121218)}
+.jabzy-notifications-header h2{font-size:20px;margin:0;font-weight:800;flex:1}
+.jabzy-notifications-head-actions{display:flex;align-items:center;gap:6px}
+.jabzy-notifications-iconbtn{border:0;background:transparent;color:inherit;font-size:25px;width:34px;height:36px;padding:0;margin:0;display:flex;align-items:center;justify-content:center}
+.jabzy-notifications-textbtn{border:0;background:transparent;color:#a98bff;font-size:12px;font-weight:700;padding:7px 5px;margin:0;width:auto;white-space:nowrap}
+.jabzy-notification-filters{display:flex;gap:8px;padding:8px 14px 13px;overflow-x:auto;border-bottom:1px solid #7772}
+.jabzy-notification-filters button{width:auto;flex:0 0 auto;margin:0;padding:7px 15px;border:1px solid #7774;border-radius:22px;background:transparent;color:inherit;font-size:12px;font-weight:700}
+.jabzy-notification-filters button.active{background:#7950d8;color:#fff;border-color:#7950d8}
+.jabzy-notifications-list{padding:0 14px}
+.jabzy-notification-day{font-size:14px;font-weight:800;padding:18px 0 8px;color:var(--text,#fff)}
+.jabzy-notification-row{display:flex;align-items:center;gap:11px;min-height:67px;padding:9px 5px;border-bottom:1px solid #7772;position:relative}
+.jabzy-notification-row.is-unread{background:linear-gradient(90deg,#7950d814,transparent);border-radius:10px}
+.jabzy-notification-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;background:linear-gradient(135deg,#7548d8,#bd4d9d);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:white;overflow:hidden}
+.jabzy-notification-avatar img{width:100%;height:100%;object-fit:cover}
+.jabzy-notification-copy{flex:1;min-width:0}
+.jabzy-notification-message{font-size:13px;line-height:1.45;color:var(--text,#fff);overflow-wrap:anywhere}
+.jabzy-notification-message strong{font-weight:800}
+.jabzy-notification-time{font-size:11px;color:var(--muted,#999);margin-top:4px}
+.jabzy-notification-unread-dot{width:8px;height:8px;border-radius:50%;background:#8b5cf6;flex:0 0 8px}
+.jabzy-notification-action{width:auto;flex:0 0 auto;margin:0;padding:7px 10px;border:0;border-radius:18px;background:#7548d8;color:#fff;font-size:11px;font-weight:700}
+.jabzy-notification-action:disabled{opacity:.65}
+.jabzy-notifications-empty{padding:55px 15px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted,#999);font-size:13px}
+.jabzy-notifications-empty strong{color:var(--text,#fff);font-size:16px}
+.jabzy-notifications-empty-icon{font-size:32px;color:#9b78ee}
+.jabzy-notifications-loading{padding:30px 10px;text-align:center;color:var(--muted,#999);font-size:13px}
+</style>
 </head>
 <body class="jabzy-auth-booting">
   
@@ -3690,17 +3718,22 @@ box-sizing:border-box;
   </div>
 </div>
   
-<div id="notificationsScreen" class="app-screen" style="display:none">
-
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <h2>🔔 Notifications</h2>
-    <button type="button" class="jabzy-back-button" onclick="closeNotifications()" aria-label="Close notifications" title="Close">✕</button>
+<div id="notificationsScreen" class="app-screen jabzy-notifications-premium" style="display:none">
+  <div class="jabzy-notifications-header">
+    <button type="button" class="jabzy-notifications-iconbtn" onclick="closeNotifications()" aria-label="Back">‹</button>
+    <h2>Notifications</h2>
+    <div class="jabzy-notifications-head-actions">
+      <button type="button" class="jabzy-notifications-textbtn" onclick="markAllJabzyNotificationsRead()">Mark all read</button>
+      <button type="button" class="jabzy-notifications-iconbtn" onclick="openJabzySettings('notifications')" aria-label="Notification settings">⚙</button>
+    </div>
   </div>
-
-  <div id="notificationsList">
-    <p>No notifications yet.</p>
+  <div class="jabzy-notification-filters" role="tablist" aria-label="Notification filters">
+    <button class="active" data-jabzy-filter="all" onclick="setJabzyNotificationFilter('all',this)">All</button>
+    <button data-jabzy-filter="calls" onclick="setJabzyNotificationFilter('calls',this)">Calls</button>
+    <button data-jabzy-filter="follows" onclick="setJabzyNotificationFilter('follows',this)">Follows</button>
+    <button data-jabzy-filter="mentions" onclick="setJabzyNotificationFilter('mentions',this)">Mentions</button>
   </div>
-
+  <div id="notificationsList" class="jabzy-notifications-list"><div class="jabzy-notifications-loading">Loading notifications…</div></div>
 </div>
   
 
@@ -3900,93 +3933,125 @@ function closeNotifications(){
   showTab(target);
 }
 
+let jabzyNotificationItems=[];
+let jabzyNotificationFilter="all";
+
+function jabzyNotificationAgo(value){
+  const d=new Date(value),seconds=Math.max(0,Math.floor((Date.now()-d.getTime())/1000));
+  if(!Number.isFinite(d.getTime()))return "";
+  if(seconds<60)return "Just now";
+  if(seconds<3600)return Math.floor(seconds/60)+"m ago";
+  if(seconds<86400)return Math.floor(seconds/3600)+"h ago";
+  if(seconds<172800)return "Yesterday";
+  if(seconds<604800)return Math.floor(seconds/86400)+"d ago";
+  return d.toLocaleDateString([], {day:"numeric",month:"short"});
+}
+function jabzyNotificationDay(value){
+  const d=new Date(value),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const diff=Math.round((today-day)/86400000);
+  if(diff===0)return "Today";
+  if(diff===1)return "Yesterday";
+  if(diff<7)return "This Week";
+  return "Earlier";
+}
+function jabzyNotificationKind(type){
+  type=String(type||"").toLowerCase();
+  if(/call/.test(type))return "calls";
+  if(/follow/.test(type))return "follows";
+  if(/mention|tag/.test(type))return "mentions";
+  return "all";
+}
+function jabzyNotificationText(n,name){
+  if(n.message)return n.message;
+  const t=String(n.type||"").toLowerCase();
+  const labels={like:"liked your post",post_like:"liked your post",comment:"commented on your post",follow:"started following you",follow_request:"sent you a follow request",match:"matched with you",message:"sent you a message",mention:"mentioned you",tag:"tagged you",missed_call:"You missed a call",voice_call_missed:"You missed a voice call",video_call_missed:"You missed a video call",report_received:"Your report was received. Our team will review it.",report_warned:"A moderation action was taken after your report.",report_banned:"Your report resulted in an account restriction."};
+  return (name?name+" ":"")+(labels[t]||"sent you a notification");
+}
+function setJabzyNotificationFilter(filter,button){
+  jabzyNotificationFilter=filter;
+  document.querySelectorAll("[data-jabzy-filter]").forEach(b=>b.classList.toggle("active",b.dataset.jabzyFilter===filter));
+  renderJabzyNotifications();
+}
+function renderJabzyNotifications(){
+  const box=document.getElementById("notificationsList");if(!box)return;
+  const filtered=jabzyNotificationItems.filter(n=>jabzyNotificationFilter==="all"||jabzyNotificationKind(n.type)===jabzyNotificationFilter);
+  if(!filtered.length){box.innerHTML='<div class="jabzy-notifications-empty"><div class="jabzy-notifications-empty-icon">♧</div><strong>All caught up</strong><span>New activity will appear here.</span></div>';return;}
+  const groups={};
+  filtered.forEach(n=>{const day=jabzyNotificationDay(n.created_at);(groups[day]||(groups[day]=[])).push(n);});
+  box.innerHTML="";
+  ["Today","Yesterday","This Week","Earlier"].forEach(day=>{
+    if(!groups[day])return;
+    const heading=document.createElement("div");heading.className="jabzy-notification-day";heading.textContent=day;box.appendChild(heading);
+    const seen=new Set();
+    groups[day].forEach(n=>{
+      const kind=jabzyNotificationKind(n.type),key=(kind==="calls"?"call":String(n.type||""))+":"+(n.actor_id||"");
+      if((kind==="calls"||String(n.type||"").startsWith("report"))&&seen.has(key))return;
+      if(kind==="calls"||String(n.type||"").startsWith("report"))seen.add(key);
+      const row=document.createElement("div");row.className="jabzy-notification-row"+(n.is_read?"":" is-unread");
+      const avatar=document.createElement("div");avatar.className="jabzy-notification-avatar";
+      if(n.actor_photo){const img=document.createElement("img");img.src=n.actor_photo;img.alt="";avatar.appendChild(img);}else{avatar.textContent=kind==="calls"?"☎":kind==="follows"?"＋":kind==="mentions"?"@":"•";}
+      const body=document.createElement("div");body.className="jabzy-notification-copy";
+      const message=document.createElement("div");message.className="jabzy-notification-message";
+      const name=document.createElement("strong");name.textContent=n.actor_name||"JABZY";
+      message.appendChild(name);message.appendChild(document.createTextNode(" "+jabzyNotificationText(n,n.actor_name||"")));
+      const meta=document.createElement("div");meta.className="jabzy-notification-time";meta.textContent=jabzyNotificationAgo(n.created_at);
+      body.appendChild(message);body.appendChild(meta);
+      row.appendChild(avatar);row.appendChild(body);
+      if(!n.is_read){const dot=document.createElement("span");dot.className="jabzy-notification-unread-dot";row.appendChild(dot);}
+      if(n.actor_id&&["like","post_like","comment","follow","follow_request","match","message","mention","tag"].includes(String(n.type||"").toLowerCase())){
+        row.tabIndex=0;row.setAttribute("role","button");row.onclick=()=>{openPublicProfile(n.actor_id);};
+      }
+      if(String(n.type||"").toLowerCase()==="follow"&&n.actor_id){
+        const action=document.createElement("button");action.className="jabzy-notification-action";action.textContent="Follow back";
+        action.onclick=async ev=>{ev.stopPropagation();action.disabled=true;try{await toggleFollow(n.actor_id,action);action.textContent="Following";}catch(e){action.disabled=false;appStatus("Follow back nahi ho saka.");}};
+        row.appendChild(action);
+      }
+      box.appendChild(row);
+    });
+  });
+}
+async function markAllJabzyNotificationsRead(){
+  if(!me)return;
+  const unread=jabzyNotificationItems.filter(n=>!n.is_read).map(n=>n.id);
+  if(!unread.length)return;
+  const {error}=await db.from("notifications").update({is_read:true}).in("id",unread);
+  if(error){appStatus("Notifications update nahi hui: "+error.message);return;}
+  jabzyNotificationItems=jabzyNotificationItems.map(n=>({...n,is_read:true}));
+  renderJabzyNotifications();
+  if(typeof loadNotificationCount==="function")loadNotificationCount();
+  ["Home","Discover","Matches","Chats"].forEach(name=>{const el=document.getElementById("notificationCount"+name);if(el)el.textContent="0";});
+}
+function closeNotifications(){
+  const target=["home","discover","likes","matches","friends","chats","rooms","profile"].includes(notificationReturnTab)?notificationReturnTab:"home";
+  showTab(target);
+}
 async function openNotifications(){
   const previousTab=localStorage.getItem("jabzyLastTab");
-  notificationReturnTab=previousTab && previousTab!=="notifications" && ["home","discover","likes","matches","friends","chats","rooms","profile"].includes(previousTab)?previousTab:"home";
+  notificationReturnTab=previousTab&&previousTab!=="notifications"&&["home","discover","likes","matches","friends","chats","rooms","profile"].includes(previousTab)?previousTab:"home";
   await loadJabzyUserSettings();
   showTab("notifications");
-
   const box=document.getElementById("notificationsList");
-  box.innerText="Loading notifications...";
-
-  const {data:notifications,error}=await db
-    .from("notifications")
-    .select("id,type,actor_id,is_read,created_at,message")
-    .eq("recipient_id",me.id)
-    .order("created_at",{ascending:false});
-
-  if(error){
-    box.innerText=error.message;
-    return;
-  }
-
-  const visibleNotifications=(notifications||[]).filter(n=>{
-    if(n.type==="like")return jabzyUserSettings.notify_likes!==false;
+  if(box)box.innerHTML='<div class="jabzy-notifications-loading">Loading notifications…</div>';
+  const {data:notifications,error}=await db.from("notifications").select("*").eq("recipient_id",me.id).order("created_at",{ascending:false});
+  if(error){if(box)box.textContent=error.message;return;}
+  const visible=(notifications||[]).filter(n=>{
+    if(n.type==="like"||n.type==="post_like")return jabzyUserSettings.notify_likes!==false;
     if(n.type==="match")return jabzyUserSettings.notify_matches!==false;
     if(n.type==="follow")return jabzyUserSettings.notify_follows!==false;
     if(n.type==="message")return jabzyUserSettings.notify_messages!==false;
     return true;
   });
-  if(!visibleNotifications || visibleNotifications.length===0){
-    box.innerText="No notifications yet ❤️";
-    return;
-  }
+  const ids=[...new Set(visible.map(n=>n.actor_id).filter(Boolean))];
+  let profiles=[];
+  if(ids.length){const result=await db.from("profiles").select("id,username,photo_url").in("id",ids);profiles=result.data||[];}
+  const byId={};profiles.forEach(p=>byId[p.id]=p);
+  jabzyNotificationItems=visible.map(n=>({...n,actor_name:byId[n.actor_id]?.username||"",actor_photo:byId[n.actor_id]?.photo_url||""}));
+  renderJabzyNotifications();
+  const unread=jabzyNotificationItems.filter(n=>!n.is_read).map(n=>n.id);
+  if(unread.length){const result=await db.from("notifications").update({is_read:true}).in("id",unread);if(!result.error)jabzyNotificationItems=jabzyNotificationItems.map(n=>({...n,is_read:true}));}
+  ["Home","Discover","Matches","Chats"].forEach(name=>{const count=document.getElementById("notificationCount"+name);if(count)count.textContent="0";});
+}
 
-  const ids=[...new Set(visibleNotifications.map(n=>n.actor_id))];
-
-  const {data:profiles}=await db
-    .from("profiles")
-    .select("id,username")
-    .in("id",ids);
-
-  const names={};
-  (profiles||[]).forEach(p=>{
-    names[p.id]=p.username||"Someone";
-  });
-
-  box.innerHTML="";
-
-  visibleNotifications.forEach(n=>{
-    const item=document.createElement("div");
-    item.style.cssText="padding:12px;margin:8px 0;background:#252538;border-radius:10px;";
-
-    const messages={
-      like:"❤️ liked you",
-      match:"💕 It's a Match!",
-      follow:"➕ started following you",
-      message:"💬 sent you a message",
-      report_received:"🚩 Aapki report mil gayi hai. Admin review karega.",
-report_banned:"🚫 Aapki report par action liya gaya hai. Account ban kar diya gaya hai.",
-report_warned:"⚠️ Aapki report par action liya gaya hai. User ko warning di gayi hai."
-    };
-
-    item.textContent=n.message || ((names[n.actor_id]||"Someone")+" "+(messages[n.type]||"sent a notification"));
-
-if(["like","match","follow","message"].includes(n.type)){
-  item.style.cursor="pointer";
-  item.onclick=()=>{
-    openPublicProfile(n.actor_id);
-  };
-  }
-
-box.appendChild(item);
-  });
-
-  const unread=visibleNotifications.filter(n=>!n.is_read).map(n=>n.id);
-
-  if(unread.length){
-    await db.from("notifications")
-      .update({is_read:true})
-      .in("id",unread);
-  }
-
-  ["Home","Discover","Matches","Chats"].forEach(name=>{
-    const count=document.getElementById("notificationCount"+name);
-    if(count) count.textContent="0";
-  });
-  }
-  
-                                               
 async function startChatRealtime(){
 if(chatChannel){
 await db.removeChannel(chatChannel);
