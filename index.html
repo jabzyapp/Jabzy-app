@@ -6551,7 +6551,6 @@ async function setupJabzyGlobalDataRealtime(){
         if(isAdmin&&jabzyElementVisible("adminDashboard"))scheduleJabzyRealtimeRefresh("admin-creator-applications",()=>{if(jabzyElementVisible("adminSectionUsers"))loadAdminUsers();});
         break;
       case "posts":
-      case "post_likes":
       case "post_comments":
         if(jabzyElementVisible("homeScreen"))scheduleJabzyRealtimeRefresh("home-feed",()=>loadHomePosts(),300);
         break;
@@ -6627,7 +6626,6 @@ async function setupJabzyGlobalDataRealtime(){
   channel.on("postgres_changes",{event:"*",schema:"public",table:"story_comments"},payload=>{
     if(activeJabzyStory&&(payload.new?.story_id===activeJabzyStory.id||payload.old?.story_id===activeJabzyStory.id)&&activeJabzyStoryOwner&&jabzyElementVisible("storyOwnerPanel"))scheduleJabzyRealtimeRefresh("story-owner-comments",()=>openStoryOwnerPanel("comments",false));
   });
-  channel.on("postgres_changes",{event:"*",schema:"public",table:"post_likes"},()=>{if(jabzyElementVisible("homeScreen"))scheduleJabzyRealtimeRefresh("home-likes",()=>loadHomePosts(),350);});
   channel.on("postgres_changes",{event:"*",schema:"public",table:"post_comments"},()=>{if(jabzyElementVisible("homeScreen"))scheduleJabzyRealtimeRefresh("home-comments",()=>loadHomePosts(),350);});
   jabzyGlobalDataChannel=channel;
   channel.subscribe(status=>{
