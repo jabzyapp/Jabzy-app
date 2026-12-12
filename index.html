@@ -3973,8 +3973,7 @@ function jabzyNotificationDay(value){
   const d=new Date(value),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   const diff=Math.round((today-day)/86400000);
   if(diff===0)return "Today";
-  if(diff===1)return "Yesterday";
-  if(diff<7)return "This Week";
+  if(diff>=0&&diff<7)return "This Week";
   return "Earlier";
 }
 function jabzyNotificationKind(type){
@@ -4002,7 +4001,7 @@ function renderJabzyNotifications(){
  const groups={},latestFollowByUser=new Set();
  filtered.forEach(n=>{if(String(n.type||"").toLowerCase()==="follow"&&n.actor_id){if(latestFollowByUser.has(n.actor_id))return;latestFollowByUser.add(n.actor_id);}const day=jabzyNotificationDay(n.created_at);(groups[day]||(groups[day]=[])).push(n);});
  box.innerHTML="";
- ["Today","Yesterday","This Week","Earlier"].forEach(day=>{
+ ["Today","This Week","Earlier"].forEach(day=>{
   if(!groups[day])return;
   const heading=document.createElement("div");heading.className="jabzy-notification-day";heading.textContent=day;box.appendChild(heading);
   const seen=new Set();
@@ -4011,7 +4010,11 @@ function renderJabzyNotifications(){
    if((kind==="calls"||type.startsWith("report"))&&seen.has(key))return;if(kind==="calls"||type.startsWith("report"))seen.add(key);
    const row=document.createElement("div");row.className="jabzy-notification-row"+(n.is_read?"":" is-unread");
    const avatar=document.createElement("div");avatar.className="jabzy-notification-avatar";
-   if(n.actor_photo){const img=document.createElement("img");img.src=n.actor_photo;img.alt="";avatar.appendChild(img);}else{avatar.textContent=(n.actor_name||"").trim().charAt(0).toUpperCase()||"👤";}
+   const officialNotification=/jabzy official|^jabzy$|system|admin/i.test(String(n.actor_name||""))||/^(system|announcement|admin_notice|report_received|report_warned|report_banned)$/.test(type);
+   if(officialNotification){
+    avatar.classList.add("is-official");
+    avatar.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>';
+   }else if(n.actor_photo){const img=document.createElement("img");img.src=n.actor_photo;img.alt="";avatar.appendChild(img);}else{avatar.textContent=(n.actor_name||"").trim().charAt(0).toUpperCase()||"👤";}
    const body=document.createElement("div");body.className="jabzy-notification-copy";
    const message=document.createElement("div");message.className="jabzy-notification-message";
    const name=document.createElement("strong");name.textContent=n.actor_name||"JABZY";message.appendChild(name);
@@ -19686,3 +19689,37 @@ body>.bottom-nav{
   else mountJabzyBottomNav();
 })();
 </script>
+
+
+<style id="jabzy-notifications-flat-list-fix">
+/* Clean, flat notification feed */
+body:not(.light-theme) #notificationsScreen,
+body.light-theme #notificationsScreen{background:#FFFFFF!important;color:#111827!important;}
+#notificationsScreen .jabzy-notifications-header{background:#FFFFFF!important;color:#111827!important;border-bottom:1px solid #F1F1F5!important;}
+#notificationsScreen .jabzy-notifications-header h2,
+#notificationsScreen .jabzy-notifications-iconbtn{color:#111827!important}
+#notificationsScreen .jabzy-notification-filters{background:#FFFFFF!important;border-bottom:1px solid #F1F1F5!important;}
+#notificationsScreen .jabzy-notifications-list{padding:0 0 90px!important;background:#FFFFFF!important;}
+#notificationsScreen #notificationsList > .jabzy-notification-day{
+ display:block!important;width:100%!important;box-sizing:border-box!important;margin:0!important;
+ padding:12px 16px 6px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:#FFFFFF!important;color:#6B7280!important;font-size:13px!important;font-weight:600!important;
+}
+#notificationsScreen #notificationsList > .jabzy-notification-row{
+ display:flex!important;width:100%!important;box-sizing:border-box!important;margin:0!important;
+ padding:11px 16px!important;min-height:67px!important;border:0!important;border-bottom:1px solid #F1F1F5!important;
+ border-radius:0!important;box-shadow:none!important;background:#FFFFFF!important;color:#111827!important;
+}
+#notificationsScreen #notificationsList > .jabzy-notification-row.is-unread{
+ background:#F8F7FF!important;border-radius:0!important;box-shadow:none!important;
+}
+#notificationsScreen .jabzy-notification-message{color:#1F2937!important}
+#notificationsScreen .jabzy-notification-time{color:#6B7280!important}
+#notificationsScreen .jabzy-notification-avatar.is-official{
+ background:#F3E8FF!important;color:#7C3AED!important;border:0!important;box-shadow:none!important;
+}
+#notificationsScreen #notificationsList > .jabzy-notifications-empty,
+#notificationsScreen #notificationsList > .jabzy-notifications-loading{
+ background:#FFFFFF!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+</style>
