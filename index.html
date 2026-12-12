@@ -15335,32 +15335,16 @@ if(!window.__jabzyHomeVideoPauseReady){
 }
 
 function showTab(tab,fromBack=false){
-  // Bottom navigation always returns to the selected top-level tab,
-  // regardless of which nested screen or full-screen panel is currently open.
+  // Dismiss nested panels without invoking navigation functions recursively.
   const searchScreen=document.getElementById("jabzySearchScreen");
   if(searchScreen&&getComputedStyle(searchScreen).display!=="none")closeJabzySearch();
-
-  // Dismiss nested profile / room / group views before switching tabs.
-  const followList=document.getElementById("followListModal");
-  if(followList)followList.style.display="none";
+  ["followListModal","publicProfileView","communityGroupOpenScreen"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+  ["jabzyGroupInfoScreen","jabzyCommunityGroupModal"].forEach(id=>{const el=document.getElementById(id);if(el)el.remove();});
   followListReturnActive=false;
-  const publicProfile=document.getElementById("publicProfileView");
-  if(publicProfile)publicProfile.style.display="none";
-  const groupInfo=document.getElementById("jabzyGroupInfoScreen");
-  if(groupInfo)groupInfo.remove();
-  const groupChat=document.getElementById("communityGroupOpenScreen");
-  if(groupChat&&getComputedStyle(groupChat).display!=="none"&&typeof closeCommunityGroup==="function")closeCommunityGroup();
-  const groupModal=document.getElementById("jabzyCommunityGroupModal");
-  if(groupModal)groupModal.remove();
-  const joinedRoom=document.getElementById("joinedRoomScreen");
-  if(joinedRoom&&joinedRoom.style.display!=="none"){
-    joinedRoom.style.display="none";
-    const miniRoom=document.getElementById("miniRoomBar");
-    if(miniRoom)miniRoom.style.display="block";
-  }
-  const adminDashboard=document.getElementById("adminDashboard");
-  if(adminDashboard&&getComputedStyle(adminDashboard).display!=="none"&&typeof closeAdminDashboard==="function")closeAdminDashboard();
-
+  const joined=document.getElementById("joinedRoomScreen");
+  if(joined&&joined.style.display!=="none"){joined.style.display="none";const mini=document.getElementById("miniRoomBar");if(mini)mini.style.display="block";}
+  const admin=document.getElementById("adminDashboard");
+  if(admin&&getComputedStyle(admin).display!=="none"){admin.style.display="none";document.body.classList.remove("jabzy-admin-open");}
   document.body.style.overflow="";
   if(tab==="friends")tab="chats";
   document.body.classList.toggle("jabzy-reels-active",tab==="reels");
