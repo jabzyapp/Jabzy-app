@@ -19722,4 +19722,32 @@ body.light-theme #notificationsScreen{background:#FFFFFF!important;color:#111827
 #notificationsScreen #notificationsList > .jabzy-notifications-loading{
  background:#FFFFFF!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 }
+
+/* Strong override for legacy light-theme notification cards */
+body.light-theme #notificationsScreen #notificationsList > div,
+body:not(.light-theme) #notificationsScreen #notificationsList > div{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+body.light-theme #notificationsScreen #notificationsList > .jabzy-notification-row,
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notification-row{
+  border:0!important;
+  border-bottom:1px solid #F1F1F5!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+body.light-theme #notificationsScreen #notificationsList > .jabzy-notification-row.is-unread,
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notification-row.is-unread{
+  background:#F8F7FF!important;
+}
+body.light-theme #notificationsScreen #notificationsList > .jabzy-notification-day,
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notification-day{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
 </style>
