@@ -9956,17 +9956,55 @@ row.appendChild(img);
  const sharedUrl=sharedMatch?sharedMatch[0].replace(/[),.!?]+$/,""):"";
  const sharedRoute=sharedUrl?(()=>{try{const hash=new URL(sharedUrl).hash;const match=hash.match(/^#(post|reel)[=-]([\w-]+)$/i);return match?{type:match[1].toLowerCase(),id:decodeURIComponent(match[2])}:null;}catch(_){return null;}})():null;
  if(sharedRoute){
-  const preview=document.createElement("button");preview.type="button";preview.className="jabzy-chat-shared-content";
-  preview.style.cssText="display:flex;align-items:center;gap:12px;width:100%;max-width:270px;margin:3px 0;padding:12px;text-align:left;border:1px solid rgba(210,175,235,.28);border-radius:14px;background:rgba(15,10,25,.24);color:inherit;cursor:pointer;";
-  const icon=document.createElement("span");icon.textContent=sharedRoute.type==="reel"?"▶":"▧";icon.style.cssText="display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:linear-gradient(135deg,#c13ca7,#6354dc);font-size:21px;color:white;";
-  const info=document.createElement("span");info.style.cssText="display:flex;flex-direction:column;gap:4px;min-width:0;";
-  const title=document.createElement("strong");title.textContent=sharedRoute.type==="reel"?"JABZY Reel":"JABZY Post";
-  const hint=document.createElement("small");hint.textContent=sharedRoute.type==="reel"?"Tap to watch in Reels":"Tap to view post";hint.style.opacity=".8";
-  info.append(title,hint);preview.append(icon,info);
-  preview.addEventListener("click",()=>{location.hash=sharedRoute.type+"="+encodeURIComponent(sharedRoute.id);});
-  row.appendChild(preview);
   const caption=rawText.replace(sharedUrl,"").replace(/https?:\/\/[^\s<>"']+/g,"").trim();
-  if(caption){const text=document.createElement("p");text.textContent=caption;text.style.cssText="margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;";row.appendChild(text);}
+  if(sharedRoute.type==="reel"){
+   const cardWrap=document.createElement("div");cardWrap.className="jabzy-chat-shared-reel-wrap";
+   cardWrap.style.cssText="display:flex;align-items:center;gap:10px;width:min(100%,390px);margin:3px 0;";
+   const avatar=document.createElement("img");avatar.alt="";avatar.style.cssText="width:38px;height:38px;flex:0 0 38px;align-self:flex-end;object-fit:cover;border-radius:50%;background:#ddd;";
+   const reelColumn=document.createElement("div");reelColumn.style.cssText="display:flex;align-items:center;gap:10px;min-width:0;flex:1;";
+   const preview=document.createElement("button");preview.type="button";preview.className="jabzy-chat-shared-reel";
+   preview.style.cssText="position:relative;display:block;flex:1;min-width:0;width:100%;max-width:340px;aspect-ratio:9/13;max-height: min(68vh,590px);padding:0;overflow:hidden;border:0;border-radius:22px;background:#17131d;color:#fff;text-align:left;cursor:pointer;";
+   const thumb=document.createElement("img");thumb.alt="Shared Reel";thumb.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#17131d;";
+   const shade=document.createElement("span");shade.style.cssText="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.48),transparent 28%,transparent 62%,rgba(0,0,0,.45));pointer-events:none;";
+   const creator=document.createElement("span");creator.style.cssText="position:absolute;top:13px;left:13px;right:10px;z-index:2;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+   creator.textContent="JABZY Reel";
+   const play=document.createElement("span");play.textContent="▶";play.style.cssText="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:54px;height:54px;padding-left:4px;border-radius:16px;background:rgba(255,255,255,.94);color:#6d42a5;font-size:24px;box-shadow:0 3px 14px #0003;";
+   preview.append(thumb,shade,creator,play);
+   const actions=document.createElement("div");actions.style.cssText="display:flex;flex-direction:column;gap:12px;flex:0 0 48px;";
+   const actionButton=(glyph,label)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);b.title=label;b.textContent=glyph;b.style.cssText="width:46px;height:46px;border:0;border-radius:50%;background:#f0f0f0;color:#202027;font-size:24px;display:grid;place-items:center;cursor:pointer;";return b;};
+   const send=actionButton("➤","Share Reel");send.onclick=async e=>{e.stopPropagation();const url=sharedUrl;if(navigator.share){try{await navigator.share({title:"JABZY Reel",url});}catch(_){}}else if(navigator.clipboard){try{await navigator.clipboard.writeText(url);appStatus("Reel link copied.");}catch(_){appStatus("Link copy nahi ho paya.");}}};
+   actions.appendChild(send);reelColumn.append(preview,actions);cardWrap.append(avatar,reelColumn);row.appendChild(cardWrap);
+   (async()=>{
+    try{
+      const {data:reel,error}=await db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,status").eq("id",sharedRoute.id).eq("status","published").maybeSingle();
+      if(error)throw error;
+      if(!reel){creator.textContent="Reel unavailable";return;}
+      const {data:owner}=await db.from("profiles").select("username,photo_url").eq("id",reel.user_id).maybeSingle();
+      creator.textContent="@"+(owner?.username||"JABZY Member");
+      if(owner?.photo_url)avatar.src=owner.photo_url;else avatar.style.display="none";
+      const thumbPath=reel.thumbnail_url||reel.media_url;
+      const mediaPath=reel.media_url;
+      const [posterUrl,mediaUrl]=await Promise.all([
+        thumbPath?getJabzyPrivateMediaUrl("reels",thumbPath):Promise.resolve(""),
+        mediaPath?getJabzyPrivateMediaUrl("reels",mediaPath):Promise.resolve("")
+      ]);
+      if(posterUrl)thumb.src=posterUrl;
+      else if(mediaUrl){const v=document.createElement("video");v.src=mediaUrl;v.muted=true;v.playsInline=true;v.preload="metadata";v.style.cssText="position:absolute;width:1px;height:1px;opacity:0;";v.addEventListener("loadeddata",()=>{try{const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);thumb.src=c.toDataURL("image/jpeg",.75);}catch(_){}});preview.appendChild(v);}
+      preview.onclick=()=>{location.hash="reel="+encodeURIComponent(sharedRoute.id);};
+      if(caption){const text=document.createElement("p");text.textContent=caption;text.style.cssText="margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;";row.appendChild(text);}
+    }catch(error){console.warn("Shared Reel preview:",error);creator.textContent="JABZY Reel";}
+   })();
+   preview.onclick=()=>{location.hash="reel="+encodeURIComponent(sharedRoute.id);};
+  }else{
+   const preview=document.createElement("button");preview.type="button";preview.className="jabzy-chat-shared-content";
+   preview.style.cssText="display:flex;align-items:center;gap:12px;width:100%;max-width:270px;margin:3px 0;padding:12px;text-align:left;border:1px solid rgba(210,175,235,.28);border-radius:14px;background:rgba(15,10,25,.24);color:inherit;cursor:pointer;";
+   const icon=document.createElement("span");icon.textContent="▧";icon.style.cssText="display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:linear-gradient(135deg,#c13ca7,#6354dc);font-size:21px;color:white;";
+   const info=document.createElement("span");info.style.cssText="display:flex;flex-direction:column;gap:4px;min-width:0;";
+   const title=document.createElement("strong");title.textContent="JABZY Post";
+   const hint=document.createElement("small");hint.textContent="Tap to view post";hint.style.opacity=".8";
+   info.append(title,hint);preview.append(icon,info);preview.addEventListener("click",()=>{location.hash="post="+encodeURIComponent(sharedRoute.id);});row.appendChild(preview);
+   if(caption){const text=document.createElement("p");text.textContent=caption;text.style.cssText="margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;";row.appendChild(text);}
+  }
  }else{
   const urlMatch=rawText.match(/https?:\/\/[^\s<>"']+/i);
   const cleanUrl=urlMatch?urlMatch[0].replace(/[),.!?]+$/,""):"";
