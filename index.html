@@ -17732,13 +17732,9 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
     finally{handling=false;}
   }
   function addProfileShareButtons(){
-    const publicTop=document.querySelector("#publicProfileView .public-profile-topbar");
-    if(publicTop&&!publicTop.querySelector(".jabzy-public-profile-share")){
-      const b=document.createElement("button");b.type="button";b.className="jabzy-public-profile-share";b.textContent="↗";b.title="Share Profile";b.setAttribute("aria-label","Share Profile");
-      b.style.cssText="width:36px;height:36px;min-width:36px;margin:0 5px;padding:0;border:1px solid #80569b;border-radius:11px;background:#30203f;color:#fff;font-size:18px;";
-      b.onclick=()=>shareProfile(window.jabzyCurrentPublicProfileId,document.getElementById("publicUsername")?.textContent||"JABZY user");
-      const menu=publicTop.querySelector(".public-profile-menu-wrap");if(menu)publicTop.insertBefore(b,menu);else publicTop.appendChild(b);
-    }
+    // Public profile header share arrow intentionally removed for all users.
+    const oldShareButton=document.querySelector("#publicProfileView .jabzy-public-profile-share");
+    if(oldShareButton)oldShareButton.remove();
   }
   function init(){
     addProfileShareButtons();
