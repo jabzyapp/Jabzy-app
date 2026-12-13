@@ -6025,7 +6025,7 @@ async function loadHomePosts(targetPostId=null){
               const label=document.createElement("label");label.style.cssText="display:flex;align-items:center;gap:9px;font-size:13px;";
               const check=document.createElement("input");check.type="checkbox";check.checked=selectedTagIds.has(person.id);check.style.cssText="width:17px;height:17px;margin:0;accent-color:#1877f2;";
               check.onchange=()=>check.checked?selectedTagIds.add(person.id):selectedTagIds.delete(person.id);
-              const name=document.createElement("span");name.textContent=person.username||"JABZY User";
+              const name=document.createElement("span");name.textContent="@"+(person.username||"JABZY User");
               label.append(check,name);tagList.appendChild(label);
             });
           }else{const empty=document.createElement("div");empty.textContent="Tag karne ke liye pehle friends add karein.";empty.style.cssText="font-size:12px;color:"+muted;tagList.appendChild(empty);}
@@ -18482,7 +18482,7 @@ async function openJabzyReelTagPicker(){
 function renderJabzyReelSelectedFriends(){
  const box=document.getElementById("jabzyReelSelectedFriends");if(!box)return;box.replaceChildren();
  if(!jabzyReelSelectedFriends.length){box.style.display="none";return;}box.style.display="flex";
- jabzyReelSelectedFriends.forEach(friend=>{const chip=document.createElement("span");chip.className="jabzy-reel-selected-chip";chip.textContent=friend.username;box.append(chip);});
+ jabzyReelSelectedFriends.forEach(friend=>{const chip=document.createElement("span");chip.className="jabzy-reel-selected-chip";chip.textContent="@"+friend.username;box.append(chip);});
 }
 function renderJabzyReelFriends(){
  const box=document.getElementById("jabzyReelFriendResults"),query=(document.getElementById("jabzyReelTagSearch")?.value||"").trim().toLowerCase();if(!box)return;box.replaceChildren();
@@ -18501,7 +18501,7 @@ function filterJabzyReelFriends(){renderJabzyReelFriends();}
 function confirmJabzyReelTags(){
  const names=jabzyReelSelectedFriends.map(x=>x.username);const input=document.getElementById("jabzyReelTags");if(input)input.value=names.join(", ");
  const value=document.getElementById("jabzyReelTagsValue"),summary=document.getElementById("jabzyReelTagsSummary");
- if(value)value.textContent=names.length?names.length+" selected":"Add";if(summary)summary.textContent=names.length?names.join(", "):"Tag friends in your Reel";closeJabzyReelPicker("tags");
+ if(value)value.textContent=names.length?names.length+" selected":"Add";if(summary)summary.textContent=names.length?names.map(name=>"@"+name).join(", "):"Tag friends in your Reel";closeJabzyReelPicker("tags");
 }
 function jabzyInsertReelTag(tag){const el=document.getElementById("jabzyReelCaption");if(!el)return;el.value+=(el.value.trim()?" ":"")+tag+" ";el.focus();}
 async function jabzyGetVideoDuration(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),video=document.createElement("video");video.preload="metadata";video.onloadedmetadata=()=>{const duration=video.duration;URL.revokeObjectURL(url);resolve(duration);};video.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Video file read nahi ho payi."));};video.src=url;});}
