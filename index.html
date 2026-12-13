@@ -10013,12 +10013,8 @@ row.appendChild(img);
   footer.append(footerName,footerCaption);
   card.append(header,preview,footer);
   row.appendChild(card);
-  const senderNote=caption?document.createElement("div"):null;
-  if(senderNote){
-    senderNote.textContent=caption;
-    senderNote.style.cssText="align-self:"+(own?"flex-end":"flex-start")+";max-width:100%;margin-top:6px;padding:8px 11px;border-radius:"+(own?"14px 4px 14px 14px":"4px 14px 14px 14px")+";background:"+(own?"#7443ad":"#292236")+";color:#fff;font-size:13px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box;";
-    row.appendChild(senderNote);
-  }
+  // Shared messages currently contain the original post/reel caption and URL.
+  // Do not read an undefined sender caption variable here: it aborts chat rendering.
   const openShared=()=>{location.hash=sharedRoute.type+"="+encodeURIComponent(sharedRoute.id);};
   preview.onclick=openShared;
   (async()=>{
