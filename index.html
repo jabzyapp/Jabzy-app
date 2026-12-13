@@ -5782,6 +5782,15 @@ function jabzyDiversifyFeed(items,limitPerCreator=2){
   return result;
 }
 async function loadHomePosts(targetPostId=null){
+  // Keep a just-opened shared post mounted while its initial scroll settles.
+  // Realtime post/comment events during this short focus window must not
+  // replace the feed DOM and make the opened post jump/reload.
+  const sharedFocus=window.jabzySharedPostFocus;
+  if(!targetPostId&&sharedFocus&&sharedFocus.until>Date.now()&&jabzyElementVisible("homeScreen")){
+    const focusedCard=document.querySelector('#homeFeed [data-post-id="'+CSS.escape(sharedFocus.id)+'"]');
+    if(focusedCard)return;
+  }
+  if(sharedFocus&&sharedFocus.until<=Date.now())window.jabzySharedPostFocus=null;
   const loadToken=++jabzyHomePostsLoadToken;
   const box=document.getElementById("homeFeed");if(!box||!me)return;
   const [interestsReady,friendsResult]=await Promise.all([
@@ -17783,6 +17792,7 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
         await openPublicProfile(route.id);
       }else if(route.type==="post"){
         jabzyActiveHomeTopic="All";
+        window.jabzySharedPostFocus={id:String(route.id),until:Date.now()+12000};
         showTab("home");
         await loadHomePosts(route.id);
         const card=document.querySelector('#homeFeed [data-post-id="'+CSS.escape(route.id)+'"]');
