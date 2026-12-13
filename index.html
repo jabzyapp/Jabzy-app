@@ -10074,7 +10074,7 @@ row.appendChild(img);
    }catch(error){console.warn("Shared content preview:",error);footerCaption.textContent="Shared content"; }
   })();
  }else{
-  const urlMatch=rawText.match(/https?:\/\/[^\s<>"']+/i);(/https?:\/\/[^\s<>"']+/i);
+  const urlMatch=rawText.match(/https?:\/\/[^\s<>"']+/i);
   const cleanUrl=urlMatch?urlMatch[0].replace(/[),.!?]+$/,""):"";
   const isDirectVideo=!!cleanUrl&&/\.(mp4|webm|mov)(\?|$)/i.test(cleanUrl);
   if(cleanUrl && rawText.trim()===urlMatch[0]){
