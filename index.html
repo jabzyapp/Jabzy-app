@@ -17778,6 +17778,9 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
     if(handling||!document.body.classList.contains("jabzy-authenticated")||typeof me==="undefined"||!me||typeof db==="undefined")return;
     const route=readRoute();if(!route)return;
     const key=route.type+":"+route.id;if(lastHandled===key)return;
+    // Consume shared deep links immediately. Keeping #reel/#post in the URL
+    // made every refresh replay an old route and steal focus from Chats.
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
     handling=true;lastHandled=key;
     try{
       if(route.type==="profile"){
