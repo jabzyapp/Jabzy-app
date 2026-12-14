@@ -5781,6 +5781,36 @@ function jabzyDiversifyFeed(items,limitPerCreator=2){
   }
   return result;
 }
+/* Web ad integration Phase 1: local-only preview. No network calls or ad impressions. */
+const JABZY_WEB_AD_TEST_MODE = true;
+function createJabzyWebTestAdCard(){
+  const light=document.body.classList.contains("light-theme");
+  const card=document.createElement("article");
+  card.className="jabzy-web-test-ad";
+  card.setAttribute("aria-label","Test advertisement preview");
+  card.style.cssText="margin:14px 12px 18px;padding:14px;border:1px solid "+(light?"#e6dced":"#49315d")+";border-radius:16px;background:"+(light?"#fff":"#21152f")+";color:"+(light?"#30213b":"#fff")+";box-shadow:0 5px 18px rgba(0,0,0,.08);";
+  const top=document.createElement("div");
+  top.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;";
+  const label=document.createElement("span");
+  label.textContent="TEST AD";
+  label.style.cssText="font-size:10px;font-weight:900;letter-spacing:.8px;color:"+(light?"#7c3aed":"#d8b4fe")+";";
+  const status=document.createElement("span");
+  status.textContent="PREVIEW ONLY";
+  status.style.cssText="padding:4px 7px;border-radius:6px;background:"+(light?"#f3e8ff":"#38234e")+";color:"+(light?"#7c3aed":"#e9d5ff")+";font-size:9px;font-weight:800;";
+  top.append(label,status);
+  const title=document.createElement("div");
+  title.textContent="JABZY Ad Placement Preview";
+  title.style.cssText="font-size:14px;font-weight:850;margin:0 0 5px;";
+  const description=document.createElement("p");
+  description.textContent="This is a sample sponsored post layout. Google ads are not connected in this test phase.";
+  description.style.cssText="margin:0;color:"+(light?"#6b5878":"#cbb8df")+";font-size:12px;line-height:1.5;";
+  const footer=document.createElement("div");
+  footer.textContent="No ad request · No click tracking · No earnings";
+  footer.style.cssText="margin-top:11px;padding-top:9px;border-top:1px solid "+(light?"#eee6f2":"#ffffff18")+";font-size:10px;font-weight:700;color:"+(light?"#887b91":"#a997b8")+";";
+  card.append(top,title,description,footer);
+  return card;
+}
+
 async function loadHomePosts(targetPostId=null){
   // Keep a just-opened shared post mounted while its initial scroll settles.
   // Realtime post/comment events during this short focus window must not
@@ -5865,7 +5895,8 @@ async function loadHomePosts(targetPostId=null){
   const adminResults=await Promise.all(authorIds.map(id=>db.rpc("is_jabzy_official_admin",{p_user_id:id})));
   if(loadToken!==jabzyHomePostsLoadToken)return;
   const adminMap=new Map(authorIds.map((id,index)=>[id,adminResults[index]?.data===true]));
-  for(const post of visiblePosts){
+  for(let postIndex=0;postIndex<visiblePosts.length;postIndex++){
+    const post=visiblePosts[postIndex];
     if(loadToken!==jabzyHomePostsLoadToken)return;
     const profile=map.get(post.user_id)||{};
     const card=document.createElement("article");card.className="jabzy-post-card";card.style.cssText="padding:14px 12px;margin:0 0 12px;border-bottom:1px solid #49315d;";
@@ -6209,6 +6240,10 @@ async function loadHomePosts(targetPostId=null){
     card.dataset.postId=post.id;
     card.appendChild(commentArea);
     renderBox.appendChild(card);
+    // Keep the preview between feed posts; for a short test feed, show one at the end.
+    if(JABZY_WEB_AD_TEST_MODE&&((postIndex+1)%8===0||(visiblePosts.length<8&&postIndex===visiblePosts.length-1))){
+      renderBox.appendChild(createJabzyWebTestAdCard());
+    }
   }
   // Swap the completed feed in one operation to prevent blanking/flicker.
   if(loadToken===jabzyHomePostsLoadToken)box.replaceChildren(...renderBox.childNodes);
