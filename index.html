@@ -5793,6 +5793,8 @@ async function loadHomePosts(targetPostId=null){
   if(sharedFocus&&sharedFocus.until<=Date.now())window.jabzySharedPostFocus=null;
   const loadToken=++jabzyHomePostsLoadToken;
   const box=document.getElementById("homeFeed");if(!box||!me)return;
+  // Build the next feed off-screen; keep the current posts visible during network work.
+  const renderBox=document.createElement("div");
   const [interestsReady,friendsResult]=await Promise.all([
     ensureJabzyInterests(),
     db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
@@ -5801,7 +5803,7 @@ async function loadHomePosts(targetPostId=null){
   renderJabzyVideoCategories();
   const {data:acceptedFriends,error:friendsError}=friendsResult;
   if(loadToken!==jabzyHomePostsLoadToken)return;
-  if(friendsError){console.error("Friends audience lookup:",friendsError.message);box.textContent="Friends list load nahi ho payi.";return;}
+  if(friendsError){console.error("Friends audience lookup:",friendsError.message);return;}
   const friendIds=[...new Set((acceptedFriends||[]).map(row=>row.sender_id===me.id?row.receiver_id:row.sender_id))];
   let postsQuery=db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").or("audience.eq.public,user_id.eq."+me.id+(friendIds.length?",and(audience.eq.friends,user_id.in.("+friendIds.join(",")+"))":""));
   const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(30);
@@ -5840,13 +5842,13 @@ async function loadHomePosts(targetPostId=null){
   const notInterestedPostIds=new Set(JSON.parse(localStorage.getItem("jabzy_not_interested_posts_"+me.id)||"[]"));
   const mutedPostUsers=new Set(JSON.parse(localStorage.getItem("jabzy_muted_post_users_"+me.id)||"[]"));
   const visiblePosts=(jabzyActiveHomeTopic==="All"?rankedPosts:rankedPosts.filter(post=>post.topic===jabzyActiveHomeTopic)).filter(post=>!hiddenPostIds.has(String(post.id))&&!notInterestedPostIds.has(String(post.id))&&!mutedPostUsers.has(String(post.user_id)));
-  box.replaceChildren();
+  renderBox.replaceChildren();
   if(!visiblePosts.length){
     const empty=document.createElement("div");empty.style.cssText="text-align:center;padding:35px 12px;border-bottom:1px solid #382744;";
     const icon=document.createElement("div");icon.textContent="🎬";icon.style.fontSize="38px";
     const title=document.createElement("strong");title.textContent=jabzyActiveHomeTopic==="All"?"Welcome to JABZY":"No videos/posts in "+jabzyActiveHomeTopic+" yet";title.style.cssText="font-size:15px;color:#f3dfff;";
     const msg=document.createElement("p");msg.textContent=jabzyActiveHomeTopic==="All"?"Official posts will appear here.":"Choose another category to explore.";msg.style.cssText="font-size:12px;color:#bba9ca;margin:7px 0;";
-    empty.append(icon,title,msg);box.appendChild(empty);return;
+    empty.append(icon,title,msg);renderBox.appendChild(empty);box.replaceChildren(...renderBox.childNodes);return;
   }
   const [profilesResult,savedResult]=await Promise.all([
     db.from("profiles").select("id,username,photo_url").in("id",[...new Set(visiblePosts.map(p=>p.user_id))]),
@@ -6206,8 +6208,10 @@ async function loadHomePosts(targetPostId=null){
     commentArea.appendChild(commentSheet);commentArea.appendChild(commentComposer);
     card.dataset.postId=post.id;
     card.appendChild(commentArea);
-    box.appendChild(card);
+    renderBox.appendChild(card);
   }
+  // Swap the completed feed in one operation to prevent blanking/flicker.
+  if(loadToken===jabzyHomePostsLoadToken)box.replaceChildren(...renderBox.childNodes);
 }
 async function openSavedPosts(){
   if(!me){appStatus("Please login first.");return;}
