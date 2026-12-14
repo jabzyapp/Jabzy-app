@@ -2336,6 +2336,68 @@ body.light-theme{--j-bg:#f7f5fa;--j-glass:rgba(255,255,255,.82);--j-glass-strong
 .jabzy-notifications-empty strong{color:var(--text,#fff);font-size:16px}
 .jabzy-notifications-empty-icon{font-size:32px;color:#9b78ee}
 .jabzy-notifications-loading{padding:30px 10px;text-align:center;color:var(--muted,#999);font-size:13px}
+/* Full-viewport theme surface: no light-colored page showing around the notification panel. */
+#notificationsScreen.jabzy-notifications-premium{
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  z-index:9998!important;
+  margin:0!important;
+}
+body:not(.light-theme) #notificationsScreen.jabzy-notifications-premium,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-header,
+body:not(.light-theme) #notificationsScreen .jabzy-notification-filters,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-list{
+  background-color:#121218!important;
+}
+body.light-theme #notificationsScreen.jabzy-notifications-premium,
+body.light-theme #notificationsScreen .jabzy-notifications-header,
+body.light-theme #notificationsScreen .jabzy-notification-filters,
+body.light-theme #notificationsScreen .jabzy-notifications-list{
+  background-color:#f5f2f8!important;
+}
+body.light-theme #notificationsScreen.jabzy-notifications-premium{
+  color:#292033!important;
+}
+body.light-theme #notificationsScreen .jabzy-notifications-header{
+  color:#292033!important;
+  border-bottom-color:#e7dced!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-filters{
+  border-bottom-color:#e7dced!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-filters button{
+  background:#fff!important;
+  color:#6b5878!important;
+  border-color:#e1d5e9!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-filters button.active{
+  background:#7950d8!important;
+  color:#fff!important;
+  border-color:#7950d8!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-row{
+  color:#292033!important;
+  border-bottom-color:#e7dced!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-message,
+body.light-theme #notificationsScreen .jabzy-notifications-empty strong{
+  color:#292033!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-time,
+body.light-theme #notificationsScreen .jabzy-notification-day,
+body.light-theme #notificationsScreen .jabzy-notifications-empty,
+body.light-theme #notificationsScreen .jabzy-notifications-loading{
+  color:#756780!important;
+}
 /* Explicit dark-mode palette for the complete Notifications screen. */
 body:not(.light-theme) #notificationsScreen.jabzy-notifications-premium{
   background:#121218!important;
