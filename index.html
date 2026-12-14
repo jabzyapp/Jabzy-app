@@ -5808,7 +5808,7 @@ async function loadHomePosts(targetPostId=null){
   let postsQuery=db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").or("audience.eq.public,user_id.eq."+me.id+(friendIds.length?",and(audience.eq.friends,user_id.in.("+friendIds.join(",")+"))":""));
   const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(30);
   if(loadToken!==jabzyHomePostsLoadToken)return;
-  if(error){console.error("Home posts loading:",error.message);box.textContent="Posts load nahi ho payi.";return;}
+  if(error){console.error("Home posts loading:",error.message);appStatus("Posts load nahi ho payi. Purani Feed screen par bani rahegi.");return;}
   let sharedPost=null;
   if(targetPostId){
     const {data:target,error:targetError}=await db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").eq("id",targetPostId).maybeSingle();
