@@ -6357,9 +6357,12 @@ async function loadHomePosts(targetPostId=null){
         appStatus("Post deleted successfully.");
         await Promise.all([loadHomePosts(),loadMyProfilePosts()]);
       };
-      const isPostOwner=post.user_id===me.id;
+      const isPostOwner=Boolean(me&&post.user_id&&String(post.user_id)===String(me.id));
+      // Menu items have inline display:flex styles, so the HTML hidden attribute alone cannot hide them.
       editPostButton.hidden=!isPostOwner;
+      editPostButton.style.display=isPostOwner?"flex":"none";
       deletePostButton.hidden=!isPostOwner;
+      deletePostButton.style.display=isPostOwner?"flex":"none";
       editCard.append(editPostButton);shareCard.append(deletePostButton);
       const addMenuAction=(label,color,handler)=>{
         const item=makeMenuItem(label,color||"inherit");
