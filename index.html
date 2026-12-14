@@ -19108,12 +19108,16 @@ function jabzyRenderReelShareFriends(){
   visible.forEach(friend=>{
     const chosen=jabzyReelShareState.selected.has(friend.id);
     const item=document.createElement("button");item.type="button";item.className="jabzy-reel-share-person"+(chosen?" is-selected":"");item.setAttribute("aria-pressed",chosen?"true":"false");
+    const isOfficial=String(friend.username||"").trim().toLowerCase()==="jabzy official";
+    const displayName=isOfficial?"JABZY OFFICIAL":(friend.username||"JABZY Friend");
     const photo=document.createElement("span");photo.className="jabzy-reel-share-photo";
-    if(friend.photo_url){const img=document.createElement("img");img.src=friend.photo_url;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();photo.classList.add("has-fallback");photo.textContent=(friend.username||"J").slice(0,1).toUpperCase();};photo.appendChild(img);}else{photo.classList.add("has-fallback");photo.textContent=(friend.username||"J").slice(0,1).toUpperCase();}
+    if(isOfficial){
+      const img=document.createElement("img");img.src="./jabzy-app-icon.svg";img.alt="JABZY Official logo";img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:contain;border-radius:50%;background:#160d2c;";img.onerror=()=>{img.remove();photo.classList.add("has-fallback");photo.textContent="J";};photo.appendChild(img);
+    }else if(friend.photo_url){const img=document.createElement("img");img.src=friend.photo_url;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();photo.classList.add("has-fallback");photo.textContent=(friend.username||"J").slice(0,1).toUpperCase();};photo.appendChild(img);}else{photo.classList.add("has-fallback");photo.textContent=(friend.username||"J").slice(0,1).toUpperCase();}
     const check=document.createElement("span");check.className="jabzy-reel-share-check";check.textContent=chosen?"✓":"";
     photo.appendChild(check);
-    if(friend.last_seen){const age=Date.now()-new Date(friend.last_seen).getTime();if(Number.isFinite(age)&&age>=0&&age<2*60*1000){const online=document.createElement("i");online.className="jabzy-reel-share-online";photo.appendChild(online);}else if(Number.isFinite(age)&&age<60*60*1000){const recent=document.createElement("i");recent.className="jabzy-reel-share-recent";recent.textContent=Math.max(1,Math.floor(age/60000))+"m";photo.appendChild(recent);}}
-    const name=document.createElement("span");name.className="jabzy-reel-share-name";name.textContent=friend.username||"JABZY Friend";
+    if(!isOfficial&&friend.last_seen){const age=Date.now()-new Date(friend.last_seen).getTime();if(Number.isFinite(age)&&age>=0&&age<2*60*1000){const online=document.createElement("i");online.className="jabzy-reel-share-online";photo.appendChild(online);}else if(Number.isFinite(age)&&age<60*60*1000){const recent=document.createElement("i");recent.className="jabzy-reel-share-recent";recent.textContent=Math.max(1,Math.floor(age/60000))+"m";photo.appendChild(recent);}}
+    const name=document.createElement("span");name.className="jabzy-reel-share-name";name.textContent=displayName;
     item.append(photo,name);item.onclick=()=>{if(jabzyReelShareState.selected.has(friend.id))jabzyReelShareState.selected.delete(friend.id);else jabzyReelShareState.selected.add(friend.id);jabzyRenderReelShareFriends();};
     grid.appendChild(item);
   });
