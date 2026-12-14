@@ -1848,7 +1848,7 @@ body.light-theme .jabzy-post-actions{border-top-color:rgba(120,105,130,.16)!impo
 </style>
 <style id="jabzy-story-editor-theme-v2">
 #storyUploadModal,#storyEditorStage{background:#090711!important;color:#fff!important}
-#storyPreviewImage,#storyPreviewVideo{object-fit:cover!important}
+#storyPreviewImage,#storyPreviewVideo{object-fit:contain!important}
 #storyEditorTopGradient{height:120px!important;background:linear-gradient(to bottom,rgba(0,0,0,.58),transparent)!important}
 #storyEditorBottomBar{background:linear-gradient(to top,rgba(0,0,0,.78),transparent)!important}
 #storyEditorToolbar button{background:rgba(0,0,0,.48)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -14786,7 +14786,7 @@ let jabzyStoryEditorBrightness=100;
 let jabzyStoryEditorContrast=100;
 let jabzyStoryEditorSaturation=100;
 let jabzyStoryEditorRotation=0;
-let jabzyStoryEditorFit="cover";
+let jabzyStoryEditorFit="contain";
 function setupJabzyStorySwipeActions(){
  const stage=document.getElementById("storyEditorStage");if(!stage||stage._jabzySwipeActions)return;
  let start=null;
@@ -14863,7 +14863,7 @@ function closeStoryUpload(){
   if(jabzyStoryEditorObjectUrl){URL.revokeObjectURL(jabzyStoryEditorObjectUrl);jabzyStoryEditorObjectUrl=null;}
 }
 function resetJabzyStoryEditor(){
-  jabzyStoryEditorFilter="none";jabzyStoryEditorBrightness=100;jabzyStoryEditorContrast=100;jabzyStoryEditorSaturation=100;jabzyStoryEditorRotation=0;jabzyStoryEditorFit="cover";
+  jabzyStoryEditorFilter="none";jabzyStoryEditorBrightness=100;jabzyStoryEditorContrast=100;jabzyStoryEditorSaturation=100;jabzyStoryEditorRotation=0;jabzyStoryEditorFit="contain";
   document.getElementById("storyEditorTextOverlay").style.display="none";
   document.getElementById("storyEditorTextOverlay").textContent="";document.getElementById("storyEditorTextOverlay").style.left="50%";document.getElementById("storyEditorTextOverlay").style.top="44%";
   document.getElementById("storyEditorStickerOverlay").innerHTML="";
@@ -18553,7 +18553,7 @@ body.light-theme #joinedRoomScreen>div:first-of-type button[onclick="openRoomInv
 <style id="jabzy-story-editor-theme-fix">
 #storyUploadModal{background:#090711!important;color:#fff!important}
 #storyEditorStage{background:#090711!important}
-#storyPreviewImage,#storyPreviewVideo{object-fit:cover!important}
+#storyPreviewImage,#storyPreviewVideo{object-fit:contain!important}
 #storyEditorBottomBar button,#storyEditorToolbar button{touch-action:manipulation}
 #storyEditorPanel{z-index:29!important}
 #jabzyStickerPickerScreen{z-index:30!important}
