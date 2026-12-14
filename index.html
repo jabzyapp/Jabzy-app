@@ -2466,6 +2466,69 @@ body.light-theme .jabzy-notification-row.is-unread{background:#f5f3ff!important}
 body.light-theme .jabzy-notification-action.is-following{color:#6b7280!important;border-color:#d1d5db!important;background:#fff!important}
 body.light-theme .jabzy-notifications-list{background:#fff!important}
 </style>
+<style id="jabzy-notifications-final-theme-override">
+/* Final override for legacy notification-card rules that forced white backgrounds. */
+body:not(.light-theme) #notificationsScreen.jabzy-notifications-premium,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-header,
+body:not(.light-theme) #notificationsScreen .jabzy-notification-filters,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-list,
+body:not(.light-theme) #notificationsScreen #notificationsList,
+body:not(.light-theme) #notificationsScreen #notificationsList>.jabzy-notification-day,
+body:not(.light-theme) #notificationsScreen #notificationsList>.jabzy-notification-row,
+body:not(.light-theme) #notificationsScreen #notificationsList>.jabzy-notifications-loading,
+body:not(.light-theme) #notificationsScreen #notificationsList>.jabzy-notifications-empty{
+  background:#121218!important;
+  color:#f4efff!important;
+}
+body:not(.light-theme) #notificationsScreen #notificationsList>.jabzy-notification-row{
+  border:0!important;
+  border-bottom:1px solid #30283a!important;
+  box-shadow:none!important;
+}
+body:not(.light-theme) #notificationsScreen #notificationsList>.jabzy-notification-row.is-unread{
+  background:#211a30!important;
+}
+body:not(.light-theme) #notificationsScreen .jabzy-notification-message,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-empty strong{
+  color:#f4efff!important;
+}
+body:not(.light-theme) #notificationsScreen .jabzy-notification-day,
+body:not(.light-theme) #notificationsScreen .jabzy-notification-time,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-loading,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-empty{
+  color:#aaa0b8!important;
+}
+body.light-theme #notificationsScreen.jabzy-notifications-premium,
+body.light-theme #notificationsScreen .jabzy-notifications-header,
+body.light-theme #notificationsScreen .jabzy-notification-filters,
+body.light-theme #notificationsScreen .jabzy-notifications-list,
+body.light-theme #notificationsScreen #notificationsList,
+body.light-theme #notificationsScreen #notificationsList>.jabzy-notification-day,
+body.light-theme #notificationsScreen #notificationsList>.jabzy-notification-row,
+body.light-theme #notificationsScreen #notificationsList>.jabzy-notifications-loading,
+body.light-theme #notificationsScreen #notificationsList>.jabzy-notifications-empty{
+  background:#f5f2f8!important;
+  color:#292033!important;
+}
+body.light-theme #notificationsScreen #notificationsList>.jabzy-notification-row{
+  border:0!important;
+  border-bottom:1px solid #e7dced!important;
+  box-shadow:none!important;
+}
+body.light-theme #notificationsScreen #notificationsList>.jabzy-notification-row.is-unread{
+  background:#eee8f8!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-message,
+body.light-theme #notificationsScreen .jabzy-notifications-empty strong{
+  color:#292033!important;
+}
+body.light-theme #notificationsScreen .jabzy-notification-day,
+body.light-theme #notificationsScreen .jabzy-notification-time,
+body.light-theme #notificationsScreen .jabzy-notifications-loading,
+body.light-theme #notificationsScreen .jabzy-notifications-empty{
+  color:#756780!important;
+}
+</style>
 </head>
 <body class="jabzy-auth-booting">
 <script>
