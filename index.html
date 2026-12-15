@@ -20188,3 +20188,42 @@ body.jabzy-account-settings-open>.bottom-nav{
   }
 })();
 </script>
+
+
+<style id="jabzy-notifications-dark-theme-fix-20261215">
+/* Keep notification screen dark in dark mode; light mode rules remain unchanged. */
+body:not(.light-theme) #notificationsScreen,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-header,
+body:not(.light-theme) #notificationsScreen .jabzy-notification-filters,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-list,
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notification-day,
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notifications-empty,
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notifications-loading {
+  background:#121218!important;
+  color:#f3f4f6!important;
+}
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-header {
+  border-bottom-color:#2b2934!important;
+}
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-header h2,
+body:not(.light-theme) #notificationsScreen .jabzy-notifications-iconbtn,
+body:not(.light-theme) #notificationsScreen .jabzy-notification-message {
+  color:#f3f4f6!important;
+}
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notification-day,
+body:not(.light-theme) #notificationsScreen .jabzy-notification-time {
+  color:#a1a1aa!important;
+}
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notification-row {
+  background:#121218!important;
+  color:#f3f4f6!important;
+  border-bottom:1px solid #2b2934!important;
+}
+body:not(.light-theme) #notificationsScreen #notificationsList > .jabzy-notification-row.is-unread {
+  background:#241b31!important;
+}
+body:not(.light-theme) #notificationsScreen .jabzy-notification-avatar.is-official {
+  background:#342044!important;
+  color:#d8b4fe!important;
+}
+</style>
