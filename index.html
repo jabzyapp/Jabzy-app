@@ -20285,3 +20285,40 @@ body:not(.light-theme) #notificationsScreen .jabzy-notification-avatar.is-offici
   color:#d8b4fe!important;
 }
 </style>
+
+
+<style id="jabzy-story-editor-viewport-fix-v1">
+/* Story editor must occupy the viewport itself, not participate in page scrolling. */
+#storyUploadModal{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;
+  overflow:hidden!important;overscroll-behavior:none!important;
+  z-index:100001!important;box-sizing:border-box!important;
+}
+#storyUploadModal>#storyEditorStage{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;
+  display:block!important;overflow:hidden!important;
+  transform:none!important;box-sizing:border-box!important;
+  border:0!important;border-radius:0!important;
+}
+#storyUploadModal #storyPreviewImage,
+#storyUploadModal #storyPreviewVideo{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  object-fit:contain!important;object-position:center!important;
+}
+#storyUploadModal #storyEditorTopGradient{position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:20!important}
+#storyUploadModal #storyEditorToolbar{position:absolute!important;right:10px!important;top:50%!important;z-index:21!important}
+#storyUploadModal #storyEditorBottomBar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:22!important}
+#storyUploadModal #storyEditorEmpty{z-index:15!important}
+body.light-theme #storyUploadModal,
+body.light-theme #storyUploadModal>#storyEditorStage{
+  background:#fff!important;color:#30233b!important;
+}
+</style>
