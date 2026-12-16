@@ -20322,3 +20322,38 @@ body.light-theme #storyUploadModal>#storyEditorStage{
   background:#fff!important;color:#30233b!important;
 }
 </style>
+<style id="jabzy-story-scroll-lock-v2">
+/* Prevent touch gestures in the full-screen story composer from scrolling the feed behind it. */
+#storyUploadModal,#storyUploadModal>#storyEditorStage{
+  touch-action:none!important;
+  overscroll-behavior:none!important;
+}
+#storyUploadModal #storyEditorPanel,
+#storyUploadModal #jabzyStickerPickerScreen{
+  touch-action:pan-y!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+</style>
+<script id="jabzy-story-scroll-lock-script-v2">
+(function(){
+  if(window.__jabzyStoryScrollLockV2)return;
+  window.__jabzyStoryScrollLockV2=true;
+  function lockStoryGesture(event){
+    const modal=document.getElementById("storyUploadModal");
+    if(!modal || getComputedStyle(modal).display==="none")return;
+    const allowed=event.target && event.target.closest &&
+      event.target.closest("#storyEditorPanel,#jabzyStickerPickerScreen");
+    if(allowed)return;
+    if(event.cancelable)event.preventDefault();
+  }
+  document.addEventListener("touchmove",lockStoryGesture,{passive:false,capture:true});
+  document.addEventListener("wheel",function(event){
+    const modal=document.getElementById("storyUploadModal");
+    if(modal && getComputedStyle(modal).display!=="none" &&
+       !(event.target && event.target.closest && event.target.closest("#storyEditorPanel,#jabzyStickerPickerScreen"))){
+      event.preventDefault();
+    }
+  },{passive:false,capture:true});
+})();
+</script>
