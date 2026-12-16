@@ -2691,7 +2691,14 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
   <div id="storyEditorStage" style="position:absolute;inset:0;overflow:hidden;background:#090711;">
     <img id="storyPreviewImage" alt="Story preview" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;transition:filter .18s,transform .18s;">
     <video id="storyPreviewVideo" playsinline style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;transition:filter .18s,transform .18s;"></video>
-    <div id="storyEditorEmpty" style="display:none;"></div>
+    <div id="storyEditorEmpty" style="display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;color:#fff;">
+  <div style="width:min(100%,320px);padding:26px 20px;border:1px solid #ffffff22;border-radius:22px;background:#171020eF;box-shadow:0 16px 42px #0008;">
+    <div style="font-size:30px;margin-bottom:10px;">▧</div>
+    <b style="display:block;font-size:16px;margin-bottom:7px;">Photo preview load nahi ho paya</b>
+    <p style="font-size:12px;line-height:1.5;color:#d6cadd;margin:0 0 16px;">Koi doosri photo select karein ya dobara try karein.</p>
+    <button type="button" onclick="document.getElementById('storyMediaFile').click()" style="width:auto;margin:0;padding:10px 18px;border:0;border-radius:22px;background:linear-gradient(90deg,#9333ea,#db2777);color:white;font-weight:700;">Choose Photo Again</button>
+  </div>
+</div>
     <div id="storyEditorTextOverlay" contenteditable="true" spellcheck="false" data-placeholder="Type your text..." style="display:none;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:10;min-width:110px;max-width:78%;text-align:center;color:#fff;font-size:30px;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:auto;touch-action:none;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border-bottom:1px solid #ffffffaa;padding:4px 8px;"></div>
     <div id="storyEditorStickerOverlay" style="position:absolute;inset:0;z-index:9;pointer-events:none;"></div><div id="jabzyStickerDeleteZone" style="display:none;position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;padding:13px 25px;border-radius:30px;background:#e11d48;color:white;font-size:15px;font-weight:800;box-shadow:0 4px 22px #0009;pointer-events:none;">🗑️ Delete</div>
     <div id="storyEditorTopGradient" style="position:absolute;top:0;left:0;right:0;height:112px;z-index:6;display:flex;align-items:flex-start;justify-content:flex-start;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(#0009,transparent);pointer-events:none;">
@@ -14897,12 +14904,12 @@ function previewJabzyStoryMedia(event){
   jabzyStoryEditorObjectUrl=URL.createObjectURL(file);const previewUrl=jabzyStoryEditorObjectUrl;empty.style.display="none";const tools=document.getElementById("storyEditorToolbar");if(tools)tools.style.display="flex";
   const revealPreview=element=>{if(previewToken!==window.jabzyStoryPreviewToken||previewUrl!==jabzyStoryEditorObjectUrl)return;element.style.transition="opacity .18s ease";element.style.display="block";requestAnimationFrame(()=>{if(previewToken===window.jabzyStoryPreviewToken)element.style.opacity="1";});};
   if(file.type.startsWith("image/")){
-    img.onload=()=>revealPreview(img);img.onerror=()=>{if(previewToken===window.jabzyStoryPreviewToken)empty.style.display="flex";};
+    img.onload=()=>{if(previewToken===window.jabzyStoryPreviewToken){empty.style.display="none";revealPreview(img);}};img.onerror=()=>{if(previewToken===window.jabzyStoryPreviewToken){img.style.display="none";empty.style.display="flex";}};
     img.src=previewUrl;
     if(typeof img.decode==="function")img.decode().then(()=>revealPreview(img)).catch(()=>{if(img.complete&&img.naturalWidth)revealPreview(img);});
   }else{
     video.controls=true;video.playsInline=true;video.onloadeddata=()=>{revealPreview(video);if(previewToken===window.jabzyStoryPreviewToken)video.play().catch(()=>{});};
-    video.onerror=()=>{if(previewToken===window.jabzyStoryPreviewToken)empty.style.display="flex";};
+    video.onerror=()=>{if(previewToken===window.jabzyStoryPreviewToken){video.style.display="none";empty.style.display="flex";}};
     video.src=previewUrl;video.load();
   }
   applyJabzyStoryEditorStyle();
