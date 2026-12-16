@@ -20357,3 +20357,29 @@ body.light-theme #storyUploadModal>#storyEditorStage{
   },{passive:false,capture:true});
 })();
 </script>
+<style id="jabzy-story-editor-bottom-actions-v3">
+/* Keep Gallery, audience and Share Story controls visible above the mobile safe area. */
+#storyUploadModal #storyEditorBottomBar{
+  position:fixed!important;
+  left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;height:auto!important;max-height:none!important;
+  box-sizing:border-box!important;
+  padding:34px 12px calc(14px + env(safe-area-inset-bottom))!important;
+  margin:0!important;z-index:100020!important;
+  pointer-events:auto!important;transform:none!important;
+}
+#storyUploadModal #storyEditorBottomBar>div{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;width:100%!important;min-height:44px!important;
+  pointer-events:auto!important;
+}
+#storyUploadModal #storyEditorBottomBar button,
+#storyUploadModal #storyEditorBottomBar select{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  flex-shrink:0!important;pointer-events:auto!important;
+  position:relative!important;z-index:100021!important;
+}
+#storyUploadModal #storyEditorBottomBar #storyUploadStatus{display:none!important}
+</style>
