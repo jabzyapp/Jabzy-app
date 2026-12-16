@@ -14902,14 +14902,27 @@ function previewJabzyStoryMedia(event){
   if(!file.type.startsWith("image/") && !file.type.startsWith("video/")){const modal=document.getElementById("storyUploadModal");if(modal)modal.style.display="none";document.body.style.overflow="";return;}
   const modal=document.getElementById("storyUploadModal");if(modal)modal.style.display="block";document.body.style.overflow="hidden";
   jabzyStoryEditorObjectUrl=URL.createObjectURL(file);const previewUrl=jabzyStoryEditorObjectUrl;empty.style.display="none";const tools=document.getElementById("storyEditorToolbar");if(tools)tools.style.display="flex";
-  const revealPreview=element=>{if(previewToken!==window.jabzyStoryPreviewToken||previewUrl!==jabzyStoryEditorObjectUrl)return;element.style.transition="opacity .18s ease";element.style.display="block";requestAnimationFrame(()=>{if(previewToken===window.jabzyStoryPreviewToken)element.style.opacity="1";});};
+  const revealPreview=element=>{
+    if(previewToken!==window.jabzyStoryPreviewToken||previewUrl!==jabzyStoryEditorObjectUrl)return;
+    empty.style.setProperty("display","none","important");
+    element.style.setProperty("display","block","important");
+    element.style.setProperty("visibility","visible","important");
+    element.style.setProperty("opacity","1","important");
+    element.style.transition="opacity .18s ease";
+  };
+  const showPreviewError=()=>{
+    if(previewToken!==window.jabzyStoryPreviewToken||previewUrl!==jabzyStoryEditorObjectUrl)return;
+    img.style.setProperty("display","none","important");
+    video.style.setProperty("display","none","important");
+    empty.style.setProperty("display","flex","important");
+  };
   if(file.type.startsWith("image/")){
-    img.onload=()=>{if(previewToken===window.jabzyStoryPreviewToken){empty.style.display="none";revealPreview(img);}};img.onerror=()=>{if(previewToken===window.jabzyStoryPreviewToken){img.style.display="none";empty.style.display="flex";}};
+    img.onload=()=>revealPreview(img);img.onerror=showPreviewError;
     img.src=previewUrl;
     if(typeof img.decode==="function")img.decode().then(()=>revealPreview(img)).catch(()=>{if(img.complete&&img.naturalWidth)revealPreview(img);});
   }else{
     video.controls=true;video.playsInline=true;video.onloadeddata=()=>{revealPreview(video);if(previewToken===window.jabzyStoryPreviewToken)video.play().catch(()=>{});};
-    video.onerror=()=>{if(previewToken===window.jabzyStoryPreviewToken){video.style.display="none";empty.style.display="flex";}};
+    video.onerror=showPreviewError;
     video.src=previewUrl;video.load();
   }
   applyJabzyStoryEditorStyle();
