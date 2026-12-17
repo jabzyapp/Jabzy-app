@@ -15293,6 +15293,7 @@ async function openStoryUserProfile(){
   if(!userId){alert("Story user nahi mila. Story dobara open karein.");return;}
   const viewer=document.getElementById("storyViewerModal");
   if(viewer)viewer.style.display="none";
+  setJabzyStoryEditorNavHidden(false);
   document.body.style.overflow="";
   try{
     await openPublicProfile(userId);
@@ -15307,6 +15308,7 @@ async function openJabzyStory(userId,index){
   activeJabzyStory=story;activeJabzyStoryOwner=story.user_id===me.id;
   const storyModal=document.getElementById("storyViewerModal");
   storyModal.style.display="block";
+  setJabzyStoryEditorNavHidden(true);
   if(!storyModal.dataset.profileTapBound){
     storyModal.dataset.profileTapBound="1";
     storyModal.addEventListener("pointerup",function(e){
@@ -15602,7 +15604,7 @@ function closeJabzyStory(){
   const preview=document.getElementById("storyLikedPreview");if(preview){preview.replaceChildren();preview.style.display="none";}
   const progress=document.getElementById("storyProgressBars");if(progress&&progress._storyTimer){clearInterval(progress._storyTimer);progress._storyTimer=null;}
   const media=document.getElementById("storyViewerMedia");media.querySelectorAll("video").forEach(v=>v.pause());media.replaceChildren();
-  document.getElementById("storyViewerModal").style.display="none";document.body.style.overflow="";activeJabzyStory=null;
+  document.getElementById("storyViewerModal").style.display="none";setJabzyStoryEditorNavHidden(false);document.body.style.overflow="";activeJabzyStory=null;
 }
 
 let storyTouchStartY=0;
