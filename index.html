@@ -3004,7 +3004,7 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
 
    <button type="button" onclick="toggleAccountSettings()"
 style="width:auto;float:right;margin:0 0 12px;padding:9px 14px;border-radius:20px;">
-✕ Close
+✕
 </button>
 <div style="clear:both;"></div>
     
@@ -3106,7 +3106,7 @@ style="width:auto;float:right;margin:0 0 12px;padding:9px 14px;border-radius:20p
   </div>
 </div>
 
-<div id="languageModal" style="display:none;position:fixed;inset:0;z-index:100070;background:#080611cc;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;"><div class="appearance-card" style="width:100%;max-width:390px;padding:20px;background:#21152f;border:1px solid #69427f;border-radius:20px;color:white;"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;color:#ff70ae;">🌐 Language / भाषा</h3><button type="button" onclick="closeLanguageSettings()" style="width:auto;margin:0;padding:7px 12px;">✕</button></div><p style="font-size:13px;opacity:.8;">Choose your app language / अपनी ऐप की भाषा चुनें।</p><div class="appearance-choice"><span>🇮🇳 हिंदी</span><button type="button" id="languageHiBtn" onclick="setAppLanguage('hi')">Select</button></div><div class="appearance-choice"><span>🇬🇧 English</span><button type="button" id="languageEnBtn" onclick="setAppLanguage('en')">Select</button></div><p id="languageStatus" style="font-size:12px;margin-bottom:0;">Your choice is saved on this device.</p></div></div>
+<div id="languageModal" style="display:none;position:fixed;inset:0;z-index:100070;background:#080611cc;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;"><div class="appearance-card" style="width:100%;max-width:390px;padding:20px;background:#21152f;border:1px solid #69427f;border-radius:20px;color:white;"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;color:#ff70ae;">🌐 Language / भाषा</h3><button type="button" onclick="closeLanguageSettings()" style="width:auto;margin:0;padding:7px 12px;">✕</button></div><p style="font-size:13px;opacity:.8;">Choose your app language / अपनी ऐप की भाषा चुनें।</p><div class="appearance-choice"><span>🇮🇳 हिंदी <small style="display:inline-block;margin-left:6px;padding:3px 7px;border-radius:10px;background:#efe2fb;color:#6c2bd9;font-size:10px;font-weight:800;">Beta</small></span><button type="button" id="languageHiBtn" onclick="setAppLanguage('hi')">Select</button></div><div class="appearance-choice"><span>🇬🇧 English</span><button type="button" id="languageEnBtn" onclick="setAppLanguage('en')">Select</button></div><p id="languageStatus" style="font-size:12px;margin-bottom:0;">Your choice is saved on this device.</p></div></div>
 
 <div id="appearanceModal">
   <div class="appearance-card">
@@ -4155,8 +4155,8 @@ box-sizing:border-box;
 <div class="bottom-nav">
   <button data-tab="home" data-lang-nav="home" aria-label="Home" onclick="showTab('home')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg></span><span class="nav-label">Home</span></button>
   <button data-tab="reels" data-lang-nav="reels" aria-label="Reels" onclick="showTab('reels')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m10 8 6 4-6 4z"/></svg></span><span class="nav-label">Reels</span></button>
-  <button data-tab="chats" data-lang-nav="chats" aria-label="Chats" onclick="showTab('chats')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span class="nav-label">Chats</span></button>
   <button data-tab="rooms" data-lang-nav="rooms" aria-label="Rooms" onclick="showTab('rooms')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M5 5a10 10 0 0 0 0 14"/><path d="M19 5a10 10 0 0 1 0 14"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="nav-label">Rooms</span></button>
+  <button data-tab="chats" data-lang-nav="chats" aria-label="Chats" onclick="showTab('chats')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span class="nav-label">Chats</span></button>
   <button data-tab="profile" data-lang-nav="profile" aria-label="Profile" onclick="showTab('profile')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span class="nav-label">Profile</span></button>
 </div>
   
@@ -18305,6 +18305,67 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 #profileView .jabzy-profile-topbar .jabzy-profile-share-link{width:36px!important;height:36px!important;min-width:36px!important;margin:0 5px!important;padding:0!important;border:1px solid #80569b!important;border-radius:11px!important;background:#30203f!important;color:#fff!important;font-size:18px!important;}
 body.light-theme #profileView .jabzy-profile-topbar .jabzy-profile-share-link{background:#f1e8f7!important;border-color:#dfcfe8!important;color:#654579!important;}
 </style>
+
+
+<style id="jabzy-reference-design-foundation-20261218">
+:root{--jabzy-purple:#7b2cbf;--jabzy-purple-deep:#6c2bd9;--jabzy-muted:#8e8e93;--jabzy-white:#fff}
+.bottom-nav{display:flex!important;align-items:center!important;justify-content:space-around!important;gap:2px!important;min-height:64px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;border-radius:0!important}
+.bottom-nav button{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:5px 2px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#8e8e93!important;font-size:10px!important;font-weight:600!important;line-height:1.15!important;box-shadow:none!important}
+.bottom-nav .nav-icon{display:flex!important;width:23px!important;height:23px!important;align-items:center!important;justify-content:center!important;color:inherit!important}
+.bottom-nav .nav-icon svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.bottom-nav .nav-label{display:block!important;color:inherit!important;font-size:10px!important}
+.bottom-nav button.active,.bottom-nav button.active .nav-icon,.bottom-nav button.active .nav-label{color:#7b2cbf!important}
+body:not(.light-theme) .bottom-nav{background:#111!important;border-top:1px solid #292929!important}
+body:not(.light-theme) .bottom-nav button{color:#a1a1aa!important}
+body:not(.light-theme) .bottom-nav button.active{color:#a855f7!important}
+body.light-theme:not(.jabzy-reels-active) .bottom-nav{background:#fff!important;border-top:1px solid #eee!important;box-shadow:0 -3px 14px rgba(0,0,0,.045)!important}
+body.light-theme:not(.jabzy-reels-active) .bottom-nav button{color:#292929!important}
+body.light-theme:not(.jabzy-reels-active) .bottom-nav button.active,
+body.light-theme:not(.jabzy-reels-active) .bottom-nav button.active .nav-icon,
+body.light-theme:not(.jabzy-reels-active) .bottom-nav button.active .nav-label{color:#7b2cbf!important}
+body.jabzy-reels-active .bottom-nav{background:#000!important;border-top:1px solid #242424!important;box-shadow:none!important}
+body.jabzy-reels-active .bottom-nav button{color:#fff!important}
+body.jabzy-reels-active .bottom-nav button.active,
+body.jabzy-reels-active .bottom-nav button.active .nav-icon,
+body.jabzy-reels-active .bottom-nav button.active .nav-label{color:#a855f7!important}
+body.jabzy-reels-active .bottom-nav .nav-icon svg{stroke:currentColor!important}
+body.light-theme #homeScreen,body.light-theme #profileScreen,body.light-theme #matchesScreen,body.light-theme #roomsScreen{background:#fff!important;color:#171717!important}
+body.light-theme #homeScreen .discover-heading,body.light-theme #profileScreen h2{color:#6c2bd9!important}
+body.light-theme #homeFeed{background:#fff!important}
+body.light-theme #jabzySavedPostsOverlay{background:#fff!important;color:#171717!important}
+body.light-theme #jabzySavedPostsOverlay article{background:#fff!important;color:#171717!important;border-color:#ece7f0!important;box-shadow:0 2px 12px rgba(0,0,0,.055)!important}
+body.light-theme #jabzySavedPostsOverlay article p{color:#26222a!important}
+body.light-theme #jabzySavedPostsOverlay small{color:#777!important}
+body.light-theme #jabzySavedPostsOverlay button{color:#29232f!important;border-color:#e8e2ec!important;background:#f6f3f8!important}
+body.light-theme #jabzySavedPostsOverlay>div:first-child strong{color:#171717!important}
+#accountSettingsPanel>button:first-child{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;font-size:0!important}
+#accountSettingsPanel>button:first-child::after{content:"×";font-size:23px;font-weight:400;line-height:1}
+.jabzy-profile-actions{gap:8px!important}
+.jabzy-profile-actions button{background:#f0edf3!important;color:#29232f!important;border:1px solid #e7e1eb!important;box-shadow:none!important}
+body:not(.light-theme) .jabzy-profile-actions button{background:#29252f!important;color:#fff!important;border-color:#3b3444!important}
+.jabzy-profile-actions #adminButton{display:none!important}
+#homeFeed>article,#homeFeed>.jabzy-post-card{margin-bottom:12px!important;border-radius:14px!important;overflow:hidden}
+#homeFeed img,#homeFeed video{max-width:100%;display:block}
+</style>
+<script id="jabzy-reference-design-safe-enhancements-20261218">
+(function(){
+  function apply(){
+    const admin=document.getElementById("adminButton"),drawer=document.getElementById("accountSettingsPanel");
+    if(admin&&drawer&&admin.parentElement!==drawer){admin.style.display="";admin.style.width="100%";admin.style.margin="8px 0";admin.textContent="👑 Admin Dashboard";drawer.insertBefore(admin,drawer.lastElementChild);}
+    const profile=document.querySelector(".jabzy-profile-summary");
+    const name=document.getElementById("viewUsername");
+    if(profile&&name&&!document.getElementById("viewHandle")){
+      const handle=document.createElement("p");handle.id="viewHandle";handle.className="jabzy-profile-handle";handle.style.cssText="margin:2px 0 5px;font-size:12px;color:#8e8e93";
+      profile.insertBefore(handle,name.nextSibling);
+    }
+    const handle=document.getElementById("viewHandle");
+    if(handle&&window.me&&me.username)handle.textContent="@"+String(me.username).replace(/^@/,"");
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
+  const profile=document.getElementById("profileScreen");
+  if(profile&&window.MutationObserver)new MutationObserver(apply).observe(profile,{subtree:true,childList:true});
+})();
+</script>
 
 </body>
   </html>
