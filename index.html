@@ -6242,7 +6242,7 @@ async function loadHomePosts(targetPostId=null){
       else{const body=document.createElement("p");body.textContent=post.content;body.className="jabzy-post-caption";body.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.5;margin:8px 0 12px;";card.appendChild(body);}
     }else if(post.content){const body=document.createElement("p");body.textContent=post.content;body.className="jabzy-post-caption";body.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.5;margin:8px 0 12px;";card.appendChild(body);}
     if(post.media_url){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const media=document.createElement(post.media_type==="video"?"video":"img");media.src=mediaUrl;
+      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const media=document.createElement(post.media_type==="video"?"video":"img");media.className="jabzy-saved-post-media";media.src=mediaUrl;
       media.style.cssText="display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:14px;background:#100b1c;margin:8px 0 12px;";
       if(post.media_type==="video"){media.controls=true;media.playsInline=true;}
       else media.alt="JABZY post image";
@@ -6560,7 +6560,7 @@ async function openSavedPosts(){
   close.onclick=()=>overlay.remove();
   const heading=document.createElement("strong");heading.textContent="🔖 Saved Posts";heading.style.cssText="font-size:20px;font-weight:850;";
   top.append(close,heading);overlay.appendChild(top);
-  const list=document.createElement("div");list.style.cssText="max-width:620px;margin:0 auto;";
+  const list=document.createElement("div");list.className="jabzy-saved-posts-grid";list.style.cssText="max-width:620px;margin:0 auto;";
   const loading=document.createElement("p");loading.textContent="Loading saved posts...";loading.style.cssText="text-align:center;color:#bba9ca;padding:28px 8px;";
   list.appendChild(loading);overlay.appendChild(list);document.body.appendChild(overlay);
   const {data:rows,error}=await db.from("saved_posts").select("post_id,created_at").eq("user_id",me.id).order("created_at",{ascending:false});
@@ -6577,7 +6577,7 @@ async function openSavedPosts(){
   ids.forEach(async id=>{
     const post=postMap.get(String(id));if(!post)return;
     const profile=profileMap.get(post.user_id)||{};
-    const card=document.createElement("article");card.style.cssText="padding:13px;margin:0 0 13px;border:1px solid #49315d;border-radius:15px;background:#21152f;";
+    const card=document.createElement("article");card.className="jabzy-saved-post-card";card.style.cssText="padding:13px;margin:0 0 13px;border:1px solid #49315d;border-radius:15px;background:#21152f;";
     const header=document.createElement("div");header.style.cssText="display:flex;align-items:center;gap:9px;margin-bottom:10px;";
     const name=document.createElement("strong");name.textContent=profile.username||"JABZY User";name.style.cssText="font-size:13px;flex:1;";
     const unsave=document.createElement("button");unsave.type="button";unsave.textContent="🔖";unsave.title="Unsave post";unsave.style.cssText="width:36px;height:36px;margin:0;padding:0;border:0;background:transparent;color:white;font-size:23px;";
@@ -15798,7 +15798,7 @@ let storyTouchStartY=0;
 })();
 
 const JABZY_TRANSLATIONS = {
-"Welcome Back 👋":"वापसी पर स्वागत है 👋","Forgot Password?":"पासवर्ड भूल गए?","Login":"लॉगिन","Create New Account":"नया अकाउंट बनाएँ","← Back":"← वापस","Create Your JABZY Account ❤️":"अपना JABZY अकाउंट बनाएँ ❤️","Step 1 – Account Details":"चरण 1 – अकाउंट की जानकारी","Next →":"आगे →","Already have an account? Login":"पहले से अकाउंट है? लॉगिन करें","Step 2 – Complete Your Profile":"चरण 2 – अपनी प्रोफ़ाइल पूरी करें","I agree to the JABZY Privacy Notice.":"मैं JABZY की गोपनीयता सूचना से सहमत हूँ।","Create Account":"अकाउंट बनाएँ","Set New Password 🔐":"नया पासवर्ड सेट करें 🔐","Update Password":"पासवर्ड अपडेट करें","Discover ✨":"खोजें ✨","✕ Skip":"✕ छोड़ें","💬 Message":"💬 मैसेज","Your Name":"आपका नाम","✏️ Edit Profile":"✏️ प्रोफ़ाइल एडिट करें","Edit Profile ✏️":"प्रोफ़ाइल एडिट करें ✏️","Upload Photo":"फोटो अपलोड करें","Save Profile":"प्रोफ़ाइल सेव करें","Cancel":"रद्द करें","No blocked users.":"कोई ब्लॉक किया हुआ यूज़र नहीं है।","🔒 Privacy":"🔒 गोपनीयता","🔔 Notifications":"🔔 नोटिफिकेशन","🔑 Security":"🔑 सुरक्षा","📱 Account Information":"📱 अकाउंट की जानकारी","🌐 Language":"🌐 भाषा","🎨 Appearance":"🎨 दिखावट","🗑️ Delete Account":"🗑️ अकाउंट हटाएँ","📜 Privacy Policy":"📜 गोपनीयता नीति","📄 Terms & Conditions":"📄 नियम और शर्तें","ℹ️ About App":"ℹ️ ऐप के बारे में","💬 Feedback":"💬 सुझाव","❓ Help & Support":"❓ मदद और सपोर्ट","🌙 Dark Mode":"🌙 डार्क मोड","☀️ Light Mode":"☀️ लाइट मोड","Select":"चुनें","Privacy Policy":"गोपनीयता नीति","Terms & Conditions":"नियम और शर्तें","JABZY Admin":"JABZY एडमिन","Control Center · Manage your community":"कंट्रोल सेंटर · अपनी कम्युनिटी मैनेज करें","Reports":"रिपोर्ट","All Users":"सभी यूज़र","All Chats":"सभी चैट","Ads Manager":"विज्ञापन मैनेजर","Feedback & Help":"सुझाव और मदद","🚩 User Reports":"🚩 यूज़र रिपोर्ट","Loading...":"लोड हो रहा है...","📢 JABZY Ads Manager":"📢 JABZY विज्ञापन मैनेजर","📊 Ads Overview":"📊 विज्ञापन की जानकारी","Total Ads":"कुल विज्ञापन","Active Ads":"चालू विज्ञापन","Clicks":"क्लिक","＋ Create New Ad":"＋ नया विज्ञापन बनाएँ","Banner Ad":"बैनर विज्ञापन","Sponsored Post":"प्रायोजित पोस्ट","Video Ad":"वीडियो विज्ञापन","Home":"होम","Reels":"रील्स","Rooms":"रूम्स","＋ Save Ad":"＋ विज्ञापन सेव करें","📋 Manage Advertisements":"📋 विज्ञापन मैनेज करें","No advertisements yet.":"अभी कोई विज्ञापन नहीं है।","← Back to Profile":"← प्रोफ़ाइल पर वापस","Logout 🚪":"लॉगआउट 🚪","User":"यूज़र","People Who Liked You ❤️":"जिन्हें आपकी प्रोफ़ाइल पसंद आई ❤️","Loading likes...":"लाइक्स लोड हो रहे हैं...","Loading your friends...":"आपके दोस्त लोड हो रहे हैं...","Loading connections...":"कनेक्शन लोड हो रहे हैं...","Loading chats...":"चैट लोड हो रही हैं...","Loading requests...":"रिक्वेस्ट लोड हो रही हैं...","🔍 Search in Chat":"🔍 चैट में खोजें","🖼️ Media, Links & Photos":"🖼️ मीडिया, लिंक और फोटो","🔕 Mute Notifications":"🔕 नोटिफिकेशन म्यूट करें","🚫 Block User":"🚫 यूज़र को ब्लॉक करें","🚩 Report User":"🚩 यूज़र की रिपोर्ट करें","🗑️ Clear All Chats":"🗑️ सभी चैट हटाएँ","👑 JABZY ROOMS":"👑 JABZY रूम्स","🔥 Live Rooms":"🔥 लाइव रूम्स","No live rooms yet.":"अभी कोई लाइव रूम नहीं है।","🔒 My Private Rooms":"🔒 मेरे प्राइवेट रूम्स","🔑 Join Private Room":"🔑 प्राइवेट रूम में जुड़ें","JABZY Room":"JABZY रूम","👥 Listeners":"👥 सुनने वाले","No listeners yet.":"अभी कोई सुनने वाला नहीं है।","👥 All Members (":"👥 सभी सदस्य (","No members yet.":"अभी कोई सदस्य नहीं है।","💬 Room Chat":"💬 रूम चैट","Welcome to JABZY Room!":"JABZY रूम में आपका स्वागत है!","🔔 Notifications":"🔔 नोटिफिकेशन","No notifications yet.":"अभी कोई नोटिफिकेशन नहीं है।","Friends":"दोस्त","Chats":"चैट","Profile":"प्रोफ़ाइल","Create JABZY Room 🎙️":"JABZY रूम बनाएँ 🎙️","Category":"श्रेणी","🎮 Gaming":"🎮 गेमिंग","💬 Social":"💬 सोशल","Room Type":"रूम का प्रकार","🌍 Public":"🌍 पब्लिक","🔒 Private":"🔒 प्राइवेट","Close":"बंद करें","Your choice is saved on this device.":"आपकी पसंद इस डिवाइस में सेव रहती है।","JABZY ka look apni pasand se chunein.":"JABZY का लुक अपनी पसंद से चुनें।","Choose your app language / अपनी ऐप की भाषा चुनें।":"अपनी ऐप की भाषा चुनें।"};
+"Welcome Back 👋":"वापसी पर स्वागत है 👋","Forgot Password?":"पासवर्ड भूल गए?","Login":"लॉगिन","Create New Account":"नया अकाउंट बनाएँ","← Back":"← वापस","Create Your JABZY Account ❤️":"अपना JABZY अकाउंट बनाएँ ❤️","Step 1 – Account Details":"चरण 1 – अकाउंट की जानकारी","Next →":"आगे →","Already have an account? Login":"पहले से अकाउंट है? लॉगिन करें","Step 2 – Complete Your Profile":"चरण 2 – अपनी प्रोफ़ाइल पूरी करें","I agree to the JABZY Privacy Notice.":"मैं JABZY की गोपनीयता सूचना से सहमत हूँ।","Create Account":"अकाउंट बनाएँ","Set New Password 🔐":"नया पासवर्ड सेट करें 🔐","Update Password":"पासवर्ड अपडेट करें","Discover ✨":"खोजें ✨","✕ Skip":"✕ छोड़ें","💬 Message":"💬 मैसेज","Your Name":"आपका नाम","✏️ Edit Profile":"✏️ प्रोफ़ाइल एडिट करें","Edit Profile ✏️":"प्रोफ़ाइल एडिट करें ✏️","Upload Photo":"फोटो अपलोड करें","Save Profile":"प्रोफ़ाइल सेव करें","Cancel":"रद्द करें","No blocked users.":"कोई ब्लॉक किया हुआ यूज़र नहीं है।","🔒 Privacy":"🔒 गोपनीयता","🔔 Notifications":"🔔 नोटिफिकेशन","🔑 Security":"🔑 सुरक्षा","📱 Account Information":"📱 अकाउंट की जानकारी","🌐 Language":"🌐 भाषा","🎨 Appearance":"🎨 दिखावट","🗑️ Delete Account":"🗑️ अकाउंट हटाएँ","📜 Privacy Policy":"📜 गोपनीयता नीति","📄 Terms & Conditions":"📄 नियम और शर्तें","ℹ️ About App":"ℹ️ ऐप के बारे में","💬 Feedback":"💬 सुझाव","❓ Help & Support":"❓ मदद और सपोर्ट","🌙 Dark Mode":"🌙 डार्क मोड","☀️ Light Mode":"☀️ लाइट मोड","Select":"चुनें","Privacy Policy":"गोपनीयता नीति","Terms & Conditions":"नियम और शर्तें","JABZY Admin":"JABZY एडमिन","Control Center · Manage your community":"कंट्रोल सेंटर · अपनी कम्युनिटी मैनेज करें","Reports":"रिपोर्ट","All Users":"सभी यूज़र","All Chats":"सभी चैट","Ads Manager":"विज्ञापन मैनेजर","Feedback & Help":"सुझाव और मदद","🚩 User Reports":"🚩 यूज़र रिपोर्ट","Loading...":"लोड हो रहा है...","📢 JABZY Ads Manager":"📢 JABZY विज्ञापन मैनेजर","📊 Ads Overview":"📊 विज्ञापन की जानकारी","Total Ads":"कुल विज्ञापन","Active Ads":"चालू विज्ञापन","Clicks":"क्लिक","＋ Create New Ad":"＋ नया विज्ञापन बनाएँ","Banner Ad":"बैनर विज्ञापन","Sponsored Post":"प्रायोजित पोस्ट","Video Ad":"वीडियो विज्ञापन","Home":"होम","Reels":"रील्स","Rooms":"रूम्स","＋ Save Ad":"＋ विज्ञापन सेव करें","📋 Manage Advertisements":"📋 विज्ञापन मैनेज करें","No advertisements yet.":"अभी कोई विज्ञापन नहीं है।","← Back to Profile":"← प्रोफ़ाइल पर वापस","Logout 🚪":"लॉगआउट 🚪","User":"यूज़र","People Who Liked You ❤️":"जिन्हें आपकी प्रोफ़ाइल पसंद आई ❤️","Loading likes...":"लाइक्स लोड हो रहे हैं...","Loading your friends...":"आपके दोस्त लोड हो रहे हैं...","Loading connections...":"कनेक्शन लोड हो रहे हैं...","Loading chats...":"चैट लोड हो रही हैं...","Loading requests...":"रिक्वेस्ट लोड हो रही हैं...","🔍 Search in Chat":"🔍 चैट में खोजें","🖼️ Media, Links & Photos":"🖼️ मीडिया, लिंक और फोटो","🔕 Mute Notifications":"🔕 नोटिफिकेशन म्यूट करें","🚫 Block User":"🚫 यूज़र को ब्लॉक करें","🚩 Report User":"🚩 यूज़र की रिपोर्ट करें","🗑️ Clear All Chats":"🗑️ सभी चैट हटाएँ","👑 JABZY ROOMS":"👑 JABZY रूम्स","🔥 Live Rooms":"🔥 लाइव रूम्स","No live rooms yet.":"अभी कोई लाइव रूम नहीं है।","🔒 My Private Rooms":"🔒 मेरे प्राइवेट रूम्स","🔑 Join Private Room":"🔑 प्राइवेट रूम में जुड़ें","JABZY Room":"JABZY रूम","👥 Listeners":"👥 सुनने वाले","No listeners yet.":"अभी कोई सुनने वाला नहीं है।","👥 All Members (":"👥 सभी सदस्य (","No members yet.":"अभी कोई सदस्य नहीं है।","💬 Room Chat":"💬 रूम चैट","Welcome to JABZY Room!":"JABZY रूम में आपका स्वागत है!","🔔 Notifications":"🔔 नोटिफिकेशन","No notifications yet.":"अभी कोई नोटिफिकेशन नहीं है।","Friends":"दोस्त","Chats":"चैट","Profile":"प्रोफ़ाइल","Create JABZY Room 🎙️":"JABZY रूम बनाएँ 🎙️","Category":"श्रेणी","🎮 Gaming":"🎮 गेमिंग","💬 Social":"💬 सोशल","Room Type":"रूम का प्रकार","🌍 Public":"🌍 पब्लिक","🔒 Private":"🔒 प्राइवेट","Close":"बंद करें","Your choice is saved on this device.":"आपकी पसंद इस डिवाइस में सेव रहती है।","JABZY ka look apni pasand se chunein.":"JABZY का लुक अपनी पसंद से चुनें।","Choose your app language / अपनी ऐप की भाषा चुनें।":"अपनी ऐप की भाषा चुनें।","For You":"आपके लिए","What's on your mind?":"आपके मन में क्या है?","Write a caption…":"कैप्शन लिखें…","Write a caption...":"कैप्शन लिखें…","Like":"पसंद करें","Comment":"टिप्पणी","Share":"शेयर करें","Save":"सेव करें","Saved":"सेव किया गया","Unsave post":"सेव हटाएँ","Saved Posts":"सेव की गई पोस्ट","Loading saved posts...":"सेव की गई पोस्ट लोड हो रही हैं…","No saved posts yet":"अभी कोई पोस्ट सेव नहीं है","No saved posts yet.":"अभी कोई पोस्ट सेव नहीं है।","Create Reel":"रील बनाएँ","New Reel":"नई रील","Edit Cover":"कवर बदलें","Follow":"फ़ॉलो करें","Message":"मैसेज","Search":"खोजें","Notifications":"नोटिफ़िकेशन","See all":"सभी देखें","View all":"सभी देखें","Done":"हो गया","Continue":"जारी रखें","Create":"बनाएँ","Post":"पोस्ट","Photo":"फ़ोटो","Video":"वीडियो","Public":"सार्वजनिक","Friends only":"केवल दोस्त","Close Friends":"करीबी दोस्त","Try Again":"फिर कोशिश करें","No Reels yet":"अभी कोई रील नहीं है" };
 let languageObserver=null;
 const languageTextNodes=new WeakMap();
 function translateJabzyElement(root,lang){
@@ -21021,4 +21021,51 @@ body.light-theme #jabzySavedPostsOverlay article small{color:#796b84!important}
 #profileScreen .jabzy-profile-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
 #profileScreen .jabzy-profile-actions button{min-width:0!important;width:100%!important;margin:0!important;border-radius:12px!important}
 #profileScreen .jabzy-profile-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+</style>
+
+<style id="jabzy-saved-posts-grid-final">
+/* Saved Posts compact 3-column media grid; database actions and post data remain unchanged. */
+#jabzySavedPostsOverlay .jabzy-saved-posts-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:5px!important;align-items:start!important;
+}
+#jabzySavedPostsOverlay .jabzy-saved-post-card{
+ position:relative!important;display:block!important;min-width:0!important;
+ aspect-ratio:1/1!important;overflow:hidden!important;padding:0!important;margin:0!important;
+ border-radius:9px!important;background:#1b1523!important;
+}
+#jabzySavedPostsOverlay .jabzy-saved-post-card>div:first-child{
+ position:absolute!important;inset:5px 5px auto!important;z-index:3!important;
+ display:flex!important;justify-content:flex-end!important;margin:0!important;
+}
+#jabzySavedPostsOverlay .jabzy-saved-post-card>div:first-child strong{display:none!important}
+#jabzySavedPostsOverlay .jabzy-saved-post-card>div:first-child button{
+ width:29px!important;height:29px!important;border-radius:50%!important;
+ background:rgba(12,8,18,.72)!important;color:#fff!important;font-size:17px!important;
+}
+#jabzySavedPostsOverlay .jabzy-saved-post-media{
+ display:block!important;width:100%!important;height:100%!important;max-height:none!important;
+ aspect-ratio:1/1!important;object-fit:cover!important;border-radius:0!important;
+ background:#100b1c!important;
+}
+#jabzySavedPostsOverlay .jabzy-saved-post-card>p{
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;
+ display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;
+ overflow:hidden!important;margin:0!important;padding:22px 7px 7px!important;
+ color:#fff!important;font-size:10px!important;line-height:1.3!important;
+ background:linear-gradient(transparent,rgba(0,0,0,.82))!important;
+}
+#jabzySavedPostsOverlay .jabzy-saved-post-card>small{display:none!important}
+#jabzySavedPostsOverlay .jabzy-saved-post-card:not(:has(.jabzy-saved-post-media)){
+ display:flex!important;align-items:flex-end!important;
+ background:linear-gradient(145deg,#6c2bd9,#332044)!important;
+}
+#jabzySavedPostsOverlay .jabzy-saved-post-card:not(:has(.jabzy-saved-post-media))>p{
+ position:static!important;display:-webkit-box!important;padding:12px!important;
+ background:transparent!important;font-size:11px!important;
+}
+@media(min-width:600px){
+ #jabzySavedPostsOverlay .jabzy-saved-posts-grid{gap:9px!important}
+ #jabzySavedPostsOverlay .jabzy-saved-post-card{border-radius:12px!important}
+}
 </style>
