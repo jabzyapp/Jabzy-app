@@ -20648,3 +20648,24 @@ body.light-theme #storyEditorBottomBar.jabzy-story-actions-root #storyUploadBtn:
   #storyEditorBottomBar.jabzy-story-actions-root button[onclick*="storyMediaFile"]{padding:8px 10px!important}
 }
 </style>
+
+
+<style id="jabzy-story-editor-preview-centering-fix-v1">
+/* Keep the media element centered inside an evenly inset preview frame. */
+#storyUploadModal #storyPreviewImage,
+#storyUploadModal #storyPreviewVideo{
+  position:absolute!important;
+  inset:calc(58px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom)) 16px!important;
+  width:auto!important;height:auto!important;
+  min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;
+  box-sizing:border-box!important;
+  object-fit:contain!important;object-position:50% 50%!important;
+  border-radius:18px!important;
+  background:#111!important;
+}
+body.light-theme #storyUploadModal #storyPreviewImage,
+body.light-theme #storyUploadModal #storyPreviewVideo{
+  background:#f3f1f5!important;
+}
+</style>
