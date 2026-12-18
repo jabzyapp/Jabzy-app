@@ -14922,7 +14922,7 @@ function resetJabzyStoryEditor(){
 }
 function applyJabzyStoryEditorStyle(){
   const filter= [jabzyStoryEditorFilter,"brightness("+jabzyStoryEditorBrightness+"%)","contrast("+jabzyStoryEditorContrast+"%)","saturate("+jabzyStoryEditorSaturation+"%)"].filter(x=>x && x!=="none").join(" ");
-  ["storyPreviewImage","storyPreviewVideo"].forEach(id=>{const el=document.getElementById(id);el.style.filter=filter||"none";el.style.transform="rotate("+jabzyStoryEditorRotation+"deg)";el.style.objectFit=jabzyStoryEditorFit;});
+  ["storyPreviewImage","storyPreviewVideo"].forEach(id=>{const el=document.getElementById(id);el.style.filter=filter||"none";el.style.setProperty("transform","rotate("+jabzyStoryEditorRotation+"deg)","important");el.style.objectFit=jabzyStoryEditorFit;});
 }
 function setJabzyStoryEditorNavHidden(hidden){
   document.querySelectorAll(".bottom-nav").forEach(nav=>{
@@ -14970,9 +14970,12 @@ function previewJabzyStoryMedia(event){
     if(previewToken!==window.jabzyStoryPreviewToken)return;
     if(empty)empty.style.setProperty("display","none","important");
     element.style.setProperty("position","absolute","important");
-    element.style.setProperty("inset","0","important");
-    element.style.setProperty("width","100%","important");
-    element.style.setProperty("height","100%","important");
+    element.style.setProperty("inset","calc(58px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom)) 16px","important");
+    element.style.setProperty("width","auto","important");
+    element.style.setProperty("height","auto","important");
+    element.style.setProperty("object-fit","contain","important");
+    element.style.setProperty("object-position","50% 50%","important");
+    element.style.setProperty("border-radius","18px","important");
     element.style.setProperty("display","block","important");
     element.style.setProperty("visibility","visible","important");
     element.style.setProperty("opacity","1","important");
@@ -20667,5 +20670,14 @@ body.light-theme #storyEditorBottomBar.jabzy-story-actions-root #storyUploadBtn:
 body.light-theme #storyUploadModal #storyPreviewImage,
 body.light-theme #storyUploadModal #storyPreviewVideo{
   background:#f3f1f5!important;
+}
+</style>
+
+
+<style id="jabzy-story-editor-remove-horizontal-shift-v1">
+/* The old translateX(-50%) shifted the full-width preview halfway off-screen. */
+#storyUploadModal #storyPreviewImage,
+#storyUploadModal #storyPreviewVideo{
+  transform:none!important;
 }
 </style>
