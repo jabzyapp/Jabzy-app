@@ -15456,6 +15456,13 @@ function closeStoryOwnerPanel(){
       const preview=document.getElementById("storyLikedPreview");
       if(activeJabzyStoryOwner && preview && preview.childElementCount)preview.style.display="flex";
       document.getElementById("storyOwnerSwipeHint").style.display=activeJabzyStoryOwner?"block":"none";
+      if(activeJabzyStory){
+        const progress=document.getElementById("storyProgressBars");
+        if(progress)progress._storyPaused=false;
+        const media=document.getElementById("storyViewerMedia");
+        const video=media?.querySelector("video");
+        if(video)video.play().catch(()=>{});
+      }
     }
   },360);
 }
@@ -15492,6 +15499,11 @@ async function openStoryOwnerPanel(mode="viewers",showPanel=true){
   const storyId=activeJabzyStory.id;
   const panel=document.getElementById("storyOwnerPanel");
   if(showPanel){
+    const progress=document.getElementById("storyProgressBars");
+    if(progress)progress._storyPaused=true;
+    const storyMedia=document.getElementById("storyViewerMedia");
+    const storyVideo=storyMedia?.querySelector("video");
+    if(storyVideo)storyVideo.pause();
     panel.dataset.closing="";
     panel.style.display="block";
     panel.style.visibility="visible";
