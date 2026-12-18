@@ -20681,3 +20681,23 @@ body.light-theme #storyUploadModal #storyPreviewVideo{
   transform:none!important;
 }
 </style>
+
+
+<style id="jabzy-story-editor-preview-left-offset-fix-v2">
+/* Correct the preview frame's left anchoring; retain JS-controlled rotation. */
+#storyUploadModal #storyPreviewImage,
+#storyUploadModal #storyPreviewVideo{
+  left:16px!important;
+  right:auto!important;
+  top:calc(58px + env(safe-area-inset-top))!important;
+  bottom:auto!important;
+  width:calc(100% - 32px)!important;
+  height:calc(100% - 166px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  max-width:none!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform-origin:center center!important;
+}
+</style>
