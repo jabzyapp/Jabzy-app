@@ -21069,3 +21069,54 @@ body.light-theme #jabzySavedPostsOverlay article small{color:#796b84!important}
  #jabzySavedPostsOverlay .jabzy-saved-post-card{border-radius:12px!important}
 }
 </style>
+
+<style id="jabzy-account-settings-polish-v1">
+/* Account settings presentation only. Existing settings actions and handlers are untouched. */
+#accountSettingsPanel{
+ position:relative!important;box-sizing:border-box!important;
+ padding:48px 12px 14px!important;margin:12px 0 0!important;
+ border:1px solid rgba(123,44,191,.22)!important;border-radius:18px!important;
+ background:#fff!important;box-shadow:0 8px 26px rgba(24,16,40,.08)!important;
+}
+#accountSettingsPanel>button:first-child{
+ position:absolute!important;top:9px!important;right:10px!important;float:none!important;
+ width:34px!important;height:34px!important;min-width:34px!important;
+ display:grid!important;place-items:center!important;padding:0!important;margin:0!important;
+ border:1px solid rgba(108,43,217,.22)!important;border-radius:11px!important;
+ background:rgba(108,43,217,.07)!important;color:#6C2BD9!important;font-size:17px!important;
+}
+#accountSettingsPanel>button:not(:first-child){
+ width:100%!important;min-height:46px!important;display:flex!important;
+ align-items:center!important;justify-content:flex-start!important;gap:10px!important;
+ box-sizing:border-box!important;margin:0 0 7px!important;padding:11px 13px!important;
+ border:1px solid #ece8f2!important;border-radius:12px!important;
+ background:#fff!important;color:#24212b!important;text-align:left!important;
+ font-size:13px!important;font-weight:650!important;line-height:1.35!important;
+ box-shadow:none!important;
+}
+#accountSettingsPanel>button:not(:first-child):active{background:#f5f0ff!important;border-color:#cdb5f4!important}
+#accountSettingsPanel #blockedUsersPanel{margin:0 0 8px!important;background:#f7f5fa!important;color:#393442!important}
+body:not(.light-theme) #accountSettingsPanel{
+ border-color:rgba(123,44,191,.36)!important;background:#17141e!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.22)!important;
+}
+body:not(.light-theme) #accountSettingsPanel>button:first-child{
+ border-color:#49345d!important;background:#282033!important;color:#d8b4fe!important;
+}
+body:not(.light-theme) #accountSettingsPanel>button:not(:first-child){
+ border-color:#302a3a!important;background:#211c2a!important;color:#f4effa!important;
+}
+body:not(.light-theme) #accountSettingsPanel>button:not(:first-child):active{background:#30213f!important;border-color:#6C2BD9!important}
+body:not(.light-theme) #accountSettingsPanel #blockedUsersPanel{background:#211c2a!important;color:#e8e0ef!important}
+#accountSettingsPanel>button:not(:first-child):focus-visible{
+ outline:2px solid #7B2CBF!important;outline-offset:2px!important;
+}
+@media(min-width:520px){
+ #accountSettingsPanel{padding:52px 16px 16px!important}
+ #accountSettingsPanel>button:not(:first-child){min-height:48px!important}
+}
+/* Pure-black media canvas for the full-screen Reels viewer. */
+#reelsScreen,.jabzy-reels-feed,.jabzy-reel-card,.jabzy-reel-video{
+ background-color:#000!important;
+}
+</style>
