@@ -18367,6 +18367,97 @@ body:not(.light-theme) .jabzy-profile-actions button{background:#29252f!importan
 })();
 </script>
 
+
+<style id="jabzy-reference-polish-phase2">
+/* Saved posts follow the selected app theme; media remains edge-to-edge within clean cards. */
+#jabzySavedPostsOverlay{background:#fff!important;color:#171717!important;padding:calc(14px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))!important}
+#jabzySavedPostsOverlay article{background:#fff!important;color:#171717!important;border:1px solid #eee!important;border-radius:14px!important;box-shadow:0 2px 12px rgba(0,0,0,.045)!important}
+#jabzySavedPostsOverlay article strong{color:#171717!important}
+#jabzySavedPostsOverlay article p{color:#26222a!important}
+#jabzySavedPostsOverlay article small{color:#8e8e93!important}
+#jabzySavedPostsOverlay article button{color:#6c2bd9!important}
+#jabzySavedPostsOverlay article img,#jabzySavedPostsOverlay article video{background:#f5f5f5!important;border-radius:10px!important}
+#jabzySavedPostsOverlay>div:first-child strong{color:#171717!important}
+#jabzySavedPostsOverlay>div:first-child button{background:#f4f0f7!important;color:#171717!important;border:1px solid #e8e1ed!important}
+/* Compact, consistent chat/request pills. */
+#jabzyChatTabs,#requestTypeTabs,.jabzy-friend-requests-tabs{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:4px 0 10px!important}
+#jabzyChatTabs button,#requestTypeTabs button,.jabzy-friend-requests-tabs button{flex:1 0 auto!important;border:0!important;border-radius:999px!important;padding:9px 15px!important;background:#f0edf3!important;color:#5f5865!important;font-size:12px!important;font-weight:700!important}
+#jabzyChatTabs button.active,#requestTypeTabs button.active,.jabzy-friend-requests-tabs button.active{background:#7b2cbf!important;color:#fff!important}
+body:not(.light-theme) #jabzyChatTabs button,body:not(.light-theme) #requestTypeTabs button,body:not(.light-theme) .jabzy-friend-requests-tabs button{background:#29242f!important;color:#ddd!important}
+body:not(.light-theme) #jabzyChatTabs button.active,body:not(.light-theme) #requestTypeTabs button.active,body:not(.light-theme) .jabzy-friend-requests-tabs button.active{background:#7b2cbf!important;color:#fff!important}
+/* Profile header and actions: Instagram-like compact hierarchy. */
+.jabzy-profile-summary h3{margin-bottom:2px!important}
+.jabzy-profile-summary #viewHandle{margin:1px 0 6px!important;color:#8e8e93!important;font-size:12px!important}
+.jabzy-profile-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+.jabzy-profile-actions>button{min-height:40px!important;border-radius:999px!important;font-size:12px!important;font-weight:700!important}
+#profileView .jabzy-profile-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#profileView .jabzy-profile-tabs button:nth-child(4){display:none!important}
+/* Rooms: retain existing room flows while giving the entry point a strong purple hero. */
+#jabzyRoomsHero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 16px;padding:18px 15px;border-radius:18px;background:linear-gradient(125deg,#6c2bd9,#7b2cbf 58%,#a34ce0);color:#fff;box-shadow:0 8px 22px rgba(108,43,217,.2)}
+#jabzyRoomsHero .hero-copy{min-width:0}
+#jabzyRoomsHero strong{display:block;font-size:16px;font-weight:850;line-height:1.25}
+#jabzyRoomsHero small{display:block;margin-top:5px;color:#f1e7ff;font-size:11px}
+#jabzyRoomsHero button{flex:0 0 auto;width:auto;margin:0;padding:10px 14px;border:0;border-radius:999px;background:#fff;color:#6c2bd9;font-size:11px;font-weight:800}
+body.light-theme #roomsScreen{background:#fff!important;color:#171717!important}
+body.light-theme #roomsScreen #activeRoomsList>*,body.light-theme #roomsScreen #communityGroupsList>*{color:#24202a}
+body.light-theme #roomsScreen #jabzyRoomsHeader h2{color:#171717!important}
+/* App-style video chrome: native browser control bars are suppressed only in feed/saved cards. */
+.jabzy-video-shell{position:relative;display:block;width:100%;overflow:hidden;border-radius:12px;background:#080808}
+.jabzy-video-shell>video{display:block;width:100%;max-width:100%;height:auto;max-height:520px;object-fit:contain;background:#080808}
+.jabzy-video-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border:1px solid #ffffff55;border-radius:50%;background:#0009;color:#fff;font-size:19px;display:grid;place-items:center;z-index:3}
+.jabzy-video-mute{position:absolute;right:9px;top:9px;width:34px;height:34px;border:1px solid #ffffff44;border-radius:50%;background:#0009;color:#fff;z-index:3}
+.jabzy-video-track{position:absolute;left:10px;right:10px;bottom:9px;height:3px;border-radius:9px;background:#ffffff66;overflow:hidden;z-index:3}
+.jabzy-video-track>span{display:block;width:0;height:100%;background:#fff}
+.jabzy-video-shell.is-playing .jabzy-video-center{opacity:0;pointer-events:none}
+.jabzy-video-shell button{margin:0;padding:0;cursor:pointer}
+</style>
+<script id="jabzy-reference-polish-phase2-js">
+(function(){
+  function makeVideoAppStyle(video){
+    if(!video||video.dataset.jabzyChrome==="1"||!video.parentNode)return;
+    if(video.closest("#storyViewerMedia,#storyPreviewVideo,#reelViewer"))return;
+    video.dataset.jabzyChrome="1";
+    video.controls=false;video.removeAttribute("controls");video.playsInline=true;video.setAttribute("playsinline","");
+    const shell=document.createElement("div");shell.className="jabzy-video-shell";
+    const parent=video.parentNode;parent.insertBefore(shell,video);shell.appendChild(video);
+    const play=document.createElement("button");play.type="button";play.className="jabzy-video-center";play.setAttribute("aria-label","Play or pause video");play.textContent="▶";
+    const mute=document.createElement("button");mute.type="button";mute.className="jabzy-video-mute";mute.setAttribute("aria-label","Mute or unmute");mute.textContent=video.muted?"🔇":"🔊";
+    const track=document.createElement("div");track.className="jabzy-video-track";const fill=document.createElement("span");track.appendChild(fill);
+    const sync=()=>{const playing=!video.paused&&!video.ended;shell.classList.toggle("is-playing",playing);play.textContent=playing?"Ⅱ":"▶";mute.textContent=video.muted?"🔇":"🔊";if(video.duration>0)fill.style.width=(video.currentTime/video.duration*100)+"%";};
+    const toggle=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
+    play.addEventListener("click",e=>{e.stopPropagation();toggle();});
+    mute.addEventListener("click",e=>{e.stopPropagation();video.muted=!video.muted;sync();});
+    video.addEventListener("click",toggle);["play","pause","ended","timeupdate","loadedmetadata","volumechange"].forEach(ev=>video.addEventListener(ev,sync));
+    shell.append(play,mute,track);sync();
+  }
+  function scanVideos(root){
+    if(!root)return;
+    root.querySelectorAll("video").forEach(makeVideoAppStyle);
+  }
+  function apply(){
+    const feed=document.getElementById("homeFeed");scanVideos(feed);
+    const saved=document.getElementById("jabzySavedPostsOverlay");scanVideos(saved);
+    const rooms=document.getElementById("roomsScreen");
+    if(rooms&&!document.getElementById("jabzyRoomsHero")){
+      const hero=document.createElement("section");hero.id="jabzyRoomsHero";
+      hero.innerHTML='<div class="hero-copy"><strong>Create or Join Voice Rooms</strong><small>Talk, listen and connect with the JABZY community.</small></div><button type="button">＋ Create Room</button>';
+      hero.querySelector("button").addEventListener("click",()=>{if(typeof createLiveRoom==="function")createLiveRoom();});
+      const ads=document.getElementById("roomsAds");rooms.insertBefore(hero,ads||rooms.children[1]||null);
+    }
+    const name=document.getElementById("viewUsername");
+    const summary=document.querySelector(".jabzy-profile-summary");
+    if(name&&summary){
+      let handle=summary.querySelector("#viewHandle");
+      if(!handle){handle=document.createElement("p");handle.id="viewHandle";summary.insertBefore(handle,name.nextSibling);}
+      try{if(typeof me!=="undefined"&&me&&me.username)handle.textContent="@"+String(me.username).replace(/^@/,"");}catch(e){}
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
+  const observer=new MutationObserver(()=>apply());
+  observer.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
   </html>
   
