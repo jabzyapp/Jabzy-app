@@ -15956,6 +15956,14 @@ if(!window.__jabzyHomeVideoPauseReady){
 }
 
 function showTab(tab,fromBack=false){
+  // Rooms and Reels are sibling screens outside #app; switch the app shell with them.
+  const appShell=document.getElementById("app");
+  if(appShell){
+    const siblingScreen=tab==="rooms"||tab==="reels";
+    appShell.style.setProperty("display",siblingScreen?"none":"block","important");
+    appShell.style.setProperty("visibility",siblingScreen?"hidden":"visible","important");
+    appShell.style.setProperty("pointer-events",siblingScreen?"none":"auto","important");
+  }
   // Reveal the requested screen immediately, before optional panel cleanup or data loading.
   // This keeps navigation usable even if a nested-panel cleanup throws.
   if(tab==="friends")tab="chats";
