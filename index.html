@@ -2568,7 +2568,6 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
 #storyViewerActions input{min-height:40px!important;}
 #storyViewerActions button{min-height:38px!important;}
 </style>
-
 </head>
 <body class="jabzy-auth-booting">
 <script>
@@ -3001,59 +3000,37 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
 
 <div style="margin:0;padding:0;border:0;background:transparent;">
 
-  <div id="accountSettingsPanel" aria-label="Settings and activity" aria-hidden="true" style="display:none;">
-  <header class="jabzy-settings-header">
-    <button type="button" class="jabzy-settings-back" onclick="toggleAccountSettings()" aria-label="Back">‹</button>
-    <h2>Settings and activity</h2>
-  </header>
-  <section class="jabzy-settings-group" aria-label="Your account">
-    <h3>Your account</h3>
-    <button type="button" onclick="openAccountInformation()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>Account Information</button>
-    <button type="button" onclick="openJabzySettings('security')"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Security</button>
-  </section>
-  <section class="jabzy-settings-group" aria-label="Who can see your content">
-    <h3>Who can see your content</h3>
-    <button type="button" onclick="openJabzySettings('privacy')"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Privacy</button>
-    <button type="button" onclick="toggleBlockedUsers()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-7 7-7m8-2 5 5m0-5-5 5"/></svg>Blocked Users</button>
+  <div id="accountSettingsPanel" style="display:none;margin-top:12px;">
+
+   <button type="button" onclick="toggleAccountSettings()"
+style="width:auto;float:right;margin:0 0 12px;padding:9px 14px;border-radius:20px;">
+✕ Close
+</button>
+<div style="clear:both;"></div>
+    
+    <button type="button" onclick="toggleBlockedUsers()">
+      🚫 Blocked Users
+    </button>
     <div id="blockedUsersPanel" style="display:none;padding:10px;background:#171222;border-radius:12px;">
       <div id="blockedUsers">No blocked users.</div>
     </div>
-  </section>
-  <section class="jabzy-settings-group" aria-label="Your app and media">
-    <h3>Your app and media</h3>
-    <button type="button" onclick="openJabzySettings('notifications')"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg>Notifications</button>
-    <button type="button" onclick="openAppearanceSettings()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.5-3.3 1.7 1.7 0 0 1 1.3-2.8H18a3 3 0 0 0 3-3c0-5-4-9-9-9Z"/><path d="M7.5 10h.01M11 7h.01M15 8h.01"/></svg>Appearance</button>
-    <button type="button" onclick="openLanguageSettings()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"/></svg>Language</button>
-  </section>
-  <section class="jabzy-settings-group" aria-label="More info and support">
-    <h3>More info and support</h3>
-    <button type="button" onclick="openUserSupport('help')"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1.1-1.9 1.3-1.9 3m0 3h.01"/></svg>Help &amp; Support</button>
-    <button type="button" onclick="openUserSupport('feedback')"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-3-.6L4 20l1.5-4A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg>Feedback</button>
-    <button type="button" onclick="openPrivacyPolicy()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7"/></svg>Privacy Policy</button>
-    <button type="button" onclick="openTermsConditions()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7"/></svg>Terms &amp; Conditions</button>
-    <button type="button" onclick="openAboutApp()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>About App</button>
-  </section>
-  <div class="jabzy-settings-group jabzy-settings-actions" aria-label="Actions">
-    <h3>Actions</h3>
-    <button type="button" onclick="logout()"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Log Out</button>
-    <button type="button" onclick="appStatus('Delete Account option coming soon ❤️')"><svg class="jabzy-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 0V4h4v3m4 0-1 14H7L6 7m3 4v6m6-6v6"/></svg>Delete Account · Coming Soon</button>
+
+    <button type="button" onclick="openJabzySettings('privacy')">🔒 Privacy</button>
+    <button type="button" onclick="openJabzySettings('notifications')">🔔 Notifications</button>
+    <button type="button" onclick="openJabzySettings('security')">🔑 Security</button>
+    <button type="button" onclick="openAccountInformation()">📱 Account Information</button>
+    <button type="button" onclick="openLanguageSettings()">🌐 Language</button>
+    <button type="button" onclick="openAppearanceSettings()">🎨 Appearance</button>
+    <button type="button" onclick="appStatus('Delete Account option coming soon ❤️')">🗑️ Delete Account</button>
+    <button type="button" onclick="openPrivacyPolicy()">📜 Privacy Policy</button>
+    <button type="button" onclick="openTermsConditions()">📄 Terms & Conditions</button>
+    <button type="button" onclick="openAboutApp()">ℹ️ About App</button>
+    <button type="button" onclick="openUserSupport('feedback')">💬 Feedback</button>
+    <button type="button" onclick="openUserSupport('help')">❓ Help &amp; Support</button>
+    <button type="button" onclick="logout()">🚪 Log Out</button>
+
   </div>
 </div>
-<script id="jabzy-settings-detach-to-body-20261219">
-(function(){
-  function detachSettingsFromProfile(){
-    const panel=document.getElementById("accountSettingsPanel");
-    if(panel && panel.parentElement!==document.body){
-      document.body.appendChild(panel);
-    }
-  }
-  if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",detachSettingsFromProfile,{once:true});
-  }else{
-    detachSettingsFromProfile();
-  }
-})();
-</script>
 
 <div id="accountInformationModal" style="display:none;position:fixed;inset:0;z-index:100090;background:rgba(7,5,16,.88);backdrop-filter:blur(9px);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;">
   <div style="width:100%;max-width:440px;max-height:92vh;overflow-y:auto;padding:20px;background:linear-gradient(155deg,#241632,#110d1d 78%);border:1px solid #76519a;border-radius:24px;color:#fff;box-sizing:border-box;box-shadow:0 22px 70px #0009;">
@@ -3129,7 +3106,7 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
   </div>
 </div>
 
-<div id="languageModal" style="display:none;position:fixed;inset:0;z-index:100070;background:#080611cc;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;"><div class="appearance-card" style="width:100%;max-width:390px;padding:20px;background:#21152f;border:1px solid #69427f;border-radius:20px;color:white;"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;color:#ff70ae;">🌐 Language / भाषा</h3><button type="button" onclick="closeLanguageSettings()" style="width:auto;margin:0;padding:7px 12px;">✕</button></div><p style="font-size:13px;opacity:.8;">Choose your app language / अपनी ऐप की भाषा चुनें।</p><div class="appearance-choice"><span>🇮🇳 हिंदी <small style="display:inline-block;margin-left:6px;padding:3px 7px;border-radius:10px;background:#efe2fb;color:#6c2bd9;font-size:10px;font-weight:800;">Beta</small></span><button type="button" id="languageHiBtn" onclick="setAppLanguage('hi')">Select</button></div><div class="appearance-choice"><span>🇬🇧 English</span><button type="button" id="languageEnBtn" onclick="setAppLanguage('en')">Select</button></div><p id="languageStatus" style="font-size:12px;margin-bottom:0;">Your choice is saved on this device.</p></div></div>
+<div id="languageModal" style="display:none;position:fixed;inset:0;z-index:100070;background:#080611cc;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;"><div class="appearance-card" style="width:100%;max-width:390px;padding:20px;background:#21152f;border:1px solid #69427f;border-radius:20px;color:white;"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;color:#ff70ae;">🌐 Language / भाषा</h3><button type="button" onclick="closeLanguageSettings()" style="width:auto;margin:0;padding:7px 12px;">✕</button></div><p style="font-size:13px;opacity:.8;">Choose your app language / अपनी ऐप की भाषा चुनें।</p><div class="appearance-choice"><span>🇮🇳 हिंदी</span><button type="button" id="languageHiBtn" onclick="setAppLanguage('hi')">Select</button></div><div class="appearance-choice"><span>🇬🇧 English</span><button type="button" id="languageEnBtn" onclick="setAppLanguage('en')">Select</button></div><p id="languageStatus" style="font-size:12px;margin-bottom:0;">Your choice is saved on this device.</p></div></div>
 
 <div id="appearanceModal">
   <div class="appearance-card">
@@ -3581,8 +3558,6 @@ box-sizing:border-box;
     </div>
   </div>
 </div>
-
-</div><!-- Close profileScreen before the other primary app screens. -->
 
 <div id="likesScreen" class="app-screen" style="display:none">
 <h3>People Who Liked You ❤️</h3>
@@ -4180,8 +4155,8 @@ box-sizing:border-box;
 <div class="bottom-nav">
   <button data-tab="home" data-lang-nav="home" aria-label="Home" onclick="showTab('home')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg></span><span class="nav-label">Home</span></button>
   <button data-tab="reels" data-lang-nav="reels" aria-label="Reels" onclick="showTab('reels')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m10 8 6 4-6 4z"/></svg></span><span class="nav-label">Reels</span></button>
-  <button data-tab="rooms" data-lang-nav="rooms" aria-label="Rooms" onclick="showTab('rooms')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M5 5a10 10 0 0 0 0 14"/><path d="M19 5a10 10 0 0 1 0 14"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="nav-label">Rooms</span></button>
   <button data-tab="chats" data-lang-nav="chats" aria-label="Chats" onclick="showTab('chats')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span class="nav-label">Chats</span></button>
+  <button data-tab="rooms" data-lang-nav="rooms" aria-label="Rooms" onclick="showTab('rooms')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M5 5a10 10 0 0 0 0 14"/><path d="M19 5a10 10 0 0 1 0 14"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="nav-label">Rooms</span></button>
   <button data-tab="profile" data-lang-nav="profile" aria-label="Profile" onclick="showTab('profile')"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span class="nav-label">Profile</span></button>
 </div>
   
@@ -4598,22 +4573,11 @@ async function submitUserSupport(){
 
   function toggleAccountSettings(){
   const panel=document.getElementById("accountSettingsPanel");
+
   if(!panel)return;
-  if(panel.parentElement!==document.body)document.body.appendChild(panel);
-  const opening=!panel.classList.contains("settings-open");
-  if(opening){
-    panel.style.display="block";
-    panel.setAttribute("aria-hidden","false");
-    document.body.style.overflow="hidden";
-    requestAnimationFrame(()=>panel.classList.add("settings-open"));
-  }else{
-    panel.classList.remove("settings-open");
-    panel.setAttribute("aria-hidden","true");
-    document.body.style.overflow="";
-    window.setTimeout(()=>{
-      if(!panel.classList.contains("settings-open"))panel.style.display="none";
-    },300);
-  }
+
+  panel.style.display=
+    panel.style.display==="none" ? "block" : "none";
 }
 
 
@@ -6278,7 +6242,7 @@ async function loadHomePosts(targetPostId=null){
       else{const body=document.createElement("p");body.textContent=post.content;body.className="jabzy-post-caption";body.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.5;margin:8px 0 12px;";card.appendChild(body);}
     }else if(post.content){const body=document.createElement("p");body.textContent=post.content;body.className="jabzy-post-caption";body.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.5;margin:8px 0 12px;";card.appendChild(body);}
     if(post.media_url){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const media=document.createElement(post.media_type==="video"?"video":"img");media.className="jabzy-saved-post-media";media.src=mediaUrl;
+      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const media=document.createElement(post.media_type==="video"?"video":"img");media.src=mediaUrl;
       media.style.cssText="display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:14px;background:#100b1c;margin:8px 0 12px;";
       if(post.media_type==="video"){media.controls=true;media.playsInline=true;}
       else media.alt="JABZY post image";
@@ -6596,7 +6560,7 @@ async function openSavedPosts(){
   close.onclick=()=>overlay.remove();
   const heading=document.createElement("strong");heading.textContent="🔖 Saved Posts";heading.style.cssText="font-size:20px;font-weight:850;";
   top.append(close,heading);overlay.appendChild(top);
-  const list=document.createElement("div");list.className="jabzy-saved-posts-grid";list.style.cssText="max-width:620px;margin:0 auto;";
+  const list=document.createElement("div");list.style.cssText="max-width:620px;margin:0 auto;";
   const loading=document.createElement("p");loading.textContent="Loading saved posts...";loading.style.cssText="text-align:center;color:#bba9ca;padding:28px 8px;";
   list.appendChild(loading);overlay.appendChild(list);document.body.appendChild(overlay);
   const {data:rows,error}=await db.from("saved_posts").select("post_id,created_at").eq("user_id",me.id).order("created_at",{ascending:false});
@@ -6613,7 +6577,7 @@ async function openSavedPosts(){
   ids.forEach(async id=>{
     const post=postMap.get(String(id));if(!post)return;
     const profile=profileMap.get(post.user_id)||{};
-    const card=document.createElement("article");card.className="jabzy-saved-post-card";card.style.cssText="padding:13px;margin:0 0 13px;border:1px solid #49315d;border-radius:15px;background:#21152f;";
+    const card=document.createElement("article");card.style.cssText="padding:13px;margin:0 0 13px;border:1px solid #49315d;border-radius:15px;background:#21152f;";
     const header=document.createElement("div");header.style.cssText="display:flex;align-items:center;gap:9px;margin-bottom:10px;";
     const name=document.createElement("strong");name.textContent=profile.username||"JABZY User";name.style.cssText="font-size:13px;flex:1;";
     const unsave=document.createElement("button");unsave.type="button";unsave.textContent="🔖";unsave.title="Unsave post";unsave.style.cssText="width:36px;height:36px;margin:0;padding:0;border:0;background:transparent;color:white;font-size:23px;";
@@ -15834,7 +15798,7 @@ let storyTouchStartY=0;
 })();
 
 const JABZY_TRANSLATIONS = {
-"Welcome Back 👋":"वापसी पर स्वागत है 👋","Forgot Password?":"पासवर्ड भूल गए?","Login":"लॉगिन","Create New Account":"नया अकाउंट बनाएँ","← Back":"← वापस","Create Your JABZY Account ❤️":"अपना JABZY अकाउंट बनाएँ ❤️","Step 1 – Account Details":"चरण 1 – अकाउंट की जानकारी","Next →":"आगे →","Already have an account? Login":"पहले से अकाउंट है? लॉगिन करें","Step 2 – Complete Your Profile":"चरण 2 – अपनी प्रोफ़ाइल पूरी करें","I agree to the JABZY Privacy Notice.":"मैं JABZY की गोपनीयता सूचना से सहमत हूँ।","Create Account":"अकाउंट बनाएँ","Set New Password 🔐":"नया पासवर्ड सेट करें 🔐","Update Password":"पासवर्ड अपडेट करें","Discover ✨":"खोजें ✨","✕ Skip":"✕ छोड़ें","💬 Message":"💬 मैसेज","Your Name":"आपका नाम","✏️ Edit Profile":"✏️ प्रोफ़ाइल एडिट करें","Edit Profile ✏️":"प्रोफ़ाइल एडिट करें ✏️","Upload Photo":"फोटो अपलोड करें","Save Profile":"प्रोफ़ाइल सेव करें","Cancel":"रद्द करें","No blocked users.":"कोई ब्लॉक किया हुआ यूज़र नहीं है।","🔒 Privacy":"🔒 गोपनीयता","🔔 Notifications":"🔔 नोटिफिकेशन","🔑 Security":"🔑 सुरक्षा","📱 Account Information":"📱 अकाउंट की जानकारी","🌐 Language":"🌐 भाषा","🎨 Appearance":"🎨 दिखावट","🗑️ Delete Account":"🗑️ अकाउंट हटाएँ","📜 Privacy Policy":"📜 गोपनीयता नीति","📄 Terms & Conditions":"📄 नियम और शर्तें","ℹ️ About App":"ℹ️ ऐप के बारे में","💬 Feedback":"💬 सुझाव","❓ Help & Support":"❓ मदद और सपोर्ट","🌙 Dark Mode":"🌙 डार्क मोड","☀️ Light Mode":"☀️ लाइट मोड","Select":"चुनें","Privacy Policy":"गोपनीयता नीति","Terms & Conditions":"नियम और शर्तें","JABZY Admin":"JABZY एडमिन","Control Center · Manage your community":"कंट्रोल सेंटर · अपनी कम्युनिटी मैनेज करें","Reports":"रिपोर्ट","All Users":"सभी यूज़र","All Chats":"सभी चैट","Ads Manager":"विज्ञापन मैनेजर","Feedback & Help":"सुझाव और मदद","🚩 User Reports":"🚩 यूज़र रिपोर्ट","Loading...":"लोड हो रहा है...","📢 JABZY Ads Manager":"📢 JABZY विज्ञापन मैनेजर","📊 Ads Overview":"📊 विज्ञापन की जानकारी","Total Ads":"कुल विज्ञापन","Active Ads":"चालू विज्ञापन","Clicks":"क्लिक","＋ Create New Ad":"＋ नया विज्ञापन बनाएँ","Banner Ad":"बैनर विज्ञापन","Sponsored Post":"प्रायोजित पोस्ट","Video Ad":"वीडियो विज्ञापन","Home":"होम","Reels":"रील्स","Rooms":"रूम्स","＋ Save Ad":"＋ विज्ञापन सेव करें","📋 Manage Advertisements":"📋 विज्ञापन मैनेज करें","No advertisements yet.":"अभी कोई विज्ञापन नहीं है।","← Back to Profile":"← प्रोफ़ाइल पर वापस","Logout 🚪":"लॉगआउट 🚪","User":"यूज़र","People Who Liked You ❤️":"जिन्हें आपकी प्रोफ़ाइल पसंद आई ❤️","Loading likes...":"लाइक्स लोड हो रहे हैं...","Loading your friends...":"आपके दोस्त लोड हो रहे हैं...","Loading connections...":"कनेक्शन लोड हो रहे हैं...","Loading chats...":"चैट लोड हो रही हैं...","Loading requests...":"रिक्वेस्ट लोड हो रही हैं...","🔍 Search in Chat":"🔍 चैट में खोजें","🖼️ Media, Links & Photos":"🖼️ मीडिया, लिंक और फोटो","🔕 Mute Notifications":"🔕 नोटिफिकेशन म्यूट करें","🚫 Block User":"🚫 यूज़र को ब्लॉक करें","🚩 Report User":"🚩 यूज़र की रिपोर्ट करें","🗑️ Clear All Chats":"🗑️ सभी चैट हटाएँ","👑 JABZY ROOMS":"👑 JABZY रूम्स","🔥 Live Rooms":"🔥 लाइव रूम्स","No live rooms yet.":"अभी कोई लाइव रूम नहीं है।","🔒 My Private Rooms":"🔒 मेरे प्राइवेट रूम्स","🔑 Join Private Room":"🔑 प्राइवेट रूम में जुड़ें","JABZY Room":"JABZY रूम","👥 Listeners":"👥 सुनने वाले","No listeners yet.":"अभी कोई सुनने वाला नहीं है।","👥 All Members (":"👥 सभी सदस्य (","No members yet.":"अभी कोई सदस्य नहीं है।","💬 Room Chat":"💬 रूम चैट","Welcome to JABZY Room!":"JABZY रूम में आपका स्वागत है!","🔔 Notifications":"🔔 नोटिफिकेशन","No notifications yet.":"अभी कोई नोटिफिकेशन नहीं है।","Friends":"दोस्त","Chats":"चैट","Profile":"प्रोफ़ाइल","Create JABZY Room 🎙️":"JABZY रूम बनाएँ 🎙️","Category":"श्रेणी","🎮 Gaming":"🎮 गेमिंग","💬 Social":"💬 सोशल","Room Type":"रूम का प्रकार","🌍 Public":"🌍 पब्लिक","🔒 Private":"🔒 प्राइवेट","Close":"बंद करें","Your choice is saved on this device.":"आपकी पसंद इस डिवाइस में सेव रहती है।","JABZY ka look apni pasand se chunein.":"JABZY का लुक अपनी पसंद से चुनें।","Choose your app language / अपनी ऐप की भाषा चुनें।":"अपनी ऐप की भाषा चुनें।","For You":"आपके लिए","What's on your mind?":"आपके मन में क्या है?","Write a caption…":"कैप्शन लिखें…","Write a caption...":"कैप्शन लिखें…","Like":"पसंद करें","Comment":"टिप्पणी","Share":"शेयर करें","Save":"सेव करें","Saved":"सेव किया गया","Unsave post":"सेव हटाएँ","Saved Posts":"सेव की गई पोस्ट","Loading saved posts...":"सेव की गई पोस्ट लोड हो रही हैं…","No saved posts yet":"अभी कोई पोस्ट सेव नहीं है","No saved posts yet.":"अभी कोई पोस्ट सेव नहीं है।","Create Reel":"रील बनाएँ","New Reel":"नई रील","Edit Cover":"कवर बदलें","Follow":"फ़ॉलो करें","Message":"मैसेज","Search":"खोजें","Notifications":"नोटिफ़िकेशन","See all":"सभी देखें","View all":"सभी देखें","Done":"हो गया","Continue":"जारी रखें","Create":"बनाएँ","Post":"पोस्ट","Photo":"फ़ोटो","Video":"वीडियो","Public":"सार्वजनिक","Friends only":"केवल दोस्त","Close Friends":"करीबी दोस्त","Try Again":"फिर कोशिश करें","No Reels yet":"अभी कोई रील नहीं है" };
+"Welcome Back 👋":"वापसी पर स्वागत है 👋","Forgot Password?":"पासवर्ड भूल गए?","Login":"लॉगिन","Create New Account":"नया अकाउंट बनाएँ","← Back":"← वापस","Create Your JABZY Account ❤️":"अपना JABZY अकाउंट बनाएँ ❤️","Step 1 – Account Details":"चरण 1 – अकाउंट की जानकारी","Next →":"आगे →","Already have an account? Login":"पहले से अकाउंट है? लॉगिन करें","Step 2 – Complete Your Profile":"चरण 2 – अपनी प्रोफ़ाइल पूरी करें","I agree to the JABZY Privacy Notice.":"मैं JABZY की गोपनीयता सूचना से सहमत हूँ।","Create Account":"अकाउंट बनाएँ","Set New Password 🔐":"नया पासवर्ड सेट करें 🔐","Update Password":"पासवर्ड अपडेट करें","Discover ✨":"खोजें ✨","✕ Skip":"✕ छोड़ें","💬 Message":"💬 मैसेज","Your Name":"आपका नाम","✏️ Edit Profile":"✏️ प्रोफ़ाइल एडिट करें","Edit Profile ✏️":"प्रोफ़ाइल एडिट करें ✏️","Upload Photo":"फोटो अपलोड करें","Save Profile":"प्रोफ़ाइल सेव करें","Cancel":"रद्द करें","No blocked users.":"कोई ब्लॉक किया हुआ यूज़र नहीं है।","🔒 Privacy":"🔒 गोपनीयता","🔔 Notifications":"🔔 नोटिफिकेशन","🔑 Security":"🔑 सुरक्षा","📱 Account Information":"📱 अकाउंट की जानकारी","🌐 Language":"🌐 भाषा","🎨 Appearance":"🎨 दिखावट","🗑️ Delete Account":"🗑️ अकाउंट हटाएँ","📜 Privacy Policy":"📜 गोपनीयता नीति","📄 Terms & Conditions":"📄 नियम और शर्तें","ℹ️ About App":"ℹ️ ऐप के बारे में","💬 Feedback":"💬 सुझाव","❓ Help & Support":"❓ मदद और सपोर्ट","🌙 Dark Mode":"🌙 डार्क मोड","☀️ Light Mode":"☀️ लाइट मोड","Select":"चुनें","Privacy Policy":"गोपनीयता नीति","Terms & Conditions":"नियम और शर्तें","JABZY Admin":"JABZY एडमिन","Control Center · Manage your community":"कंट्रोल सेंटर · अपनी कम्युनिटी मैनेज करें","Reports":"रिपोर्ट","All Users":"सभी यूज़र","All Chats":"सभी चैट","Ads Manager":"विज्ञापन मैनेजर","Feedback & Help":"सुझाव और मदद","🚩 User Reports":"🚩 यूज़र रिपोर्ट","Loading...":"लोड हो रहा है...","📢 JABZY Ads Manager":"📢 JABZY विज्ञापन मैनेजर","📊 Ads Overview":"📊 विज्ञापन की जानकारी","Total Ads":"कुल विज्ञापन","Active Ads":"चालू विज्ञापन","Clicks":"क्लिक","＋ Create New Ad":"＋ नया विज्ञापन बनाएँ","Banner Ad":"बैनर विज्ञापन","Sponsored Post":"प्रायोजित पोस्ट","Video Ad":"वीडियो विज्ञापन","Home":"होम","Reels":"रील्स","Rooms":"रूम्स","＋ Save Ad":"＋ विज्ञापन सेव करें","📋 Manage Advertisements":"📋 विज्ञापन मैनेज करें","No advertisements yet.":"अभी कोई विज्ञापन नहीं है।","← Back to Profile":"← प्रोफ़ाइल पर वापस","Logout 🚪":"लॉगआउट 🚪","User":"यूज़र","People Who Liked You ❤️":"जिन्हें आपकी प्रोफ़ाइल पसंद आई ❤️","Loading likes...":"लाइक्स लोड हो रहे हैं...","Loading your friends...":"आपके दोस्त लोड हो रहे हैं...","Loading connections...":"कनेक्शन लोड हो रहे हैं...","Loading chats...":"चैट लोड हो रही हैं...","Loading requests...":"रिक्वेस्ट लोड हो रही हैं...","🔍 Search in Chat":"🔍 चैट में खोजें","🖼️ Media, Links & Photos":"🖼️ मीडिया, लिंक और फोटो","🔕 Mute Notifications":"🔕 नोटिफिकेशन म्यूट करें","🚫 Block User":"🚫 यूज़र को ब्लॉक करें","🚩 Report User":"🚩 यूज़र की रिपोर्ट करें","🗑️ Clear All Chats":"🗑️ सभी चैट हटाएँ","👑 JABZY ROOMS":"👑 JABZY रूम्स","🔥 Live Rooms":"🔥 लाइव रूम्स","No live rooms yet.":"अभी कोई लाइव रूम नहीं है।","🔒 My Private Rooms":"🔒 मेरे प्राइवेट रूम्स","🔑 Join Private Room":"🔑 प्राइवेट रूम में जुड़ें","JABZY Room":"JABZY रूम","👥 Listeners":"👥 सुनने वाले","No listeners yet.":"अभी कोई सुनने वाला नहीं है।","👥 All Members (":"👥 सभी सदस्य (","No members yet.":"अभी कोई सदस्य नहीं है।","💬 Room Chat":"💬 रूम चैट","Welcome to JABZY Room!":"JABZY रूम में आपका स्वागत है!","🔔 Notifications":"🔔 नोटिफिकेशन","No notifications yet.":"अभी कोई नोटिफिकेशन नहीं है।","Friends":"दोस्त","Chats":"चैट","Profile":"प्रोफ़ाइल","Create JABZY Room 🎙️":"JABZY रूम बनाएँ 🎙️","Category":"श्रेणी","🎮 Gaming":"🎮 गेमिंग","💬 Social":"💬 सोशल","Room Type":"रूम का प्रकार","🌍 Public":"🌍 पब्लिक","🔒 Private":"🔒 प्राइवेट","Close":"बंद करें","Your choice is saved on this device.":"आपकी पसंद इस डिवाइस में सेव रहती है।","JABZY ka look apni pasand se chunein.":"JABZY का लुक अपनी पसंद से चुनें।","Choose your app language / अपनी ऐप की भाषा चुनें।":"अपनी ऐप की भाषा चुनें।"};
 let languageObserver=null;
 const languageTextNodes=new WeakMap();
 function translateJabzyElement(root,lang){
@@ -15958,33 +15922,6 @@ if(!window.__jabzyHomeVideoPauseReady){
 }
 
 function showTab(tab,fromBack=false){
-  // All primary screens, including Rooms and Reels, are inside #app.
-  // Keep the app shell visible while showTab() switches the active screen.
-  const appShell=document.getElementById("app");
-  // The bottom navigation is mounted directly under <body>, so it can remain
-  // visible even when the authenticated #app shell still has the .hidden class.
-  // Only an authenticated session may reveal the app shell from this handler.
-  if(appShell && document.body.classList.contains("jabzy-authenticated")){
-    appShell.classList.remove("hidden");
-    appShell.style.setProperty("display","block","important");
-    appShell.style.setProperty("visibility","visible","important");
-    appShell.style.setProperty("pointer-events","auto","important");
-  }
-  // Reveal the requested screen immediately, before optional panel cleanup or data loading.
-  // This keeps navigation usable even if a nested-panel cleanup throws.
-  if(tab==="friends")tab="chats";
-  const immediateScreenIds={home:"homeScreen",discover:"discoverScreen",likes:"likesScreen",matches:"matchesScreen",chats:"matchesScreen",rooms:"roomsScreen",profile:"profileScreen",notifications:"notificationsScreen",dailyRewards:"dailyRewardsScreen",reels:"reelsScreen"};
-  const immediateScreen=document.getElementById(immediateScreenIds[tab]||"");
-  if(immediateScreen){
-    document.querySelectorAll(".app-screen").forEach(screen=>{
-      screen.style.setProperty("display","none","important");
-      screen.style.setProperty("visibility","hidden","important");
-      screen.style.setProperty("pointer-events","none","important");
-    });
-    immediateScreen.style.setProperty("display",tab==="reels"?"flex":"block","important");
-    immediateScreen.style.setProperty("visibility","visible","important");
-    immediateScreen.style.setProperty("pointer-events","auto","important");
-  }
   // Dismiss nested panels without invoking navigation functions recursively.
   const searchScreen=document.getElementById("jabzySearchScreen");
   if(searchScreen&&getComputedStyle(searchScreen).display!=="none")closeJabzySearch();
@@ -16006,29 +15943,17 @@ function showTab(tab,fromBack=false){
   }
   localStorage.setItem("jabzyLastTab",tab);
 
-  // Resolve the Chats tab to its actual container (matchesScreen).
-  // Use inline important visibility so older screen-specific CSS cannot leave
-  // a selected tab hidden behind a conflicting display rule.
-  const screenIds={
-    home:"homeScreen",
-    discover:"discoverScreen",
-    likes:"likesScreen",
-    matches:"matchesScreen",
-    chats:"matchesScreen",
-    rooms:"roomsScreen",
-    profile:"profileScreen",
-    notifications:"notificationsScreen",
-    dailyRewards:"dailyRewardsScreen",
-    reels:"reelsScreen"
-  };
-  Object.entries(screenIds).forEach(([name,id])=>{
-    const screen=document.getElementById(id);
-    if(!screen)return;
-    const active=name===tab;
-    screen.style.setProperty("display",active?(name==="reels"?"flex":"block"):"none","important");
-    if(active){
-      screen.style.setProperty("visibility","visible","important");
-      screen.style.setProperty("pointer-events","auto","important");
+  const screens=[
+  "home","discover","likes","matches",
+  "chats","rooms","profile","notifications","dailyRewards","reels"
+];
+
+  screens.forEach(name=>{
+    const screen=document.getElementById(name+"Screen");
+     console.log(name, screen);
+    
+    if(screen) {
+      screen.style.display=name===tab?(name==="reels"?"flex":"block"):"none";
     }
   });
 
@@ -18381,185 +18306,6 @@ body.light-theme #communityGroupOpenScreen #communityGroupChatMessages .jgc-mess
 body.light-theme #profileView .jabzy-profile-topbar .jabzy-profile-share-link{background:#f1e8f7!important;border-color:#dfcfe8!important;color:#654579!important;}
 </style>
 
-
-<style id="jabzy-reference-design-foundation-20261218">
-:root{--jabzy-purple:#7b2cbf;--jabzy-purple-deep:#6c2bd9;--jabzy-muted:#8e8e93;--jabzy-white:#fff}
-.bottom-nav{display:flex!important;align-items:center!important;justify-content:space-around!important;gap:2px!important;min-height:64px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;border-radius:0!important}
-.bottom-nav button{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:5px 2px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#8e8e93!important;font-size:10px!important;font-weight:600!important;line-height:1.15!important;box-shadow:none!important}
-.bottom-nav .nav-icon{display:flex!important;width:23px!important;height:23px!important;align-items:center!important;justify-content:center!important;color:inherit!important}
-.bottom-nav .nav-icon svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-.bottom-nav .nav-label{display:block!important;color:inherit!important;font-size:10px!important}
-.bottom-nav button.active,.bottom-nav button.active .nav-icon,.bottom-nav button.active .nav-label{color:#7b2cbf!important}
-body:not(.light-theme) .bottom-nav{background:#111!important;border-top:1px solid #292929!important}
-body:not(.light-theme) .bottom-nav button{color:#a1a1aa!important}
-body:not(.light-theme) .bottom-nav button.active{color:#a855f7!important}
-body.light-theme:not(.jabzy-reels-active) .bottom-nav{background:#fff!important;border-top:1px solid #eee!important;box-shadow:0 -3px 14px rgba(0,0,0,.045)!important}
-body.light-theme:not(.jabzy-reels-active) .bottom-nav button{color:#292929!important}
-body.light-theme:not(.jabzy-reels-active) .bottom-nav button.active,
-body.light-theme:not(.jabzy-reels-active) .bottom-nav button.active .nav-icon,
-body.light-theme:not(.jabzy-reels-active) .bottom-nav button.active .nav-label{color:#7b2cbf!important}
-body.jabzy-reels-active .bottom-nav{background:#000!important;border-top:1px solid #242424!important;box-shadow:none!important}
-body.jabzy-reels-active .bottom-nav button{color:#fff!important}
-body.jabzy-reels-active .bottom-nav button.active,
-body.jabzy-reels-active .bottom-nav button.active .nav-icon,
-body.jabzy-reels-active .bottom-nav button.active .nav-label{color:#a855f7!important}
-body.jabzy-reels-active .bottom-nav .nav-icon svg{stroke:currentColor!important}
-body.light-theme #homeScreen,body.light-theme #profileScreen,body.light-theme #matchesScreen,body.light-theme #roomsScreen{background:#fff!important;color:#171717!important}
-body.light-theme #homeScreen .discover-heading,body.light-theme #profileScreen h2{color:#6c2bd9!important}
-body.light-theme #homeFeed{background:#fff!important}
-body.light-theme #jabzySavedPostsOverlay{background:#fff!important;color:#171717!important}
-body.light-theme #jabzySavedPostsOverlay article{background:#fff!important;color:#171717!important;border-color:#ece7f0!important;box-shadow:0 2px 12px rgba(0,0,0,.055)!important}
-body.light-theme #jabzySavedPostsOverlay article p{color:#26222a!important}
-body.light-theme #jabzySavedPostsOverlay small{color:#777!important}
-body.light-theme #jabzySavedPostsOverlay button{color:#29232f!important;border-color:#e8e2ec!important;background:#f6f3f8!important}
-body.light-theme #jabzySavedPostsOverlay>div:first-child strong{color:#171717!important}
-#accountSettingsPanel>button:first-child{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;font-size:0!important}
-#accountSettingsPanel>button:first-child::after{content:"×";font-size:23px;font-weight:400;line-height:1}
-.jabzy-profile-actions{gap:8px!important}
-.jabzy-profile-actions button{background:#f0edf3!important;color:#29232f!important;border:1px solid #e7e1eb!important;box-shadow:none!important}
-body:not(.light-theme) .jabzy-profile-actions button{background:#29252f!important;color:#fff!important;border-color:#3b3444!important}
-.jabzy-profile-actions #adminButton{display:none!important}
-#homeFeed>article,#homeFeed>.jabzy-post-card{margin-bottom:12px!important;border-radius:14px!important;overflow:hidden}
-#homeFeed img,#homeFeed video{max-width:100%;display:block}
-</style>
-<script id="jabzy-reference-design-safe-enhancements-20261218">
-(function(){
-  function apply(){
-    const admin=document.getElementById("adminButton"),drawer=document.getElementById("accountSettingsPanel");
-    if(admin&&drawer&&admin.parentElement!==drawer.querySelector('.jabzy-settings-group[aria-label="Your account"]')){admin.style.width="100%";admin.style.margin="0";admin.textContent="👑 Admin Dashboard";const accountGroup=drawer.querySelector('.jabzy-settings-group[aria-label="Your account"]');if(accountGroup)accountGroup.appendChild(admin);}
-    const profile=document.querySelector(".jabzy-profile-summary");
-    const name=document.getElementById("viewUsername");
-    if(profile&&name&&!document.getElementById("viewHandle")){
-      const handle=document.createElement("p");handle.id="viewHandle";handle.className="jabzy-profile-handle";handle.style.cssText="margin:2px 0 5px;font-size:12px;color:#8e8e93";
-      profile.insertBefore(handle,name.nextSibling);
-    }
-    const handle=document.getElementById("viewHandle");
-    if(handle&&window.me&&me.username)handle.textContent="@"+String(me.username).replace(/^@/,"");
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
-  const profile=document.getElementById("profileScreen");
-  if(profile&&window.MutationObserver)new MutationObserver(apply).observe(profile,{subtree:true,childList:true});
-})();
-</script>
-
-
-<style id="jabzy-reference-polish-phase2">
-/* Saved posts follow the selected app theme; media remains edge-to-edge within clean cards. */
-#jabzySavedPostsOverlay{background:#fff!important;color:#171717!important;padding:calc(14px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))!important}
-#jabzySavedPostsOverlay article{background:#fff!important;color:#171717!important;border:1px solid #eee!important;border-radius:14px!important;box-shadow:0 2px 12px rgba(0,0,0,.045)!important}
-#jabzySavedPostsOverlay article strong{color:#171717!important}
-#jabzySavedPostsOverlay article p{color:#26222a!important}
-#jabzySavedPostsOverlay article small{color:#8e8e93!important}
-#jabzySavedPostsOverlay article button{color:#6c2bd9!important}
-#jabzySavedPostsOverlay article img,#jabzySavedPostsOverlay article video{background:#f5f5f5!important;border-radius:10px!important}
-#jabzySavedPostsOverlay>div:first-child strong{color:#171717!important}
-#jabzySavedPostsOverlay>div:first-child button{background:#f4f0f7!important;color:#171717!important;border:1px solid #e8e1ed!important}
-/* Compact, consistent chat/request pills. */
-#jabzyChatTabs,#requestTypeTabs,.jabzy-friend-requests-tabs{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:4px 0 10px!important}
-#jabzyChatTabs button,#requestTypeTabs button,.jabzy-friend-requests-tabs button{flex:1 0 auto!important;border:0!important;border-radius:999px!important;padding:9px 15px!important;background:#f0edf3!important;color:#5f5865!important;font-size:12px!important;font-weight:700!important}
-#jabzyChatTabs button.active,#requestTypeTabs button.active,.jabzy-friend-requests-tabs button.active{background:#7b2cbf!important;color:#fff!important}
-body:not(.light-theme) #jabzyChatTabs button,body:not(.light-theme) #requestTypeTabs button,body:not(.light-theme) .jabzy-friend-requests-tabs button{background:#29242f!important;color:#ddd!important}
-body:not(.light-theme) #jabzyChatTabs button.active,body:not(.light-theme) #requestTypeTabs button.active,body:not(.light-theme) .jabzy-friend-requests-tabs button.active{background:#7b2cbf!important;color:#fff!important}
-/* Profile header and actions: Instagram-like compact hierarchy. */
-.jabzy-profile-summary h3{margin-bottom:2px!important}
-.jabzy-profile-summary #viewHandle{margin:1px 0 6px!important;color:#8e8e93!important;font-size:12px!important}
-.jabzy-profile-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
-.jabzy-profile-actions>button{min-height:40px!important;border-radius:999px!important;font-size:12px!important;font-weight:700!important}
-#profileView .jabzy-profile-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#profileView .jabzy-profile-tabs button:nth-child(4){display:none!important}
-/* Rooms: retain existing room flows while giving the entry point a strong purple hero. */
-#jabzyRoomsHero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 16px;padding:18px 15px;border-radius:18px;background:linear-gradient(125deg,#6c2bd9,#7b2cbf 58%,#a34ce0);color:#fff;box-shadow:0 8px 22px rgba(108,43,217,.2)}
-#jabzyRoomsHero .hero-copy{min-width:0}
-#jabzyRoomsHero strong{display:block;font-size:16px;font-weight:850;line-height:1.25}
-#jabzyRoomsHero small{display:block;margin-top:5px;color:#f1e7ff;font-size:11px}
-#jabzyRoomsHero button{flex:0 0 auto;width:auto;margin:0;padding:10px 14px;border:0;border-radius:999px;background:#fff;color:#6c2bd9;font-size:11px;font-weight:800}
-body.light-theme #roomsScreen{background:#fff!important;color:#171717!important}
-body.light-theme #roomsScreen #activeRoomsList>*,body.light-theme #roomsScreen #communityGroupsList>*{color:#24202a}
-body.light-theme #roomsScreen #jabzyRoomsHeader h2{color:#171717!important}
-/* App-style video chrome: native browser control bars are suppressed only in feed/saved cards. */
-.jabzy-video-shell{position:relative;display:block;width:100%;overflow:hidden;border-radius:12px;background:#080808}
-.jabzy-video-shell>video{display:block;width:100%;max-width:100%;height:auto;max-height:520px;object-fit:contain;background:#080808}
-.jabzy-video-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border:1px solid #ffffff55;border-radius:50%;background:#0009;color:#fff;font-size:19px;display:grid;place-items:center;z-index:3}
-.jabzy-video-mute{position:absolute;right:9px;top:9px;width:34px;height:34px;border:1px solid #ffffff44;border-radius:50%;background:#0009;color:#fff;z-index:3}
-.jabzy-video-track{position:absolute;left:10px;right:10px;bottom:9px;height:3px;border-radius:9px;background:#ffffff66;overflow:hidden;z-index:3}
-.jabzy-video-track>span{display:block;width:0;height:100%;background:#fff}
-.jabzy-video-shell.is-playing .jabzy-video-center{opacity:0;pointer-events:none}
-.jabzy-video-shell button{margin:0;padding:0;cursor:pointer}
-</style>
-<script id="jabzy-reference-polish-phase2-js">
-(function(){
-  function makeVideoAppStyle(video){
-    if(!video||video.dataset.jabzyChrome==="1"||!video.parentNode)return;
-    if(video.closest("#storyViewerMedia,#storyPreviewVideo,#reelViewer"))return;
-    video.dataset.jabzyChrome="1";
-    video.controls=false;video.removeAttribute("controls");video.playsInline=true;video.setAttribute("playsinline","");
-    const shell=document.createElement("div");shell.className="jabzy-video-shell";
-    const parent=video.parentNode;parent.insertBefore(shell,video);shell.appendChild(video);
-    const play=document.createElement("button");play.type="button";play.className="jabzy-video-center";play.setAttribute("aria-label","Play or pause video");play.textContent="▶";
-    const mute=document.createElement("button");mute.type="button";mute.className="jabzy-video-mute";mute.setAttribute("aria-label","Mute or unmute");mute.textContent=video.muted?"🔇":"🔊";
-    const track=document.createElement("div");track.className="jabzy-video-track";const fill=document.createElement("span");track.appendChild(fill);
-    const sync=()=>{const playing=!video.paused&&!video.ended;shell.classList.toggle("is-playing",playing);play.textContent=playing?"Ⅱ":"▶";mute.textContent=video.muted?"🔇":"🔊";if(video.duration>0)fill.style.width=(video.currentTime/video.duration*100)+"%";};
-    const toggle=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
-    play.addEventListener("click",e=>{e.stopPropagation();toggle();});
-    mute.addEventListener("click",e=>{e.stopPropagation();video.muted=!video.muted;sync();});
-    video.addEventListener("click",toggle);["play","pause","ended","timeupdate","loadedmetadata","volumechange"].forEach(ev=>video.addEventListener(ev,sync));
-    shell.append(play,mute,track);sync();
-  }
-  function scanVideos(root){
-    if(!root)return;
-    root.querySelectorAll("video").forEach(makeVideoAppStyle);
-  }
-  function apply(){
-    const feed=document.getElementById("homeFeed");scanVideos(feed);
-    const saved=document.getElementById("jabzySavedPostsOverlay");scanVideos(saved);
-    const rooms=document.getElementById("roomsScreen");
-    if(rooms&&!document.getElementById("jabzyRoomsHero")){
-      const hero=document.createElement("section");hero.id="jabzyRoomsHero";
-      hero.innerHTML='<div class="hero-copy"><strong>Create or Join Voice Rooms</strong><small>Talk, listen and connect with the JABZY community.</small></div><button type="button">＋ Create Room</button>';
-      hero.querySelector("button").addEventListener("click",()=>{if(typeof createLiveRoom==="function")createLiveRoom();});
-      const ads=document.getElementById("roomsAds");rooms.insertBefore(hero,ads||rooms.children[1]||null);
-    }
-    const name=document.getElementById("viewUsername");
-    const summary=document.querySelector(".jabzy-profile-summary");
-    if(name&&summary){
-      let handle=summary.querySelector("#viewHandle");
-      if(!handle){handle=document.createElement("p");handle.id="viewHandle";summary.insertBefore(handle,name.nextSibling);}
-      try{if(typeof me!=="undefined"&&me&&me.username)handle.textContent="@"+String(me.username).replace(/^@/,"");}catch(e){}
-    }
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
-  const observer=new MutationObserver(()=>apply());
-  observer.observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-
-
-<style id="jabzy-settings-activity-fullscreen-20261219">
-#accountSettingsPanel{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:0 0 calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;z-index:2147482500!important;overflow-x:hidden!important;overflow-y:auto!important;background:#fff!important;color:#171717!important;box-shadow:none!important;transform:translateX(100%);visibility:hidden;pointer-events:none;transition:transform .28s ease,visibility .28s ease;animation:none!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#accountSettingsPanel.settings-open{transform:translateX(0);visibility:visible;pointer-events:auto}
-#accountSettingsPanel .jabzy-settings-header{position:sticky!important;top:0!important;z-index:10!important;height:58px;min-height:58px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;margin:0!important;background:#fff;border-bottom:1px solid #eee}
-#accountSettingsPanel .jabzy-settings-header h2{margin:0;color:inherit;font-size:17px;font-weight:750;letter-spacing:0}
-#accountSettingsPanel .jabzy-settings-back{flex:0 0 36px!important;width:36px!important;height:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#171717!important;font-size:32px!important;font-weight:400!important;line-height:1!important;box-shadow:none!important}
-#accountSettingsPanel .jabzy-settings-group{margin:0;padding:17px 0 5px;border:0}
-#accountSettingsPanel .jabzy-settings-group h3{margin:0;padding:0 18px 9px;color:#777;font-size:12px;font-weight:700;letter-spacing:.25px}
-#accountSettingsPanel .jabzy-settings-group>button,#accountSettingsPanel .jabzy-settings-group>#adminButton,#accountSettingsPanel>#adminButton{position:relative;width:100%!important;min-height:51px!important;display:flex!important;align-items:center!important;gap:13px!important;margin:0!important;padding:11px 42px 11px 18px!important;text-align:left!important;border:0!important;border-bottom:1px solid #eee!important;border-radius:0!important;background:transparent!important;color:#171717!important;font-size:14px!important;font-weight:500!important;line-height:1.35!important;box-shadow:none!important}
-#accountSettingsPanel .jabzy-settings-group>button::after,#accountSettingsPanel .jabzy-settings-group>#adminButton::after,#accountSettingsPanel>#adminButton::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#999;font-size:23px;font-weight:300;line-height:1}
-#accountSettingsPanel .jabzy-settings-group>button:active{background:#f7f4fa!important}
-#accountSettingsPanel .jabzy-settings-group .jabzy-line-icon{width:20px;height:20px;flex:0 0 20px;stroke:currentColor;fill:none}
-#accountSettingsPanel #blockedUsersPanel{margin:0 14px 8px!important;background:#f7f4fa!important;color:#24202a!important}
-#accountSettingsPanel .jabzy-settings-actions{margin-top:8px;border-top:7px solid #f5f5f5}
-#accountSettingsPanel .jabzy-settings-actions>button{color:#d04444!important}
-body:not(.light-theme) #accountSettingsPanel{background:#121218!important;color:#fff!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-header{background:#121218;border-bottom-color:#303039}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-back{color:#fff!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group h3{color:#aaa}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button,body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>#adminButton,body:not(.light-theme) #accountSettingsPanel>#adminButton{color:#fff!important;border-bottom-color:#303039!important;background:transparent!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button:active{background:#211b29!important}
-body:not(.light-theme) #accountSettingsPanel #blockedUsersPanel{background:#211b29!important;color:#fff!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-actions{border-top-color:#29242f}
-#profileView .jabzy-profile-actions button{color:#fff!important}
-@media(prefers-reduced-motion:reduce){#accountSettingsPanel{transition:none!important}}
-</style>
 </body>
   </html>
   
@@ -21064,274 +20810,4 @@ body.light-theme #storyEditorBottomBar.jabzy-story-actions-root #storyUploadBtn:
  #storyEditorBottomBar.jabzy-story-actions-root>div{gap:5px!important}
  #storyEditorBottomBar.jabzy-story-actions-root button[onclick*="storyMediaFile"]{padding:8px 10px!important}
 }
-</style>
-
-<style id="jabzy-pending-screen-polish-v1">
-/* Safe, screen-scoped polish for remaining launch UI. No feature handlers or data flows changed. */
-
-/* Home: cleaner header and compact category chips */
-#homeScreen{border-radius:0!important}
-#homeScreen .jabzy-home-header-actions{display:flex;align-items:center;gap:7px}
-#homeScreen .jabzy-home-header-actions>button{width:38px;height:38px;min-width:38px;padding:0!important;margin:0!important;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)!important;border-radius:13px!important;background:rgba(255,255,255,.07)!important;color:#fff!important}
-#homeScreen .jabzy-home-header-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#jabzyVideoCategories button{flex:0 0 auto!important;border:1px solid rgba(108,43,217,.22)!important;border-radius:999px!important;padding:8px 14px!important;margin:0!important;background:rgba(108,43,217,.10)!important;color:inherit!important;font-size:12px!important;font-weight:700!important;white-space:nowrap!important}
-#jabzyVideoCategories button.active{background:#6c2bd9!important;border-color:#6c2bd9!important;color:#fff!important}
-body.light-theme #homeScreen{background:#fff!important;color:#241a2c!important}
-body.light-theme #homeScreen .jabzy-home-header-actions>button{background:#f5eff9!important;border-color:#e9dff0!important;color:#654579!important}
-
-/* Rooms: consistent two-column live-room cards without changing room actions */
-#roomsScreen #activeRoomsList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;align-items:stretch!important}
-#roomsScreen #activeRoomsList>.jabzy-live-room-card,
-#roomsScreen #activeRoomsList>.jabzy-room-card,
-#roomsScreen #activeRoomsList>.room-card{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;overflow:hidden!important;border-radius:17px!important}
-#roomsScreen #activeRoomsList .jabzy-live-room-card h4{font-size:14px!important;line-height:1.3!important}
-#roomsScreen #activeRoomsList .jabzy-live-room-card button{max-width:100%!important}
-#jabzyRoomsHero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 15px;padding:17px 15px;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:linear-gradient(120deg,#6c2bd9,#9b3cc7 58%,#d9469b);color:#fff;box-shadow:0 12px 28px rgba(108,43,217,.20)}
-#jabzyRoomsHero .hero-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
-#jabzyRoomsHero .hero-copy strong{font-size:15px;line-height:1.25}
-#jabzyRoomsHero .hero-copy small{font-size:11px;line-height:1.4;color:rgba(255,255,255,.86)}
-#jabzyRoomsHero button{flex:0 0 auto;width:auto!important;margin:0!important;padding:10px 12px!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important;background:rgba(255,255,255,.17)!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
-@media(max-width:350px){#roomsScreen #activeRoomsList{grid-template-columns:1fr!important}#jabzyRoomsHero{align-items:flex-start;flex-direction:column}}
-
-/* Chats: compact segmented tabs and stable message row spacing */
-#matchesScreen #chatList{max-width:680px;margin-left:auto;margin-right:auto}
-#jabzyChatTabs{display:flex;gap:5px;padding:4px!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important;background:rgba(255,255,255,.045)!important}
-#jabzyChatTabs button{flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important;padding:10px 7px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#a99bb5!important;font-size:12px!important;font-weight:750!important}
-#jabzyChatTabs button.active{background:#6c2bd9!important;color:#fff!important}
-#chatListItems>*,#messageRequestsList>*,#friendRequestsList>*{max-width:100%;box-sizing:border-box}
-body.light-theme #jabzyChatTabs{background:#f2edf6!important;border-color:#e8deed!important}
-body.light-theme #jabzyChatTabs button{color:#665773!important}
-body.light-theme #jabzyChatTabs button.active{background:#6c2bd9!important;color:#fff!important}
-
-/* Settings drawer: clear, readable menu rows in both themes */
-#accountSettingsPanel{padding:18px 14px calc(28px + env(safe-area-inset-bottom))!important;border-radius:22px 0 0 22px!important;background:#15111c!important;border:1px solid rgba(255,255,255,.12)!important}
-#accountSettingsPanel>button{min-height:44px!important;margin:7px 0!important;padding:12px 13px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:13px!important;background:rgba(255,255,255,.055)!important;color:#f7f2fb!important;font-size:13px!important;font-weight:700!important}
-#accountSettingsPanel>button:first-child{width:38px!important;height:38px!important;min-height:38px!important;display:grid!important;place-items:center!important;padding:0!important;margin:0 0 13px auto!important;border-radius:50%!important;background:rgba(255,255,255,.10)!important;font-size:17px!important}
-#accountSettingsPanel>button:active{filter:brightness(1.12)}
-body.light-theme #accountSettingsPanel{background:#faf8fc!important;border-color:#e8dfed!important}
-body.light-theme #accountSettingsPanel>button{background:#fff!important;border-color:#ebe4ef!important;color:#30213b!important}
-
-/* Saved posts: consistent surface and readable content; keep existing list and actions intact */
-#jabzySavedPostsOverlay{background:#100a19!important;color:#fff!important}
-#jabzySavedPostsOverlay article{border-radius:16px!important;border-color:rgba(255,255,255,.12)!important;background:#1b1523!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important}
-#jabzySavedPostsOverlay article video,#jabzySavedPostsOverlay article img{max-height:420px!important;object-fit:contain!important}
-body.light-theme #jabzySavedPostsOverlay{background:#fff!important;color:#30213b!important}
-body.light-theme #jabzySavedPostsOverlay article{background:#fff!important;border-color:#e9e1ee!important;color:#30213b!important;box-shadow:0 5px 18px rgba(50,25,70,.07)!important}
-body.light-theme #jabzySavedPostsOverlay article small{color:#796b84!important}
-
-/* Profile actions and media tabs remain compact on narrow phones */
-#profileScreen .jabzy-profile-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-#profileScreen .jabzy-profile-actions button{min-width:0!important;width:100%!important;margin:0!important;border-radius:12px!important}
-#profileScreen .jabzy-profile-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
-</style>
-
-<style id="jabzy-saved-posts-grid-final">
-/* Saved Posts compact 3-column media grid; database actions and post data remain unchanged. */
-#jabzySavedPostsOverlay .jabzy-saved-posts-grid{
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:5px!important;align-items:start!important;
-}
-#jabzySavedPostsOverlay .jabzy-saved-post-card{
- position:relative!important;display:block!important;min-width:0!important;
- aspect-ratio:1/1!important;overflow:hidden!important;padding:0!important;margin:0!important;
- border-radius:9px!important;background:#1b1523!important;
-}
-#jabzySavedPostsOverlay .jabzy-saved-post-card>div:first-child{
- position:absolute!important;inset:5px 5px auto!important;z-index:3!important;
- display:flex!important;justify-content:flex-end!important;margin:0!important;
-}
-#jabzySavedPostsOverlay .jabzy-saved-post-card>div:first-child strong{display:none!important}
-#jabzySavedPostsOverlay .jabzy-saved-post-card>div:first-child button{
- width:29px!important;height:29px!important;border-radius:50%!important;
- background:rgba(12,8,18,.72)!important;color:#fff!important;font-size:17px!important;
-}
-#jabzySavedPostsOverlay .jabzy-saved-post-media{
- display:block!important;width:100%!important;height:100%!important;max-height:none!important;
- aspect-ratio:1/1!important;object-fit:cover!important;border-radius:0!important;
- background:#100b1c!important;
-}
-#jabzySavedPostsOverlay .jabzy-saved-post-card>p{
- position:absolute!important;left:0!important;right:0!important;bottom:0!important;
- display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;
- overflow:hidden!important;margin:0!important;padding:22px 7px 7px!important;
- color:#fff!important;font-size:10px!important;line-height:1.3!important;
- background:linear-gradient(transparent,rgba(0,0,0,.82))!important;
-}
-#jabzySavedPostsOverlay .jabzy-saved-post-card>small{display:none!important}
-#jabzySavedPostsOverlay .jabzy-saved-post-card:not(:has(.jabzy-saved-post-media)){
- display:flex!important;align-items:flex-end!important;
- background:linear-gradient(145deg,#6c2bd9,#332044)!important;
-}
-#jabzySavedPostsOverlay .jabzy-saved-post-card:not(:has(.jabzy-saved-post-media))>p{
- position:static!important;display:-webkit-box!important;padding:12px!important;
- background:transparent!important;font-size:11px!important;
-}
-@media(min-width:600px){
- #jabzySavedPostsOverlay .jabzy-saved-posts-grid{gap:9px!important}
- #jabzySavedPostsOverlay .jabzy-saved-post-card{border-radius:12px!important}
-}
-</style>
-
-<style id="jabzy-account-settings-polish-v1">
-/* Account settings presentation only. Existing settings actions and handlers are untouched. */
-#accountSettingsPanel{
- position:relative!important;box-sizing:border-box!important;
- padding:48px 12px 14px!important;margin:12px 0 0!important;
- border:1px solid rgba(123,44,191,.22)!important;border-radius:18px!important;
- background:#fff!important;box-shadow:0 8px 26px rgba(24,16,40,.08)!important;
-}
-#accountSettingsPanel>button:first-child{
- position:absolute!important;top:9px!important;right:10px!important;float:none!important;
- width:34px!important;height:34px!important;min-width:34px!important;
- display:grid!important;place-items:center!important;padding:0!important;margin:0!important;
- border:1px solid rgba(108,43,217,.22)!important;border-radius:11px!important;
- background:rgba(108,43,217,.07)!important;color:#6C2BD9!important;font-size:17px!important;
-}
-#accountSettingsPanel>button:not(:first-child){
- width:100%!important;min-height:46px!important;display:flex!important;
- align-items:center!important;justify-content:flex-start!important;gap:10px!important;
- box-sizing:border-box!important;margin:0 0 7px!important;padding:11px 13px!important;
- border:1px solid #ece8f2!important;border-radius:12px!important;
- background:#fff!important;color:#24212b!important;text-align:left!important;
- font-size:13px!important;font-weight:650!important;line-height:1.35!important;
- box-shadow:none!important;
-}
-#accountSettingsPanel>button:not(:first-child):active{background:#f5f0ff!important;border-color:#cdb5f4!important}
-#accountSettingsPanel #blockedUsersPanel{margin:0 0 8px!important;background:#f7f5fa!important;color:#393442!important}
-body:not(.light-theme) #accountSettingsPanel{
- border-color:rgba(123,44,191,.36)!important;background:#17141e!important;
- box-shadow:0 10px 30px rgba(0,0,0,.22)!important;
-}
-body:not(.light-theme) #accountSettingsPanel>button:first-child{
- border-color:#49345d!important;background:#282033!important;color:#d8b4fe!important;
-}
-body:not(.light-theme) #accountSettingsPanel>button:not(:first-child){
- border-color:#302a3a!important;background:#211c2a!important;color:#f4effa!important;
-}
-body:not(.light-theme) #accountSettingsPanel>button:not(:first-child):active{background:#30213f!important;border-color:#6C2BD9!important}
-body:not(.light-theme) #accountSettingsPanel #blockedUsersPanel{background:#211c2a!important;color:#e8e0ef!important}
-#accountSettingsPanel>button:not(:first-child):focus-visible{
- outline:2px solid #7B2CBF!important;outline-offset:2px!important;
-}
-@media(min-width:520px){
- #accountSettingsPanel{padding:52px 16px 16px!important}
- #accountSettingsPanel>button:not(:first-child){min-height:48px!important}
-}
-/* Pure-black media canvas for the full-screen Reels viewer. */
-#reelsScreen,.jabzy-reels-feed,.jabzy-reel-card,.jabzy-reel-video{
- background-color:#000!important;
-}
-</style>
-
-<style id="jabzy-request-tabs-compact-v1">
-/* Compact nested request filters without changing their existing click handlers or data flows. */
-#messageRequestsSection #requestTypeTabs{
- display:flex!important;align-items:center!important;gap:6px!important;
- width:100%!important;max-width:100%!important;box-sizing:border-box!important;
- margin:8px 0 12px!important;padding:4px!important;overflow-x:auto!important;
- border:1px solid #e9e2f0!important;border-radius:13px!important;
- background:#f6f2fa!important;scrollbar-width:none!important;
-}
-#messageRequestsSection #requestTypeTabs::-webkit-scrollbar,
-#messageRequestsSection .jabzy-friend-requests-tabs::-webkit-scrollbar{display:none!important}
-#messageRequestsSection #requestTypeTabs button{
- flex:1 0 auto!important;min-width:0!important;min-height:37px!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- gap:6px!important;margin:0!important;padding:8px 11px!important;
- border:0!important;border-radius:9px!important;background:transparent!important;
- color:#5d4a6b!important;font-size:12px!important;font-weight:750!important;
- white-space:nowrap!important;box-shadow:none!important;
-}
-#messageRequestsSection #requestTypeTabs button.active{
- background:#6C2BD9!important;color:#fff!important;
- box-shadow:0 2px 7px rgba(108,43,217,.2)!important;
-}
-#messageRequestsSection .jabzy-friend-requests-shell{
- margin-top:6px!important;padding:10px!important;border-radius:15px!important;
-}
-#messageRequestsSection .jabzy-friend-requests-tabs{
- display:flex!important;align-items:center!important;gap:5px!important;
- width:max-content!important;max-width:100%!important;overflow-x:auto!important;
- margin:0 0 10px!important;padding:3px!important;border:1px solid #e9e2f0!important;
- border-radius:11px!important;background:#f6f2fa!important;scrollbar-width:none!important;
-}
-#messageRequestsSection .jabzy-friend-requests-tabs button{
- flex:0 0 auto!important;min-height:32px!important;margin:0!important;padding:6px 10px!important;
- border:0!important;border-radius:8px!important;background:transparent!important;
- color:#665773!important;font-size:11px!important;font-weight:700!important;
- white-space:nowrap!important;box-shadow:none!important;
-}
-#messageRequestsSection .jabzy-friend-requests-tabs button.active{
- background:#7B2CBF!important;color:#fff!important;
-}
-body:not(.light-theme) #messageRequestsSection #requestTypeTabs,
-body:not(.light-theme) #messageRequestsSection .jabzy-friend-requests-tabs{
- border-color:#332b3e!important;background:#1b1722!important;
-}
-body:not(.light-theme) #messageRequestsSection #requestTypeTabs button,
-body:not(.light-theme) #messageRequestsSection .jabzy-friend-requests-tabs button{
- color:#d7cfe0!important;
-}
-body:not(.light-theme) #messageRequestsSection #requestTypeTabs button.active,
-body:not(.light-theme) #messageRequestsSection .jabzy-friend-requests-tabs button.active{
- color:#fff!important;
-}
-body:not(.light-theme) #messageRequestsSection .jabzy-friend-requests-shell{
- background:#17141e!important;border-color:#30283a!important;
-}
-@media(max-width:360px){
- #messageRequestsSection #requestTypeTabs button{font-size:11px!important;padding:7px 9px!important}
- #messageRequestsSection .jabzy-friend-requests-shell{padding:8px!important}
-}
-</style>
-
-<style id="jabzy-settings-fullscreen-layout-final-fix">
-/* Final layout override: keep the existing Settings content and actions unchanged. */
-#accountSettingsPanel{
-  position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
-  width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;
-  box-sizing:border-box!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-  z-index:2147483647!important;overflow-x:hidden!important;overflow-y:auto!important;
-  background:#fff!important;color:#171717!important;box-shadow:none!important;
-  transform:translateX(100%);visibility:hidden;pointer-events:none;
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-}
-#accountSettingsPanel.settings-open{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
-#accountSettingsPanel .jabzy-settings-header{
-  position:sticky!important;top:0!important;left:0!important;width:100%!important;min-height:58px!important;
-  box-sizing:border-box!important;z-index:100!important;background:#fff!important;border-bottom:1px solid #e5e7eb!important;
-}
-body:not(.light-theme) #accountSettingsPanel{background:#121218!important;color:#fff!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-header{background:#121218!important;border-bottom-color:#303039!important}
-@media(prefers-reduced-motion:reduce){#accountSettingsPanel{transition:none!important}}
-</style>
-
-<style id="jabzy-settings-compact-spacing-icons-20261219">
-/* Compact Settings layout: CSS-only presentation; all existing actions remain intact. */
-#accountSettingsPanel .jabzy-settings-group{margin:0!important;padding:0 0 8px!important;border:0!important}
-#accountSettingsPanel .jabzy-settings-group + .jabzy-settings-group{border-top:6px solid #f8f9fa!important}
-#accountSettingsPanel .jabzy-settings-group h3{margin:12px 0 4px 16px!important;padding:0!important;font-size:13px!important;line-height:1.35!important;font-weight:600!important;color:#6b7280!important;letter-spacing:0!important}
-#accountSettingsPanel .jabzy-settings-group>button,
-#accountSettingsPanel .jabzy-settings-group>#adminButton,
-#accountSettingsPanel>#adminButton{
- min-height:44px!important;height:auto!important;box-sizing:border-box!important;
- padding:10px 16px!important;margin:0!important;gap:12px!important;
- border:0!important;border-bottom:1px solid #f0f0f0!important;border-radius:0!important;
- display:flex!important;align-items:center!important;text-align:left!important;
-}
-#accountSettingsPanel .jabzy-settings-group .jabzy-line-icon{
- width:20px!important;height:20px!important;min-width:20px!important;flex:0 0 20px!important;
- stroke:#7B2CBF!important;fill:none!important;stroke-width:1.8!important;
- stroke-linecap:round!important;stroke-linejoin:round!important;
-}
-#accountSettingsPanel .jabzy-settings-actions{margin-top:0!important;padding-bottom:8px!important;border-top:6px solid #f8f9fa!important}
-#accountSettingsPanel .jabzy-settings-actions>button{color:#d04444!important}
-#accountSettingsPanel .jabzy-settings-actions .jabzy-line-icon{stroke:#7B2CBF!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group h3{color:#9ca3af!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group + .jabzy-settings-group,
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-actions{border-top-color:#29242f!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button,
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>#adminButton,
-body:not(.light-theme) #accountSettingsPanel>#adminButton{border-bottom-color:#303039!important}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group .jabzy-line-icon{stroke:#b68aff!important}
 </style>
