@@ -3000,35 +3000,42 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
 
 <div style="margin:0;padding:0;border:0;background:transparent;">
 
-  <div id="accountSettingsPanel" style="display:none;margin-top:12px;">
-
-   <button type="button" onclick="toggleAccountSettings()"
-style="width:auto;float:right;margin:0 0 12px;padding:9px 14px;border-radius:20px;">
-✕
-</button>
-<div style="clear:both;"></div>
-    
-    <button type="button" onclick="toggleBlockedUsers()">
-      🚫 Blocked Users
-    </button>
+  <div id="accountSettingsPanel" aria-label="Settings and activity" aria-hidden="true" style="display:none;">
+  <header class="jabzy-settings-header">
+    <button type="button" class="jabzy-settings-back" onclick="toggleAccountSettings()" aria-label="Back">‹</button>
+    <h2>Settings and activity</h2>
+  </header>
+  <section class="jabzy-settings-group" aria-label="Your account">
+    <h3>Your account</h3>
+    <button type="button" onclick="openAccountInformation()">📱 Account Information</button>
+    <button type="button" onclick="openJabzySettings('security')">🔑 Security</button>
+  </section>
+  <section class="jabzy-settings-group" aria-label="Who can see your content">
+    <h3>Who can see your content</h3>
+    <button type="button" onclick="openJabzySettings('privacy')">🔒 Privacy</button>
+    <button type="button" onclick="toggleBlockedUsers()">🚫 Blocked Users</button>
     <div id="blockedUsersPanel" style="display:none;padding:10px;background:#171222;border-radius:12px;">
       <div id="blockedUsers">No blocked users.</div>
     </div>
-
-    <button type="button" onclick="openJabzySettings('privacy')">🔒 Privacy</button>
+  </section>
+  <section class="jabzy-settings-group" aria-label="Your app and media">
+    <h3>Your app and media</h3>
     <button type="button" onclick="openJabzySettings('notifications')">🔔 Notifications</button>
-    <button type="button" onclick="openJabzySettings('security')">🔑 Security</button>
-    <button type="button" onclick="openAccountInformation()">📱 Account Information</button>
-    <button type="button" onclick="openLanguageSettings()">🌐 Language</button>
     <button type="button" onclick="openAppearanceSettings()">🎨 Appearance</button>
-    <button type="button" onclick="appStatus('Delete Account option coming soon ❤️')">🗑️ Delete Account</button>
-    <button type="button" onclick="openPrivacyPolicy()">📜 Privacy Policy</button>
-    <button type="button" onclick="openTermsConditions()">📄 Terms & Conditions</button>
-    <button type="button" onclick="openAboutApp()">ℹ️ About App</button>
-    <button type="button" onclick="openUserSupport('feedback')">💬 Feedback</button>
+    <button type="button" onclick="openLanguageSettings()">🌐 Language</button>
+  </section>
+  <section class="jabzy-settings-group" aria-label="More info and support">
+    <h3>More info and support</h3>
     <button type="button" onclick="openUserSupport('help')">❓ Help &amp; Support</button>
+    <button type="button" onclick="openUserSupport('feedback')">💬 Feedback</button>
+    <button type="button" onclick="openPrivacyPolicy()">📜 Privacy Policy</button>
+    <button type="button" onclick="openTermsConditions()">📄 Terms &amp; Conditions</button>
+    <button type="button" onclick="openAboutApp()">ℹ️ About App</button>
+  </section>
+  <div class="jabzy-settings-group jabzy-settings-actions" aria-label="Actions">
+    <h3>Actions</h3>
+    <button type="button" onclick="appStatus('Delete Account option coming soon ❤️')">🗑️ Delete Account · Coming Soon</button>
     <button type="button" onclick="logout()">🚪 Log Out</button>
-
   </div>
 </div>
 
@@ -4573,11 +4580,22 @@ async function submitUserSupport(){
 
   function toggleAccountSettings(){
   const panel=document.getElementById("accountSettingsPanel");
-
   if(!panel)return;
-
-  panel.style.display=
-    panel.style.display==="none" ? "block" : "none";
+  const opening=!panel.classList.contains("settings-open");
+  if(opening){
+    panel.style.display="block";
+    panel.setAttribute("aria-hidden","false");
+    panel.dataset.previousBodyOverflow=document.body.style.overflow||"";
+    document.body.style.overflow="hidden";
+    requestAnimationFrame(()=>panel.classList.add("settings-open"));
+  }else{
+    panel.classList.remove("settings-open");
+    panel.setAttribute("aria-hidden","true");
+    document.body.style.overflow=panel.dataset.previousBodyOverflow||"";
+    window.setTimeout(()=>{
+      if(!panel.classList.contains("settings-open"))panel.style.display="none";
+    },300);
+  }
 }
 
 
@@ -18458,6 +18476,33 @@ body.light-theme #roomsScreen #jabzyRoomsHeader h2{color:#171717!important}
 })();
 </script>
 
+
+<style id="jabzy-settings-activity-fullscreen-20261219">
+#accountSettingsPanel{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:0 0 calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;z-index:2147482500!important;overflow-x:hidden!important;overflow-y:auto!important;background:#fff!important;color:#171717!important;box-shadow:none!important;transform:translateX(100%);visibility:hidden;pointer-events:none;transition:transform .28s ease,visibility .28s ease;animation:none!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#accountSettingsPanel.settings-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+#accountSettingsPanel .jabzy-settings-header{position:sticky;top:0;z-index:4;height:58px;min-height:58px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid #eee}
+#accountSettingsPanel .jabzy-settings-header h2{margin:0;color:inherit;font-size:17px;font-weight:750;letter-spacing:0}
+#accountSettingsPanel .jabzy-settings-back{flex:0 0 36px!important;width:36px!important;height:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#171717!important;font-size:32px!important;font-weight:400!important;line-height:1!important;box-shadow:none!important}
+#accountSettingsPanel .jabzy-settings-group{margin:0;padding:17px 0 5px;border:0}
+#accountSettingsPanel .jabzy-settings-group h3{margin:0;padding:0 18px 9px;color:#777;font-size:12px;font-weight:700;letter-spacing:.25px}
+#accountSettingsPanel .jabzy-settings-group>button,#accountSettingsPanel>#adminButton{position:relative;width:100%!important;min-height:51px!important;display:flex!important;align-items:center!important;gap:13px!important;margin:0!important;padding:11px 42px 11px 18px!important;text-align:left!important;border:0!important;border-bottom:1px solid #eee!important;border-radius:0!important;background:transparent!important;color:#171717!important;font-size:14px!important;font-weight:500!important;line-height:1.35!important;box-shadow:none!important}
+#accountSettingsPanel .jabzy-settings-group>button::after,#accountSettingsPanel>#adminButton::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#999;font-size:23px;font-weight:300;line-height:1}
+#accountSettingsPanel .jabzy-settings-group>button:active{background:#f7f4fa!important}
+#accountSettingsPanel .jabzy-settings-group .jabzy-line-icon{width:20px;height:20px;flex:0 0 20px;stroke:currentColor;fill:none}
+#accountSettingsPanel #blockedUsersPanel{margin:0 14px 8px!important;background:#f7f4fa!important;color:#24202a!important}
+#accountSettingsPanel .jabzy-settings-actions{margin-top:8px;border-top:7px solid #f5f5f5}
+#accountSettingsPanel .jabzy-settings-actions>button{color:#d04444!important}
+body:not(.light-theme) #accountSettingsPanel{background:#121218!important;color:#fff!important}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-header{background:#121218;border-bottom-color:#303039}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-back{color:#fff!important}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group h3{color:#aaa}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button,body:not(.light-theme) #accountSettingsPanel>#adminButton{color:#fff!important;border-bottom-color:#303039!important;background:transparent!important}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button:active{background:#211b29!important}
+body:not(.light-theme) #accountSettingsPanel #blockedUsersPanel{background:#211b29!important;color:#fff!important}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-actions{border-top-color:#29242f}
+#profileView .jabzy-profile-actions button{color:#fff!important}
+@media(prefers-reduced-motion:reduce){#accountSettingsPanel{transition:none!important}}
+</style>
 </body>
   </html>
   
