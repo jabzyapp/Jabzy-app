@@ -15977,17 +15977,29 @@ function showTab(tab,fromBack=false){
   }
   localStorage.setItem("jabzyLastTab",tab);
 
-  const screens=[
-  "home","discover","likes","matches",
-  "chats","rooms","profile","notifications","dailyRewards","reels"
-];
-
-  screens.forEach(name=>{
-    const screen=document.getElementById(name+"Screen");
-     console.log(name, screen);
-    
-    if(screen) {
-      screen.style.display=name===tab?(name==="reels"?"flex":"block"):"none";
+  // Resolve the Chats tab to its actual container (matchesScreen).
+  // Use inline important visibility so older screen-specific CSS cannot leave
+  // a selected tab hidden behind a conflicting display rule.
+  const screenIds={
+    home:"homeScreen",
+    discover:"discoverScreen",
+    likes:"likesScreen",
+    matches:"matchesScreen",
+    chats:"matchesScreen",
+    rooms:"roomsScreen",
+    profile:"profileScreen",
+    notifications:"notificationsScreen",
+    dailyRewards:"dailyRewardsScreen",
+    reels:"reelsScreen"
+  };
+  Object.entries(screenIds).forEach(([name,id])=>{
+    const screen=document.getElementById(id);
+    if(!screen)return;
+    const active=name===tab;
+    screen.style.setProperty("display",active?(name==="reels"?"flex":"block"):"none","important");
+    if(active){
+      screen.style.setProperty("visibility","visible","important");
+      screen.style.setProperty("pointer-events","auto","important");
     }
   });
 
