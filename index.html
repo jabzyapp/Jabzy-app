@@ -5670,6 +5670,7 @@ function updateHomePostAudienceHint(){
 }
 function openHomePostComposer(){
   if(!me){appStatus("Please login first.");return;}
+  const nav=document.querySelector(".bottom-nav");if(nav)nav.style.setProperty("display","none","important");
   const modal=document.getElementById("homePostModal");
   if(modal){modal.style.display="block";document.body.style.overflow="hidden";modal.style.height="100dvh";modal.style.top="0";const caption=document.getElementById("homePostText");if(caption){caption.value="";caption.placeholder="What's on your mind, JABZY?";caption.style.display="block";caption.style.height="auto";}const input=document.getElementById("homePostMedia");if(input)input.value="";clearHomePostInlinePreview();jabzySelectedTextPostStyle="none";const picker=document.getElementById("jabzyTextBackgroundPicker");if(picker)picker.style.display="none";renderJabzyTextBackgroundOptions();updateJabzyTextPostPreview();document.getElementById("homePostButton").textContent="Post";syncHomePostKeyboardLayout();}
 }
@@ -5688,6 +5689,7 @@ function closeHomePostComposer(){
   const modal=document.getElementById("homePostModal");
   if(modal){modal.style.display="none";modal.style.height="";modal.style.top="";modal.style.bottom="";const dock=document.getElementById("homePostMediaDock");if(dock)dock.style.bottom="0px";}
   document.body.style.overflow="";
+  const nav=document.querySelector(".bottom-nav");if(nav)nav.style.setProperty("display","flex","important");
 }
 if(!window._jabzyHomePostKeyboardFit){
  window.addEventListener("resize",syncHomePostKeyboardLayout);
