@@ -5676,15 +5676,20 @@ function openHomePostComposer(){
 }
 function syncHomePostKeyboardLayout(){
   const modal=document.getElementById("homePostModal"),dock=document.getElementById("homePostMediaDock");if(!modal||!dock||modal.style.display==="none")return;
-  const vv=window.visualViewport,active=modal.contains(document.activeElement),keyboardHeight=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0,keyboardOpen=!!(vv&&active&&keyboardHeight>120);
+  const vv=window.visualViewport,active=modal.contains(document.activeElement),mobile=window.matchMedia&&window.matchMedia("(max-width: 768px)").matches;
+  const layoutHeight=Math.max(document.documentElement.clientHeight||0,window.innerHeight||0);
+  const viewportLoss=vv?Math.max(layoutHeight-vv.height-vv.offsetTop,(window.screen&&window.screen.height?window.screen.height-vv.height:0)):0;
+  const keyboardOpen=!!(vv&&active&&mobile&&viewportLoss>180);
   if(keyboardOpen){const picker=document.getElementById("jabzyTextBackgroundPicker");if(picker)picker.style.display="none";}
   dock.style.display="block";
   dock.style.visibility="visible";
   dock.style.opacity="1";
+  dock.style.position="fixed";
   dock.style.zIndex="2147483001";
   dock.style.left="0";
   dock.style.right="0";
-  dock.style.bottom=(keyboardOpen?keyboardHeight:0)+"px";
+  dock.style.bottom=keyboardOpen?"auto":"0px";
+  dock.style.top=keyboardOpen?Math.max(0,vv.offsetTop+vv.height-dock.offsetHeight)+"px":"auto";
   dock.style.paddingBottom=keyboardOpen?"6px":"calc(10px + env(safe-area-inset-bottom))";
   modal.style.height=keyboardOpen?Math.max(240,vv.height)+"px":"100dvh";
   modal.style.top=keyboardOpen?vv.offsetTop+"px":"0";
