@@ -18369,7 +18369,7 @@ body:not(.light-theme) .jabzy-profile-actions button{background:#29252f!importan
 (function(){
   function apply(){
     const admin=document.getElementById("adminButton"),drawer=document.getElementById("accountSettingsPanel");
-    if(admin&&drawer&&admin.parentElement!==drawer){admin.style.display="";admin.style.width="100%";admin.style.margin="8px 0";admin.textContent="👑 Admin Dashboard";drawer.insertBefore(admin,drawer.lastElementChild);}
+    if(admin&&drawer&&admin.parentElement!==drawer.querySelector('.jabzy-settings-group[aria-label="Your account"]')){admin.style.width="100%";admin.style.margin="0";admin.textContent="👑 Admin Dashboard";const accountGroup=drawer.querySelector('.jabzy-settings-group[aria-label="Your account"]');if(accountGroup)accountGroup.appendChild(admin);}
     const profile=document.querySelector(".jabzy-profile-summary");
     const name=document.getElementById("viewUsername");
     if(profile&&name&&!document.getElementById("viewHandle")){
@@ -18485,8 +18485,8 @@ body.light-theme #roomsScreen #jabzyRoomsHeader h2{color:#171717!important}
 #accountSettingsPanel .jabzy-settings-back{flex:0 0 36px!important;width:36px!important;height:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#171717!important;font-size:32px!important;font-weight:400!important;line-height:1!important;box-shadow:none!important}
 #accountSettingsPanel .jabzy-settings-group{margin:0;padding:17px 0 5px;border:0}
 #accountSettingsPanel .jabzy-settings-group h3{margin:0;padding:0 18px 9px;color:#777;font-size:12px;font-weight:700;letter-spacing:.25px}
-#accountSettingsPanel .jabzy-settings-group>button,#accountSettingsPanel>#adminButton{position:relative;width:100%!important;min-height:51px!important;display:flex!important;align-items:center!important;gap:13px!important;margin:0!important;padding:11px 42px 11px 18px!important;text-align:left!important;border:0!important;border-bottom:1px solid #eee!important;border-radius:0!important;background:transparent!important;color:#171717!important;font-size:14px!important;font-weight:500!important;line-height:1.35!important;box-shadow:none!important}
-#accountSettingsPanel .jabzy-settings-group>button::after,#accountSettingsPanel>#adminButton::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#999;font-size:23px;font-weight:300;line-height:1}
+#accountSettingsPanel .jabzy-settings-group>button,#accountSettingsPanel .jabzy-settings-group>#adminButton,#accountSettingsPanel>#adminButton{position:relative;width:100%!important;min-height:51px!important;display:flex!important;align-items:center!important;gap:13px!important;margin:0!important;padding:11px 42px 11px 18px!important;text-align:left!important;border:0!important;border-bottom:1px solid #eee!important;border-radius:0!important;background:transparent!important;color:#171717!important;font-size:14px!important;font-weight:500!important;line-height:1.35!important;box-shadow:none!important}
+#accountSettingsPanel .jabzy-settings-group>button::after,#accountSettingsPanel .jabzy-settings-group>#adminButton::after,#accountSettingsPanel>#adminButton::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#999;font-size:23px;font-weight:300;line-height:1}
 #accountSettingsPanel .jabzy-settings-group>button:active{background:#f7f4fa!important}
 #accountSettingsPanel .jabzy-settings-group .jabzy-line-icon{width:20px;height:20px;flex:0 0 20px;stroke:currentColor;fill:none}
 #accountSettingsPanel #blockedUsersPanel{margin:0 14px 8px!important;background:#f7f4fa!important;color:#24202a!important}
@@ -18496,7 +18496,7 @@ body:not(.light-theme) #accountSettingsPanel{background:#121218!important;color:
 body:not(.light-theme) #accountSettingsPanel .jabzy-settings-header{background:#121218;border-bottom-color:#303039}
 body:not(.light-theme) #accountSettingsPanel .jabzy-settings-back{color:#fff!important}
 body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group h3{color:#aaa}
-body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button,body:not(.light-theme) #accountSettingsPanel>#adminButton{color:#fff!important;border-bottom-color:#303039!important;background:transparent!important}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button,body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>#adminButton,body:not(.light-theme) #accountSettingsPanel>#adminButton{color:#fff!important;border-bottom-color:#303039!important;background:transparent!important}
 body:not(.light-theme) #accountSettingsPanel .jabzy-settings-group>button:active{background:#211b29!important}
 body:not(.light-theme) #accountSettingsPanel #blockedUsersPanel{background:#211b29!important;color:#fff!important}
 body:not(.light-theme) #accountSettingsPanel .jabzy-settings-actions{border-top-color:#29242f}
