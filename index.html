@@ -15959,7 +15959,11 @@ function showTab(tab,fromBack=false){
   // All primary screens, including Rooms and Reels, are inside #app.
   // Keep the app shell visible while showTab() switches the active screen.
   const appShell=document.getElementById("app");
-  if(appShell){
+  // The bottom navigation is mounted directly under <body>, so it can remain
+  // visible even when the authenticated #app shell still has the .hidden class.
+  // Only an authenticated session may reveal the app shell from this handler.
+  if(appShell && document.body.classList.contains("jabzy-authenticated")){
+    appShell.classList.remove("hidden");
     appShell.style.setProperty("display","block","important");
     appShell.style.setProperty("visibility","visible","important");
     appShell.style.setProperty("pointer-events","auto","important");
