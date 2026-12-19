@@ -3034,10 +3034,25 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
   </section>
   <div class="jabzy-settings-group jabzy-settings-actions" aria-label="Actions">
     <h3>Actions</h3>
-    <button type="button" onclick="appStatus('Delete Account option coming soon ❤️')">🗑️ Delete Account · Coming Soon</button>
     <button type="button" onclick="logout()">🚪 Log Out</button>
+    <button type="button" onclick="appStatus('Delete Account option coming soon ❤️')">🗑️ Delete Account · Coming Soon</button>
   </div>
 </div>
+<script id="jabzy-settings-detach-to-body-20261219">
+(function(){
+  function detachSettingsFromProfile(){
+    const panel=document.getElementById("accountSettingsPanel");
+    if(panel && panel.parentElement!==document.body){
+      document.body.appendChild(panel);
+    }
+  }
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",detachSettingsFromProfile,{once:true});
+  }else{
+    detachSettingsFromProfile();
+  }
+})();
+</script>
 
 <div id="accountInformationModal" style="display:none;position:fixed;inset:0;z-index:100090;background:rgba(7,5,16,.88);backdrop-filter:blur(9px);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;">
   <div style="width:100%;max-width:440px;max-height:92vh;overflow-y:auto;padding:20px;background:linear-gradient(155deg,#241632,#110d1d 78%);border:1px solid #76519a;border-radius:24px;color:#fff;box-sizing:border-box;box-shadow:0 22px 70px #0009;">
@@ -18478,9 +18493,9 @@ body.light-theme #roomsScreen #jabzyRoomsHeader h2{color:#171717!important}
 
 
 <style id="jabzy-settings-activity-fullscreen-20261219">
-#accountSettingsPanel{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:0 0 calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;z-index:2147482500!important;overflow-x:hidden!important;overflow-y:auto!important;background:#fff!important;color:#171717!important;box-shadow:none!important;transform:translateX(100%);visibility:hidden;pointer-events:none;transition:transform .28s ease,visibility .28s ease;animation:none!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#accountSettingsPanel{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:0 0 calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;z-index:2147482500!important;overflow-x:hidden!important;overflow-y:auto!important;background:#fff!important;color:#171717!important;box-shadow:none!important;transform:translateX(100%);visibility:hidden;pointer-events:none;transition:transform .28s ease,visibility .28s ease;animation:none!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #accountSettingsPanel.settings-open{transform:translateX(0);visibility:visible;pointer-events:auto}
-#accountSettingsPanel .jabzy-settings-header{position:sticky;top:0;z-index:4;height:58px;min-height:58px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid #eee}
+#accountSettingsPanel .jabzy-settings-header{position:sticky!important;top:0!important;z-index:10!important;height:58px;min-height:58px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;margin:0!important;background:#fff;border-bottom:1px solid #eee}
 #accountSettingsPanel .jabzy-settings-header h2{margin:0;color:inherit;font-size:17px;font-weight:750;letter-spacing:0}
 #accountSettingsPanel .jabzy-settings-back{flex:0 0 36px!important;width:36px!important;height:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#171717!important;font-size:32px!important;font-weight:400!important;line-height:1!important;box-shadow:none!important}
 #accountSettingsPanel .jabzy-settings-group{margin:0;padding:17px 0 5px;border:0}
