@@ -4596,17 +4596,17 @@ async function submitUserSupport(){
   function toggleAccountSettings(){
   const panel=document.getElementById("accountSettingsPanel");
   if(!panel)return;
+  if(panel.parentElement!==document.body)document.body.appendChild(panel);
   const opening=!panel.classList.contains("settings-open");
   if(opening){
     panel.style.display="block";
     panel.setAttribute("aria-hidden","false");
-    panel.dataset.previousBodyOverflow=document.body.style.overflow||"";
     document.body.style.overflow="hidden";
     requestAnimationFrame(()=>panel.classList.add("settings-open"));
   }else{
     panel.classList.remove("settings-open");
     panel.setAttribute("aria-hidden","true");
-    document.body.style.overflow=panel.dataset.previousBodyOverflow||"";
+    document.body.style.overflow="";
     window.setTimeout(()=>{
       if(!panel.classList.contains("settings-open"))panel.style.display="none";
     },300);
@@ -21241,4 +21241,25 @@ body:not(.light-theme) #messageRequestsSection .jabzy-friend-requests-shell{
  #messageRequestsSection #requestTypeTabs button{font-size:11px!important;padding:7px 9px!important}
  #messageRequestsSection .jabzy-friend-requests-shell{padding:8px!important}
 }
+</style>
+
+<style id="jabzy-settings-fullscreen-layout-final-fix">
+/* Final layout override: keep the existing Settings content and actions unchanged. */
+#accountSettingsPanel{
+  position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+  width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;
+  box-sizing:border-box!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  z-index:2147483647!important;overflow-x:hidden!important;overflow-y:auto!important;
+  background:#fff!important;color:#171717!important;box-shadow:none!important;
+  transform:translateX(100%);visibility:hidden;pointer-events:none;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+#accountSettingsPanel.settings-open{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+#accountSettingsPanel .jabzy-settings-header{
+  position:sticky!important;top:0!important;left:0!important;width:100%!important;min-height:58px!important;
+  box-sizing:border-box!important;z-index:100!important;background:#fff!important;border-bottom:1px solid #e5e7eb!important;
+}
+body:not(.light-theme) #accountSettingsPanel{background:#121218!important;color:#fff!important}
+body:not(.light-theme) #accountSettingsPanel .jabzy-settings-header{background:#121218!important;border-bottom-color:#303039!important}
+@media(prefers-reduced-motion:reduce){#accountSettingsPanel{transition:none!important}}
 </style>
