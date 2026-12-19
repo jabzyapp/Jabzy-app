@@ -15956,6 +15956,21 @@ if(!window.__jabzyHomeVideoPauseReady){
 }
 
 function showTab(tab,fromBack=false){
+  // Reveal the requested screen immediately, before optional panel cleanup or data loading.
+  // This keeps navigation usable even if a nested-panel cleanup throws.
+  if(tab==="friends")tab="chats";
+  const immediateScreenIds={home:"homeScreen",discover:"discoverScreen",likes:"likesScreen",matches:"matchesScreen",chats:"matchesScreen",rooms:"roomsScreen",profile:"profileScreen",notifications:"notificationsScreen",dailyRewards:"dailyRewardsScreen",reels:"reelsScreen"};
+  const immediateScreen=document.getElementById(immediateScreenIds[tab]||"");
+  if(immediateScreen){
+    document.querySelectorAll(".app-screen").forEach(screen=>{
+      screen.style.setProperty("display","none","important");
+      screen.style.setProperty("visibility","hidden","important");
+      screen.style.setProperty("pointer-events","none","important");
+    });
+    immediateScreen.style.setProperty("display",tab==="reels"?"flex":"block","important");
+    immediateScreen.style.setProperty("visibility","visible","important");
+    immediateScreen.style.setProperty("pointer-events","auto","important");
+  }
   // Dismiss nested panels without invoking navigation functions recursively.
   const searchScreen=document.getElementById("jabzySearchScreen");
   if(searchScreen&&getComputedStyle(searchScreen).display!=="none")closeJabzySearch();
