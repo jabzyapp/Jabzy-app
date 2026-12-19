@@ -5676,10 +5676,16 @@ function openHomePostComposer(){
 }
 function syncHomePostKeyboardLayout(){
   const modal=document.getElementById("homePostModal"),dock=document.getElementById("homePostMediaDock");if(!modal||!dock||modal.style.display==="none")return;
-  const vv=window.visualViewport,active=modal.contains(document.activeElement),keyboardOpen=!!(vv&&active&&window.innerHeight-(vv.height+vv.offsetTop)>120);
+  const vv=window.visualViewport,active=modal.contains(document.activeElement),keyboardHeight=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0,keyboardOpen=!!(vv&&active&&keyboardHeight>120);
   if(keyboardOpen){const picker=document.getElementById("jabzyTextBackgroundPicker");if(picker)picker.style.display="none";}
-  const keyboardHeight=keyboardOpen?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
-  dock.style.bottom=keyboardHeight+"px";
+  dock.style.display="block";
+  dock.style.visibility="visible";
+  dock.style.opacity="1";
+  dock.style.zIndex="2147483001";
+  dock.style.left="0";
+  dock.style.right="0";
+  dock.style.bottom=(keyboardOpen?keyboardHeight:0)+"px";
+  dock.style.paddingBottom=keyboardOpen?"6px":"calc(10px + env(safe-area-inset-bottom))";
   modal.style.height=keyboardOpen?Math.max(240,vv.height)+"px":"100dvh";
   modal.style.top=keyboardOpen?vv.offsetTop+"px":"0";
   modal.style.bottom="auto";
