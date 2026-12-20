@@ -4263,6 +4263,7 @@ function jabzyNotificationText(n,name){
 function setJabzyNotificationFilter(filter,button){
   jabzyNotificationFilter=filter;
   document.querySelectorAll("[data-jabzy-filter]").forEach(b=>b.classList.toggle("active",b.dataset.jabzyFilter===filter));
+  if(box)box.removeAttribute("aria-busy");
   renderJabzyNotifications();
 }
 function renderJabzyNotifications(){
@@ -7145,9 +7146,9 @@ async function loadMyProfilePosts(){
   const box=document.getElementById("myProfilePosts");if(!box||!me)return;
   box.innerHTML=Array.from({length:6},()=>'<i class="jabzy-profile-grid-skeleton-tile"></i>').join("");box.classList.add("jabzy-profile-skeleton-grid");box.setAttribute("aria-busy","true");
   const {data:posts,error}=await db.from("posts").select("id,content,media_url,media_type,created_at").eq("user_id",me.id).order("created_at",{ascending:false});
-  if(error){console.warn("My profile posts:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye. Please try again.</div>';return;}
+  if(error){console.warn("My profile posts:",error.message);box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye. Please try again.</div>';return;}
   await refreshMyPostCount();
-  box.replaceChildren();
+  box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
   if(!posts||!posts.length){box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No posts yet</strong><br>Your photos and videos will appear here.</div>';return;}
   posts.forEach(async post=>{
     const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";
@@ -7215,7 +7216,7 @@ async function refreshPublicProfilePostCount(userId,friendView=false){
 }
 async function loadPublicProfilePosts(userId){
   const box=document.getElementById("publicProfilePosts");if(!box||!userId)return;
-  box.innerHTML='<div class="jabzy-profile-empty">Loading posts...</div>';
+  box.innerHTML=Array.from({length:6},()=>'<i></i>').join("");box.classList.add("jabzy-profile-skeleton-grid");box.setAttribute("aria-busy","true");
   let friendView=false;
   if(me&&me.id!==userId){
     const {data:friendRows,error:friendError}=await db.from("friend_requests")
@@ -7234,13 +7235,13 @@ async function loadPublicProfilePosts(userId){
   ]);
   if(postsResult.error||reelsResult.error){
     console.warn("Public profile content:",postsResult.error?.message||reelsResult.error?.message);
-    box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye.</div>';return;
+    box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye.</div>';return;
   }
   const items=[
     ...(postsResult.data||[]).map(item=>({...item,_kind:"post"})),
     ...(reelsResult.data||[]).map(item=>({...item,_kind:"reel"}))
   ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-  box.replaceChildren();
+  box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
   if(!items.length){
     box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No public posts yet</strong></div>';
     await refreshPublicProfilePostCount(userId,friendView);return;
@@ -13893,14 +13894,14 @@ async function loadActiveRooms(){
     .select("id,name,category,room_type,visibility,status,created_at,created_by")
     .eq("status","active").eq("visibility","public")
     .order("created_at",{ascending:false});
-  if(error){box.textContent=error.message;return;}
+  if(error){box.removeAttribute("aria-busy");box.textContent=error.message;return;}
   if(!data||!data.length){
-    box.innerHTML='<div id="jabzyNoLiveRooms"><div class="jabzy-no-room-icon">🎙️</div><b class="jabzy-empty-title">No live rooms yet</b><div class="jabzy-empty-description">Be the first to start a room and invite friends.</div></div>';
+    box.removeAttribute("aria-busy");box.innerHTML='<div id="jabzyNoLiveRooms"><div class="jabzy-no-room-icon">🎙️</div><b class="jabzy-empty-title">No live rooms yet</b><div class="jabzy-empty-description">Be the first to start a room and invite friends.</div></div>';
     return;
   }
   const roomIds=data.map(room=>room.id);
   const {data:members,error:membersError}=await db.from("live_room_members").select("room_id,user_id").in("room_id",roomIds);
-  if(membersError){box.textContent=membersError.message;return;}
+  if(membersError){box.removeAttribute("aria-busy");box.textContent=membersError.message;return;}
   const counts={},membersByRoom={};
   (members||[]).forEach(member=>{
     counts[member.room_id]=(counts[member.room_id]||0)+1;
@@ -13912,7 +13913,7 @@ async function loadActiveRooms(){
     const {data:profiles}=await db.from("profiles").select("id,username,photo_url").in("id",profileIds);
     (profiles||[]).forEach(profile=>profileMap[profile.id]=profile);
   }
-  box.replaceChildren();
+  box.removeAttribute("aria-busy");box.replaceChildren();
   data.forEach(room=>{
     const card=document.createElement("article");
     card.className="jabzy-live-room-card";
