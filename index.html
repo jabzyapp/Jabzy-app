@@ -2571,6 +2571,10 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
 #storyViewerActions input{min-height:40px!important;}
 #storyViewerActions button{min-height:38px!important;}
 </style>
+
+<style id="jabzy-remaining-skeleton-styles">
+.jabzy-admin-skeleton-list{display:flex;flex-direction:column;gap:10px}.jabzy-admin-skeleton-list>i{display:none}.jabzy-admin-skeleton-list>span,.jabzy-admin-skeleton-card{position:relative;display:flex;align-items:center;gap:12px;min-height:70px;padding:13px;border:1px solid #ffffff12;border-radius:15px;background:#211a2a;overflow:hidden}.jabzy-admin-skeleton-card>i,.jabzy-admin-skeleton-list>span:before{content:"";display:block;width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:#30263a}.jabzy-admin-skeleton-card>span,.jabzy-admin-skeleton-list>span{display:flex;flex:1;flex-direction:column;gap:9px}.jabzy-admin-skeleton-card b,.jabzy-admin-skeleton-card small,.jabzy-admin-skeleton-list b,.jabzy-admin-skeleton-list small{display:block;height:9px;border-radius:8px;background:#30263a}.jabzy-admin-skeleton-card b,.jabzy-admin-skeleton-list b{width:58%}.jabzy-admin-skeleton-card small,.jabzy-admin-skeleton-list small{width:84%}.jabzy-admin-skeleton-card:after,.jabzy-admin-skeleton-list>span:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);animation:jabzySkeletonShimmer 1.2s infinite}.light-theme .jabzy-admin-skeleton-card,.light-theme .jabzy-admin-skeleton-list>span{background:#fff;border-color:#e8deed}.light-theme .jabzy-admin-skeleton-card>i,.light-theme .jabzy-admin-skeleton-list>span:before,.light-theme .jabzy-admin-skeleton-card b,.light-theme .jabzy-admin-skeleton-card small,.light-theme .jabzy-admin-skeleton-list b,.light-theme .jabzy-admin-skeleton-list small{background:#e9e1ef}
+</style>
 </head>
 <body class="jabzy-auth-booting">
 <script>
@@ -7178,12 +7182,12 @@ function switchMyProfileTab(tab){
 }
 async function loadMyProfileReels(mode){
   const box=document.getElementById("myProfilePosts");if(!box||!me)return;
-  box.innerHTML='<div class="jabzy-profile-empty">Loading videos...</div>';
+  box.innerHTML=Array.from({length:6},()=>'<i></i>').join("");box.classList.add("jabzy-profile-skeleton-grid");box.setAttribute("aria-busy","true");
   let query=db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,created_at,tagged_user_ids").eq("status","published").order("created_at",{ascending:false});
   query=mode==="videos"?query.eq("user_id",me.id):query.contains("tagged_user_ids",[me.id]).neq("audience","only_me");
   const {data:reels,error}=await query;
-  if(error){console.warn("Profile Reels:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Videos load nahi ho paaye. Please try again.</div>';return;}
-  box.replaceChildren();
+  if(error){console.warn("Profile Reels:",error.message);box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Videos load nahi ho paaye. Please try again.</div>';return;}
+  box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
   if(!reels?.length){box.innerHTML=mode==="videos"?'<div class="jabzy-profile-empty">🎬<br><strong>No videos yet</strong><br>Your uploaded Reels will appear here. Photos are not shown.</div>':'<div class="jabzy-profile-empty">♙<br><strong>No tagged Reels yet</strong><br>Reels you are tagged in will appear here.</div>';return;}
   const {data:viewRows,error:viewError}=await db.from("reel_views").select("reel_id").in("reel_id",reels.map(reel=>reel.id));
   if(viewError)console.warn("Profile Reel view counts:",viewError.message);
@@ -8137,7 +8141,7 @@ async function showSwipeCard(){
     clearInterval(window.jabzyDiscoverEmptyPoll);
     window.jabzyDiscoverEmptyPoll=null;
   }
-  card.innerHTML='<div class="discover-loading">Loading profile…</div>';
+  card.innerHTML='<div class="jabzy-discover-skeleton" aria-busy="true"><i class="jabzy-skel-avatar"></i><i class="jabzy-skel-line wide"></i><i class="jabzy-skel-line short"></i><i class="jabzy-skel-media"></i><i class="jabzy-skel-line medium"></i><i class="jabzy-skel-line short"></i><span class="jabzy-skel-actions"><i></i><i></i><i></i></span></div>';
   if(friendBtn){friendBtn.disabled=true;friendBtn.textContent="Loading…";}
   const isAdminDiscover=await isOfficialAdminUser(p.id);
   const discoverName=isAdminDiscover?"JABZY OFFICIAL":(p.username||"User");
@@ -11496,12 +11500,12 @@ if(nav)nav.style.display="grid";
 let header=document.getElementById("adminSubpageHeader");if(header)header.style.display="none";
 ["adminSectionReports","adminSectionUsers","adminSectionChats","adminSectionFeedback","adminAdsManager"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
 const profileBox=document.getElementById("adminUserProfile");if(profileBox)profileBox.style.display="none";
-document.getElementById("adminReports").innerText="Loading...";
-document.getElementById("adminUsers").innerText="Loading...";
-document.getElementById("adminFeedback").innerText="Loading feedback...";
+document.getElementById("adminReports").innerHTML=Array.from({length:4},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
+document.getElementById("adminUsers").innerHTML=Array.from({length:5},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");
+document.getElementById("adminFeedback").innerHTML=Array.from({length:4},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
 dashboard.scrollTop=0;
 await setupAdminFeedbackRealtime();
-await loadAdminReports();await loadAdminUsers();await loadAdminAllChats();await loadAdminAds();await loadAdminFeedback();
+await Promise.allSettled([loadAdminReports(),loadAdminUsers(),loadAdminAllChats(),loadAdminAds(),loadAdminFeedback()]);
 }
 function showAdminSection(section){
   const sections={reports:"adminSectionReports",users:"adminSectionUsers",chats:"adminSectionChats",ads:"adminAdsManager",feedback:"adminSectionFeedback"};
@@ -11588,7 +11592,7 @@ async function loadAdminAds(){
   const box = document.getElementById("adminAdsList");
   if(!box) return;
 
-  box.textContent = "Loading Ads...";
+  box.innerHTML=Array.from({length:3},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
 
   const {data:ads,error} = await db
     .from("jabzy_ads")
@@ -11666,7 +11670,7 @@ async function loadAdminAds(){
 async function loadAdminFeedback(silent=false){
   const box=document.getElementById("adminFeedback");
   if(!box)return;
-  if(!silent)box.textContent="Loading feedback...";
+  if(!silent)box.innerHTML=Array.from({length:4},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
   const {data:items,error}=await db.from("user_feedback").select("*").order("created_at",{ascending:false});
   if(error){box.textContent="Error: "+error.message;return;}
   if(!items||items.length===0){box.textContent="Abhi koi feedback ya help request nahi hai.";return;}
@@ -11749,7 +11753,7 @@ function jabzyCreateModerationDialog(r,action,onDone){
 }
 async function loadAdminReports(){
  const box=document.getElementById("adminReports");if(!box)return;jabzyModerationStyles();box.replaceChildren();
- const loading=document.createElement("p");loading.textContent="Loading JABZY moderation centre...";box.appendChild(loading);
+ const loading=document.createElement("div");loading.className="jabzy-admin-skeleton-list";loading.innerHTML=Array.from({length:4},()=>'<i></i><span><b></b><small></small></span>').join("");box.appendChild(loading);
  const [rr,ar,lr]=await Promise.all([db.from("reports").select("*").order("created_at",{ascending:false}).limit(100),db.from("moderation_appeals").select("*").order("created_at",{ascending:false}).limit(50),db.from("moderation_action_logs").select("*").order("created_at",{ascending:false}).limit(30)]);
  if(rr.error){box.textContent="Reports load error: "+rr.error.message;return;}if(ar.error){box.textContent="Appeals load error: "+ar.error.message;return;}if(lr.error){box.textContent="History load error: "+lr.error.message;return;}
  const reports=rr.data||[],appeals=ar.data||[],logs=lr.data||[];const ids=[...new Set([...reports.flatMap(r=>[r.reporter_id,r.reported_id]),...appeals.map(a=>a.user_id),...logs.map(a=>a.target_user_id)].filter(Boolean))];
@@ -13340,7 +13344,7 @@ async function openRoomInvitePicker(){
   overlay.append(header, list);
   document.body.appendChild(overlay);
 
-  list.textContent = "Loading friends...";
+  list.innerHTML=Array.from({length:5},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");
 
   const {data:requests, error} = await db
     .from("friend_requests")
@@ -13579,7 +13583,7 @@ async function loadMyPrivateRooms(){
   const box = document.getElementById("myPrivateRoomsList");
   if(!box) return;
 
-  box.innerText = "Loading private rooms...";
+  box.innerHTML=Array.from({length:3},()=>'<div class="jabzy-room-skeleton"><i></i><span><b></b><small></small></span><em></em></div>').join("");
 
   const {data, error} = await db
     .from("live_rooms")
@@ -16585,7 +16589,7 @@ async function loadDailyRewardsHistory(){
   const list=document.getElementById("dailyRewardsHistory");
   if(!list)return;
   if(!me?.id){list.textContent="Sign in to view your coin activity.";return;}
-  list.textContent="Loading coin activity…";
+  list.innerHTML=Array.from({length:4},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
   const {data,error}=await db.from("coin_transactions")
     .select("amount,transaction_type,description,created_at")
     .eq("user_id",me.id)
@@ -18970,7 +18974,7 @@ async function openJabzyReelTagPicker(){
  picker.style.display="flex";jabzyReelSelectedFriends=[];
  const existing=(document.getElementById("jabzyReelTags")?.value||"").split(",").map(x=>x.trim()).filter(Boolean);
  if(existing.length)jabzyReelSelectedFriends=existing.map(username=>({id:null,username}));
- const list=document.getElementById("jabzyReelFriendResults");if(list)list.textContent="Loading friends...";
+ const list=document.getElementById("jabzyReelFriendResults");if(list)list.innerHTML=Array.from({length:5},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");
  const search=document.getElementById("jabzyReelTagSearch");if(search)search.value="";
  renderJabzyReelSelectedFriends();
  try{
@@ -19368,7 +19372,7 @@ async function jabzySendReelToSelected(){
 }
 async function jabzyLoadReelShareFriends(){
   const overlay=document.getElementById("jabzyReelShareSheet"),grid=overlay?.querySelector(".jabzy-reel-share-grid");if(!overlay||!me||!grid)return;
-  grid.innerHTML='<div class="jabzy-reel-share-empty">Loading friends…</div>';
+  grid.innerHTML=Array.from({length:6},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");
   try{
     const {data:requests,error}=await db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id);
     if(error)throw error;
