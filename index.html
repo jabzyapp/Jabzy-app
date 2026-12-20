@@ -8622,20 +8622,19 @@ if(!box.children.length){
 }
 try{
 
-const {data:clearRows,error:clearError}=await db
-.from("user_chat_clears_per_chat")
-.select("other_user_id,cleared_at")
-.eq("user_id",me.id);
-
+const [clearResult,messageResult]=await Promise.all([
+  db.from("user_chat_clears_per_chat")
+    .select("other_user_id,cleared_at")
+    .eq("user_id",me.id),
+  db.from("messages")
+    .select("*")
+    .or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
+    .order("created_at",{ascending:false})
+]);
 if(loadToken!==Number(box.dataset.loadToken))return;
+const {data:clearRows,error:clearError}=clearResult;
+const {data:messages,error}=messageResult;
 if(clearError){box.innerText=clearError.message;return}
-
-const {data:messages,error}=await db.from("messages")
-.select("*")
-.or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
-.order("created_at",{ascending:false});
-
-if(loadToken!==Number(box.dataset.loadToken))return;
 if(error){box.innerText=error.message;return}
 
 // Preload the latest 20 messages for every conversation while the chat list
