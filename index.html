@@ -2911,9 +2911,7 @@ body.light-theme #notificationsScreen .jabzy-notifications-empty{
   </div>
 
   <div class="swipe-container">
-    <div id="swipeCard" class="card">
-      Loading profiles...
-    </div>
+    <div id="swipeCard" class="card jabzy-discover-skeleton" aria-busy="true"><div class="jabzy-skel-avatar"></div><div class="jabzy-skel-line wide"></div><div class="jabzy-skel-line short"></div><div class="jabzy-skel-media"></div><div class="jabzy-skel-line medium"></div><div class="jabzy-skel-line short"></div><div class="jabzy-skel-actions"><i></i><i></i><i></i></div></div>
 
   <div class="discover-actions">
   <button type="button" class="skip-btn" onclick="dislikeUser()" aria-label="Skip profile">✕</button>
@@ -3530,9 +3528,7 @@ box-sizing:border-box;
 </div>
 
   <h3 class="public-profile-posts-title">Posts</h3>
-  <div id="publicProfilePosts" class="jabzy-profile-grid">
-    <div class="jabzy-profile-empty">Loading posts...</div>
-  </div>
+  <div id="publicProfilePosts" class="jabzy-profile-grid jabzy-profile-skeleton-grid" aria-busy="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <div style="display:flex;gap:10px;margin-top:12px">
   <button id="publicBlockBtn" type="button" style="flex:1">🚫 Block</button>
@@ -3596,7 +3592,7 @@ box-sizing:border-box;
   </div>
   <div id="friendsChatSection" style="display:none">
     <div class="jabzy-friends-inner-tabs" role="tablist" aria-label="Friends sections"><button type="button" id="friendsListTab" class="active" role="tab" aria-selected="true" onclick="showFriendsSection('friends')">Friends List</button><button type="button" id="findFriendsTab" role="tab" aria-selected="false" onclick="showFriendsSection('discover')">Find Friends</button></div>
-    <div id="myFriendsPanel"><label class="jabzy-friends-search-wrap"><span aria-hidden="true">⌕</span><input id="myFriendsSearch" type="search" placeholder="Search friends..." oninput="filterMyFriends(this.value)" aria-label="Search friends"><span id="myFriendsCount" class="jabzy-friends-count">0</span></label><div id="myFriendsList">Loading your friends...</div></div>
+    <div id="myFriendsPanel"><label class="jabzy-friends-search-wrap"><span aria-hidden="true">⌕</span><input id="myFriendsSearch" type="search" placeholder="Search friends..." oninput="filterMyFriends(this.value)" aria-label="Search friends"><span id="myFriendsCount" class="jabzy-friends-count">0</span></label><div id="myFriendsList" aria-busy="true"><div class="jabzy-person-skeleton-list"><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div></div></div></div>
   </div>
 </div>
 
@@ -3791,7 +3787,7 @@ style="display:none;padding:15px 12px 100px;">
   <div id="liveRoomsSection">
     <div id="liveRoomCategoryFilters" class="jabzy-live-room-filters" aria-label="Filter live rooms"><button type="button" class="active" data-room-filter="All" onclick="filterLiveRooms('All')">All</button><button type="button" data-room-filter="Music" onclick="filterLiveRooms('Music')">Music</button><button type="button" data-room-filter="Gaming" onclick="filterLiveRooms('Gaming')">Gaming</button><button type="button" data-room-filter="Chill" onclick="filterLiveRooms('Chill')">Chill</button><button type="button" data-room-filter="Cricket" onclick="filterLiveRooms('Cricket')">Cricket</button></div>
     <h3>🔥 Live Rooms</h3>
-    <div id="activeRoomsList">No live rooms yet.</div>
+    <div id="activeRoomsList" aria-busy="true"><div class="jabzy-room-skeleton-list"><div class="jabzy-room-skeleton"><i></i><span><b></b><small></small></span><em></em></div><div class="jabzy-room-skeleton"><i></i><span><b></b><small></small></span><em></em></div><div class="jabzy-room-skeleton"><i></i><span><b></b><small></small></span><em></em></div></div></div>
   </div>
 
   <div id="communityGroupsSection" style="display:none;">
@@ -3811,7 +3807,7 @@ style="display:none;padding:15px 12px 100px;">
     </div>
     <div id="communityGroupMembers" style="display:none!important;"></div>
     <div id="communityGroupPosts" style="display:none;"></div>
-    <div id="communityGroupChatMessages" class="jabzy-community-group-timeline" style="flex:1 1 0;min-height:0;height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 16px;border-radius:14px;background:#21152f;">Loading chat...</div>
+    <div id="communityGroupChatMessages" class="jabzy-community-group-timeline" style="flex:1 1 0;min-height:0;height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 16px;border-radius:14px;background:#21152f;" aria-busy="true"><div class="jabzy-message-skeleton-list"><i></i><i></i><i></i><i></i></div></div>
     <div id="communityGroupPostComposer" class="jabzy-community-group-post-composer" style="display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;gap:7px;margin:7px 0 0;padding:8px;border-radius:17px;border:1px solid rgba(180,140,205,.25);background:rgba(100,65,125,.12);">
       <div id="communityGroupPostMediaPreview" style="display:none;font-size:11px;color:#cdb9dc;"></div>
       <div class="jabzy-group-post-controls">
@@ -4031,7 +4027,7 @@ box-sizing:border-box;
     <button data-jabzy-filter="follows" onclick="setJabzyNotificationFilter('follows',this)">Follows</button>
     <button data-jabzy-filter="mentions" onclick="setJabzyNotificationFilter('mentions',this)">Mentions</button>
   </div>
-  <div id="notificationsList" class="jabzy-notifications-list"><div class="jabzy-notifications-loading">Loading notifications…</div></div>
+  <div id="notificationsList" class="jabzy-notifications-list" aria-busy="true"><div class="jabzy-notification-skeleton-list"><div class="jabzy-notification-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-notification-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-notification-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-notification-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-notification-skeleton"><i></i><span><b></b><small></small></span></div></div></div>
 </div>
   
 
@@ -4355,7 +4351,7 @@ async function openNotifications(){
   await loadJabzyUserSettings();
   showTab("notifications");
   const box=document.getElementById("notificationsList");
-  if(box)box.innerHTML='<div class="jabzy-notifications-loading">Loading notifications…</div>';
+  if(box){box.innerHTML='<div class="jabzy-notification-skeleton-list">'+Array.from({length:5},()=>'<div class="jabzy-notification-skeleton"><i></i><span><b></b><small></small></span></div>').join("")+'</div>';box.setAttribute("aria-busy","true");}
   const {data:notifications,error}=await db.from("notifications").select("*").eq("recipient_id",me.id).order("created_at",{ascending:false});
   if(error){if(box)box.textContent=error.message;return;}
   const visible=(notifications||[]).filter(n=>{
@@ -7147,7 +7143,7 @@ async function refreshMyPostCount(){
 }
 async function loadMyProfilePosts(){
   const box=document.getElementById("myProfilePosts");if(!box||!me)return;
-  box.innerHTML='<div class="jabzy-profile-empty">Loading your posts...</div>';
+  box.innerHTML=Array.from({length:6},()=>'<i class="jabzy-profile-grid-skeleton-tile"></i>').join("");box.classList.add("jabzy-profile-skeleton-grid");box.setAttribute("aria-busy","true");
   const {data:posts,error}=await db.from("posts").select("id,content,media_url,media_type,created_at").eq("user_id",me.id).order("created_at",{ascending:false});
   if(error){console.warn("My profile posts:",error.message);box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye. Please try again.</div>';return;}
   await refreshMyPostCount();
@@ -7484,7 +7480,7 @@ async function loadMyFriends(silent=false){
   const box=document.getElementById("myFriendsList");
   const countBox=document.getElementById("myFriendsCount");
   if(!box||!countBox){friendsRefreshInProgress=false;return;}
-  if(!silent&&box.dataset.loaded!=="true")box.innerText="Loading your circle...";
+  if(!silent&&box.dataset.loaded!=="true"){box.innerHTML=Array.from({length:4},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");box.setAttribute("aria-busy","true");}
   try{
     // Friendship is automatic when both accounts follow each other.
     const {data:followRows,error}=await db.from("follows")
@@ -7703,7 +7699,7 @@ async function openFollowList(userId,type){
   title.textContent=type==="followers"?"Followers":"Following";
   search.value="";search.placeholder=type==="followers"?"Search Followers":"Search Following";
   count.textContent="";
-  content.textContent="Loading...";
+  content.innerHTML=Array.from({length:5},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");content.setAttribute("aria-busy","true");
   modal.style.display="flex";
   document.body.style.overflow="hidden";
   try{
@@ -13892,7 +13888,7 @@ function filterLiveRooms(category){
 async function loadActiveRooms(){
   const box=document.getElementById("activeRoomsList");
   if(!box)return;
-  box.innerHTML='<div class="jabzy-live-room-loading">Loading live rooms…</div>';
+  box.innerHTML=Array.from({length:3},()=>'<div class="jabzy-room-skeleton"><i></i><span><b></b><small></small></span><em></em></div>').join("");box.setAttribute("aria-busy","true");
   const {data,error}=await db.from("live_rooms")
     .select("id,name,category,room_type,visibility,status,created_at,created_by")
     .eq("status","active").eq("visibility","public")
@@ -15552,7 +15548,7 @@ async function openStoryOwnerPanel(mode="viewers",showPanel=true){
     }
   }
   const box=document.getElementById("storyOwnerPanelList");
-  box.textContent="Loading...";
+  box.innerHTML=Array.from({length:4},()=>'<div class="jabzy-message-skeleton-list"><i></i><i></i></div>').join("");box.setAttribute("aria-busy","true");
   const [viewsResult,commentsResult]=await Promise.all([
     db.from("story_views").select("viewer_id,viewed_at,liked_at").eq("story_id",storyId).order("viewed_at",{ascending:false}),
     db.from("story_comments").select("id,user_id,comment,parent_comment_id,created_at").eq("story_id",storyId).order("created_at",{ascending:false})
@@ -17858,6 +17854,18 @@ body:not(.light-theme) .jabzy-loading-placeholder{background:#30263a!important}
 body:not(.light-theme) .jabzy-loading-placeholder:after{background:linear-gradient(90deg,transparent,rgba(190,145,220,.2),transparent)}
 @keyframes jabzySkeletonShimmer{100%{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.jabzy-loading-placeholder:after{animation:none}}
+
+/* Screen-shaped skeletons: keep the current JABZY layout in both themes. */
+.jabzy-discover-skeleton{display:flex;flex-direction:column;align-items:flex-start;gap:11px;min-height:430px;padding:18px!important;overflow:hidden}
+.jabzy-skel-avatar,.jabzy-skel-line,.jabzy-skel-media,.jabzy-skel-actions i,.jabzy-notification-skeleton>i,.jabzy-notification-skeleton span b,.jabzy-notification-skeleton span small,.jabzy-person-skeleton>i,.jabzy-person-skeleton span b,.jabzy-person-skeleton span small,.jabzy-room-skeleton>i,.jabzy-room-skeleton span b,.jabzy-room-skeleton span small,.jabzy-room-skeleton em,.jabzy-profile-skeleton-grid i,.jabzy-message-skeleton-list i{position:relative;display:block;overflow:hidden;background:#30263a;border-radius:9px}
+.jabzy-skel-avatar{width:58px;height:58px;border-radius:50%}.jabzy-skel-line{height:10px}.jabzy-skel-line.wide{width:58%;height:13px}.jabzy-skel-line.medium{width:78%}.jabzy-skel-line.short{width:38%}.jabzy-skel-media{width:100%;height:210px;border-radius:15px;background:linear-gradient(145deg,#211a29,#30263a)}.jabzy-skel-actions{display:flex;gap:16px;margin-top:3px}.jabzy-skel-actions i{width:25px;height:25px;border-radius:50%}
+.jabzy-notification-skeleton-list,.jabzy-person-skeleton-list{display:flex;flex-direction:column;gap:8px}.jabzy-notification-skeleton,.jabzy-person-skeleton{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px}.jabzy-notification-skeleton>i,.jabzy-person-skeleton>i{width:44px;height:44px;flex:0 0 44px;border-radius:50%}.jabzy-notification-skeleton span,.jabzy-person-skeleton span,.jabzy-room-skeleton span{display:flex;flex:1;flex-direction:column;gap:8px}.jabzy-notification-skeleton span b,.jabzy-person-skeleton span b,.jabzy-room-skeleton span b{height:10px;width:55%}.jabzy-notification-skeleton span small,.jabzy-person-skeleton span small,.jabzy-room-skeleton span small{height:8px;width:78%}
+.jabzy-room-skeleton-list{display:flex;flex-direction:column;gap:11px}.jabzy-room-skeleton{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #ffffff12;border-radius:17px;background:#211a2a}.jabzy-room-skeleton>i{width:48px;height:48px;flex:0 0 48px;border-radius:13px}.jabzy-room-skeleton em{width:62px;height:27px;flex:0 0 62px;border-radius:20px}
+.jabzy-message-skeleton-list{display:flex;flex-direction:column;gap:14px;padding:8px}.jabzy-message-skeleton-list i{height:42px;width:72%;border-radius:16px}.jabzy-message-skeleton-list i:nth-child(even){align-self:flex-end;width:58%}
+.jabzy-profile-skeleton-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.jabzy-profile-skeleton-grid i{aspect-ratio:1/1;border-radius:5px}
+.jabzy-discover-skeleton>*:after,.jabzy-notification-skeleton>*:after,.jabzy-person-skeleton>*:after,.jabzy-room-skeleton>*:after,.jabzy-profile-skeleton-grid i:after,.jabzy-message-skeleton-list i:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);animation:jabzySkeletonShimmer 1.2s infinite}
+body.light-theme .jabzy-discover-skeleton{background:#fff!important;border-color:#e6dbea!important}.light-theme .jabzy-skel-avatar,.light-theme .jabzy-skel-line,.light-theme .jabzy-skel-media,.light-theme .jabzy-skel-actions i,.light-theme .jabzy-notification-skeleton>i,.light-theme .jabzy-notification-skeleton span b,.light-theme .jabzy-notification-skeleton span small,.light-theme .jabzy-person-skeleton>i,.light-theme .jabzy-person-skeleton span b,.light-theme .jabzy-person-skeleton span small,.light-theme .jabzy-room-skeleton>i,.light-theme .jabzy-room-skeleton span b,.light-theme .jabzy-room-skeleton span small,.light-theme .jabzy-room-skeleton em,.light-theme .jabzy-profile-skeleton-grid i,.light-theme .jabzy-message-skeleton-list i{background:#e9e1ef}.light-theme .jabzy-room-skeleton{background:#fff;border-color:#e8deed}.light-theme .jabzy-notification-skeleton,.light-theme .jabzy-person-skeleton{background:#fff}
+@media(prefers-reduced-motion:reduce){.jabzy-discover-skeleton>*:after,.jabzy-notification-skeleton>*:after,.jabzy-person-skeleton>*:after,.jabzy-room-skeleton>*:after,.jabzy-profile-skeleton-grid i:after,.jabzy-message-skeleton-list i:after{animation:none}}
 </style>
 <script id="jabzy-global-skeleton-system">
 (function(){
