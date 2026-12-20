@@ -6579,8 +6579,7 @@ async function openSavedPosts(){
   const heading=document.createElement("strong");heading.textContent="🔖 Saved Posts";heading.style.cssText="font-size:20px;font-weight:850;";
   top.append(close,heading);overlay.appendChild(top);
   const list=document.createElement("div");list.style.cssText="max-width:620px;margin:0 auto;";
-  const loading=document.createElement("p");loading.textContent="Loading saved posts...";loading.style.cssText="text-align:center;color:#bba9ca;padding:28px 8px;";
-  list.appendChild(loading);overlay.appendChild(list);document.body.appendChild(overlay);
+  list.innerHTML=Array.from({length:4},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");overlay.appendChild(list);document.body.appendChild(overlay);
   const {data:rows,error}=await db.from("saved_posts").select("post_id,created_at").eq("user_id",me.id).order("created_at",{ascending:false});
   if(error){list.textContent="Saved posts load nahi ho payi: "+error.message;return;}
   const ids=(rows||[]).map(row=>row.post_id);
@@ -7187,14 +7186,20 @@ async function loadMyProfileReels(mode){
   query=mode==="videos"?query.eq("user_id",me.id):query.contains("tagged_user_ids",[me.id]).neq("audience","only_me");
   const {data:reels,error}=await query;
   if(error){console.warn("Profile Reels:",error.message);box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Videos load nahi ho paaye. Please try again.</div>';return;}
-  box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
-  if(!reels?.length){box.innerHTML=mode==="videos"?'<div class="jabzy-profile-empty">🎬<br><strong>No videos yet</strong><br>Your uploaded Reels will appear here. Photos are not shown.</div>':'<div class="jabzy-profile-empty">♙<br><strong>No tagged Reels yet</strong><br>Reels you are tagged in will appear here.</div>';return;}
+  if(!reels?.length){
+    box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();box.innerHTML=mode==="videos"?'<div class="jabzy-profile-empty">🎬<br><strong>No videos yet</strong><br>Your uploaded Reels will appear here. Photos are not shown.</div>':'<div class="jabzy-profile-empty">♙<br><strong>No tagged Reels yet</strong><br>Reels you are tagged in will appear here.</div>';return;}
   const {data:viewRows,error:viewError}=await db.from("reel_views").select("reel_id").in("reel_id",reels.map(reel=>reel.id));
   if(viewError)console.warn("Profile Reel view counts:",viewError.message);
   const counts={};(viewRows||[]).forEach(row=>counts[row.reel_id]=(counts[row.reel_id]||0)+1);
-  for(const reel of reels){
+  const resolvedMedia=[];
+  for(let start=0;start<reels.length;start+=8){
+    const batch=await Promise.all(reels.slice(start,start+8).map(async reel=>({reel,mediaUrl:await getJabzyPrivateMediaUrl("reels",reel.media_url),posterUrl:reel.thumbnail_url?await getJabzyPrivateMediaUrl("reels",reel.thumbnail_url):""})));
+    resolvedMedia.push(...batch);
+  }
+  box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
+  for(const {reel,mediaUrl,posterUrl} of resolvedMedia){
     const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";tile.setAttribute("role","button");tile.tabIndex=0;
-    const video=document.createElement("video");video.src=await getJabzyPrivateMediaUrl("reels",reel.media_url);video.poster=reel.thumbnail_url?await getJabzyPrivateMediaUrl("reels",reel.thumbnail_url):"";video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",reel.caption||"JABZY Reel");
+    const video=document.createElement("video");video.src=mediaUrl;video.poster=posterUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",reel.caption||"JABZY Reel");
     const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
     const views=document.createElement("span");views.className="jabzy-profile-view-count";views.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span></span>';views.querySelector("span").textContent=(counts[reel.id]||0).toLocaleString("en-IN");
     const open=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};
@@ -8350,6 +8355,8 @@ appStatus("❤️ Like bhej diya!");
 
 async function loadMatches(){
   const box=document.getElementById("matches");
+  if(!box)return;
+  if(!box.children.length)box.innerHTML=Array.from({length:3},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");
 
   const {data:sent,error}=await db.from("likes")
     .select("to_user").eq("from_user",me.id);
@@ -11845,7 +11852,8 @@ box.appendChild(item);
 
 async function loadAdminAllChats(){
 const box=document.getElementById("adminAllChats");
-box.innerText="Loading...";
+if(!box)return;
+box.innerHTML=Array.from({length:5},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
 
 const {data:messages,error}=await db
 .from("messages")
@@ -13656,7 +13664,7 @@ async function loadMyPrivateRooms(){
   const box = document.getElementById("myPrivateRoomsList");
   if(!box) return;
 
-  box.innerText = "Loading private rooms...";
+  box.innerHTML=Array.from({length:3},()=>'<div class="jabzy-room-skeleton"><i></i><span><b></b><small></small></span><em></em></div>').join("");
 
   const {data, error} = await db
     .from("live_rooms")
