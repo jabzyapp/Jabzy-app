@@ -20945,3 +20945,128 @@ body.light-theme .bottom-nav .nav-icon svg{
   body.light-theme #profileView #myPhoto{width:78px!important;height:78px!important;min-width:78px!important;flex-basis:78px!important;}
 }
 </style>
+
+
+<style id="jabzy-profile-dark-mode-ux-fix-v1">
+/* Dark-mode counterpart to the profile polish; scoped to dark mode only. */
+body:not(.light-theme) #profileScreen{
+  background:#0B0A10!important;
+  color:#F4EDF8!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-topbar{
+  margin:10px 12px 14px!important;
+  padding:0 12px!important;
+  background:#121018!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-topbar button{
+  width:38px!important;height:38px!important;min-width:38px!important;
+  padding:0!important;margin:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  background:rgba(255,255,255,.045)!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  border-radius:50%!important;
+  color:#F1D9FF!important;
+  box-shadow:none!important;
+  font-size:18px!important;
+}
+body:not(.light-theme) #profileView #myPhoto{
+  width:84px!important;height:84px!important;min-width:84px!important;
+  flex-basis:84px!important;
+  object-fit:contain!important;
+  padding:6px!important;
+  background:#121018!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-photo-column{
+  flex-basis:98px!important;width:98px!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-actions{
+  gap:7px!important;
+  margin:0 12px 12px!important;
+  padding:9px 8px!important;
+  background:#121018!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-actions button{
+  flex:1 1 0!important;min-width:0!important;
+  min-height:40px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;
+  margin:0!important;padding:8px 3px!important;
+  white-space:nowrap!important;
+  line-height:1.1!important;
+  font-size:11px!important;
+  color:#F7EAFE!important;
+  background:linear-gradient(110deg,#30203F,#241A30)!important;
+  border:1px solid rgba(190,130,225,.24)!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-actions button:first-child{
+  background:linear-gradient(110deg,#7138A1,#8B3D91)!important;
+  border-color:rgba(225,170,255,.28)!important;
+  color:#fff!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-tabs{
+  margin:0 12px 12px!important;
+  padding:5px 8px 0!important;
+  background:#121018!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-tabs button{
+  position:relative!important;
+  min-height:48px!important;
+  padding:8px 3px 10px!important;
+  color:#B8AABD!important;
+  background:transparent!important;
+  border:0!important;
+  border-bottom:2px solid transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-tabs button.active{
+  color:#F1D9FF!important;
+  background:transparent!important;
+  border-bottom-color:transparent!important;
+}
+body:not(.light-theme) #profileView .jabzy-profile-tabs button.active::after{
+  content:"";
+  position:absolute;
+  left:28%;right:28%;bottom:0;
+  height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#EC4899,#8B5CF6);
+}
+body:not(.light-theme) #profileView .jabzy-profile-tabs button svg{
+  stroke:currentColor!important;
+}
+body:not(.light-theme) .bottom-nav{
+  background:#100E16!important;
+  border-top:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:0 -4px 18px rgba(0,0,0,.22)!important;
+}
+body:not(.light-theme) .bottom-nav button,
+body:not(.light-theme) .bottom-nav .nav-icon,
+body:not(.light-theme) .bottom-nav .nav-label{
+  color:#B8AABD!important;
+}
+body:not(.light-theme) .bottom-nav button.active{
+  color:#F1D9FF!important;
+  background:rgba(139,92,246,.18)!important;
+  border-radius:12px!important;
+}
+body:not(.light-theme) .bottom-nav .nav-icon svg{
+  stroke:currentColor!important;
+  fill:none!important;
+}
+@media(max-width:360px){
+  body:not(.light-theme) #profileView .jabzy-profile-actions{gap:5px!important;padding-left:6px!important;padding-right:6px!important;}
+  body:not(.light-theme) #profileView .jabzy-profile-actions button{font-size:10px!important;padding-left:2px!important;padding-right:2px!important;}
+  body:not(.light-theme) #profileView #myPhoto{width:78px!important;height:78px!important;min-width:78px!important;flex-basis:78px!important;}
+}
+</style>
