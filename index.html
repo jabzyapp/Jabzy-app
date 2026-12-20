@@ -21070,3 +21070,8 @@ body:not(.light-theme) .bottom-nav .nav-icon svg{
   body:not(.light-theme) #profileView #myPhoto{width:78px!important;height:78px!important;min-width:78px!important;flex-basis:78px!important;}
 }
 </style>
+
+<style id="jabzy-admin-button-visibility-safeguard-v1">
+/* Preserve the admin-only visibility gate: action-button layout must not override it. */
+#profileView .jabzy-profile-actions button#adminButton[style*="none"]{display:none!important;}
+</style>
