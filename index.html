@@ -9568,7 +9568,8 @@ async function flipJabzyVideoCamera(){
   if(!call?.stream||!call.videoSender||jabzyVideoCameraOff)return;
   const oldTrack=call.stream.getVideoTracks()[0];
   if(!oldTrack)return;
-  const nextFacing=window.jabzyVideoFacingMode==="user"?"environment":"user";
+  const currentFacing=window.jabzyVideoFacingMode||oldTrack.getSettings?.().facingMode||"user";
+  const nextFacing=currentFacing==="user"?"environment":"user";
   try{
     let fresh;
     try{fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:nextFacing},width:{ideal:640},height:{ideal:480}},audio:false});}
