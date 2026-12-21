@@ -9194,18 +9194,18 @@ function voiceCallPanel(title,subtitle,buttons,profilePhoto=null,displayName='')
     document.body.appendChild(panel);
   }
   if(panel._jabzyTimer){clearInterval(panel._jabzyTimer);panel._jabzyTimer=null;}
+  const videoMode=jabzyVoiceCall?.mediaType==="video"||jabzyVoiceIncomingCall?.mediaType==="video";
   const light=document.body.classList.contains("light-theme");
-  const bg=light?"#f5f6f6":"#101b21";
-  const fg=light?"#172126":"#f1f5f6";
-  const muted=light?"#66777d":"#aebac1";
-  panel.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:calc(34px + env(safe-area-inset-top)) 24px calc(34px + env(safe-area-inset-bottom));background:"+bg+";color:"+fg+";overflow:hidden;font-family:Arial,sans-serif;";
+  const bg=videoMode?"#000":(light?"#f5f6f6":"#101b21");
+  const fg=videoMode?"#fff":(light?"#172126":"#f1f5f6");
+  const muted=videoMode?"rgba(255,255,255,.82)":(light?"#66777d":"#aebac1");
+  panel.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;height:100vh;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));background:"+bg+";color:"+fg+";overflow:hidden;font-family:Arial,sans-serif;";
   panel.innerHTML="";
-  const videoMode=jabzyVoiceCall?.mediaType==="video";
   const top=document.createElement("div");
-  top.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:12px;";
+  top.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:12px;position:relative;z-index:3;pointer-events:none;";
   const label=document.createElement("div");
   label.textContent="JABZY CALL";
-  label.style.cssText="font-size:11px;font-weight:800;letter-spacing:3px;color:"+muted+";margin-bottom:42px;";
+  label.style.cssText="font-size:11px;font-weight:800;letter-spacing:3px;color:"+muted+";margin-bottom:"+(videoMode?"10px":"42px")+";text-shadow:"+(videoMode?"0 2px 8px #000":"none")+";";
   const avatar=document.createElement("div");
   avatar.style.cssText="width:126px;height:126px;border-radius:50%;overflow:hidden;background:#34434a;display:flex;align-items:center;justify-content:center;color:#fff;font-size:42px;font-weight:700;box-shadow:0 5px 25px #0003;margin-bottom:25px;";
   if(profilePhoto){
@@ -9220,41 +9220,42 @@ function voiceCallPanel(title,subtitle,buttons,profilePhoto=null,displayName='')
   name.style.cssText="font-size:25px;font-weight:700;line-height:1.25;text-align:center;max-width:90%;overflow-wrap:anywhere;color:"+fg+";";
   const state=document.createElement("div");
   state.textContent=subtitle||title;
-  state.style.cssText="font-size:14px;color:"+muted+";margin-top:12px;text-align:center;line-height:1.5;";
+  state.style.cssText="font-size:14px;color:"+muted+";margin-top:12px;text-align:center;line-height:1.5;text-shadow:"+(videoMode?"0 2px 8px #000":"none")+";";
   const duration=document.createElement("div");
-  duration.style.cssText="font-size:13px;color:"+muted+";margin-top:8px;font-variant-numeric:tabular-nums;";
+  duration.style.cssText="font-size:13px;color:"+muted+";margin-top:8px;font-variant-numeric:tabular-nums;text-shadow:"+(videoMode?"0 2px 8px #000":"none")+";";
   top.append(label,avatar,name,state,duration);
   if(videoMode){
     avatar.style.display="none";
+    top.style.paddingTop="8px";
     const stage=document.createElement("div");
     stage.style.cssText="position:absolute;inset:0;z-index:1;background:#080d10;overflow:hidden;";
-    const remoteVideo=document.createElement("video");remoteVideo.id="jabzyVideoRemote";remoteVideo.autoplay=true;remoteVideo.playsInline=true;remoteVideo.style.cssText="width:100%;height:100%;object-fit:cover;";
-    if(jabzyVoiceCall.remoteStream)remoteVideo.srcObject=jabzyVoiceCall.remoteStream;
-    const localVideo=document.createElement("video");localVideo.id="jabzyVideoLocal";localVideo.autoplay=true;localVideo.playsInline=true;localVideo.muted=true;localVideo.style.cssText="position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top));width:104px;height:148px;object-fit:cover;border-radius:14px;border:2px solid #fff;background:#263238;";
-    if(jabzyVoiceCall.stream)localVideo.srcObject=jabzyVoiceCall.stream;
+    const remoteVideo=document.createElement("video");remoteVideo.id="jabzyVideoRemote";remoteVideo.autoplay=true;remoteVideo.playsInline=true;remoteVideo.setAttribute("playsinline","");remoteVideo.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#080d10;";
+    if(jabzyVoiceCall?.remoteStream)remoteVideo.srcObject=jabzyVoiceCall.remoteStream;
+    const localVideo=document.createElement("video");localVideo.id="jabzyVideoLocal";localVideo.autoplay=true;localVideo.playsInline=true;localVideo.setAttribute("playsinline","");localVideo.muted=true;localVideo.style.cssText="position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:96px;height:138px;object-fit:cover;border-radius:13px;border:2px solid #fff;background:#263238;box-shadow:0 4px 16px #0007;";
+    if(jabzyVoiceCall?.stream)localVideo.srcObject=jabzyVoiceCall.stream;
     stage.append(remoteVideo,localVideo);panel.appendChild(stage);
-    top.style.position="relative";top.style.zIndex="2";top.style.paddingTop="4px";
-    name.style.textShadow="0 2px 8px #000";state.style.color="#fff";state.style.textShadow="0 2px 8px #000";
   }
   const controls=document.createElement("div");
-  controls.style.cssText="width:100%;max-width:360px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:28px;";
+  controls.style.cssText=videoMode
+    ?"position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:center;align-items:center;gap:clamp(10px,3.2vw,18px);flex-wrap:wrap;width:auto;max-width:460px;margin:0 auto;padding:0;background:transparent;border:0;box-shadow:none;"
+    :"position:relative;z-index:3;width:100%;max-width:360px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:28px;";
   buttons.forEach(item=>{
     const wrap=document.createElement("div");
-    wrap.style.cssText="display:flex;flex-direction:column;align-items:center;gap:9px;min-width:76px;";
+    wrap.style.cssText="display:flex;flex-direction:column;align-items:center;gap:8px;min-width:"+(videoMode?"58px":"76px")+";";
     const b=document.createElement("button");
     b.type="button";b.textContent=item.icon||item.label;
     b.setAttribute("aria-label",item.label);
-    const danger=/end|cancel|reject/i.test(item.label);
+    const danger=/end|cancel|decline|reject/i.test(item.label);
     const accept=/accept/i.test(item.label);
-    b.style.cssText="width:66px;height:66px;min-width:66px;padding:0;margin:0;border:0;border-radius:50%;background:"+(danger?"#e5394f":accept?"#20b86a":(light?"#e5e9eb":"#26363d"))+";color:"+(danger||accept?"#fff":(light?"#172126":"#f4f7f8"))+";font-size:23px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #0002;";
+    const buttonSize=videoMode?"54px":"66px";
+    b.style.cssText="width:"+buttonSize+";height:"+buttonSize+";min-width:"+buttonSize+";padding:0;margin:0;border:1px solid "+(danger?"#e5394f":accept?"#20b86a":"#3a3a3a")+";border-radius:50%;background:"+(danger?"#e53935":accept?"#20b86a":"#202124")+";color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px #0005;touch-action:manipulation;";
     b.textContent=item.icon||(danger?"×":accept?"✓":"•");
     b.onclick=item.onClick;
     const caption=document.createElement("span");
     caption.textContent=item.label;
-    caption.style.cssText="font-size:12px;color:"+muted+";font-weight:600;text-align:center;white-space:nowrap;";
+    caption.style.cssText="font-size:11px;color:"+(videoMode?"#fff":muted)+";font-weight:600;text-align:center;white-space:nowrap;text-shadow:"+(videoMode?"0 1px 5px #000":"none")+";";
     wrap.append(b,caption);controls.appendChild(wrap);
   });
-  top.style.zIndex="2";controls.style.position="relative";controls.style.zIndex="3";
   panel.append(top,controls);
   if(jabzyVoiceCall?.connectedAt){
     const update=()=>{
@@ -9338,7 +9339,7 @@ async function startCall(mediaType="audio"){
       const {data}=await db.from("voice_calls").select("status").eq("id",call.id).maybeSingle();
       if(!data||["rejected","ended","missed"].includes(data.status)){
         await endVoiceCall(data?.status||"ended",false);
-      }else if(data.status==="ringing"&&Date.now()-started>60000){
+      }else if(data.status==="ringing"&&Date.now()-started>30000){
         await endVoiceCall("missed");
       }
     },1800);
@@ -9485,6 +9486,7 @@ async function prepareVoicePeer(makeOffer){
     let audio=document.getElementById("jabzyVoiceRemoteAudio");
     if(!audio){audio=document.createElement("audio");audio.id="jabzyVoiceRemoteAudio";audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);}
     audio.srcObject=event.streams?.[0]||new MediaStream([event.track]);
+    audio.muted=!!jabzyRemoteAudioMuted;
     audio.play().catch(()=>appStatus("Audio sunne ke liye screen par tap karein."));
   };
   pc.onicecandidate=event=>{
@@ -9499,8 +9501,12 @@ async function prepareVoicePeer(makeOffer){
         return !error;
       });
       voiceCallPanel(call.mediaType==="video"?"Video call connected":"Voice call connected",call.mediaType==="video"?"Video call":"Voice call",[
-        {label:"Mute",icon:"🎙",onClick:toggleVoiceCallMute},
-        ...(call.mediaType==="video"?[{label:"Camera off",icon:"▣",onClick:toggleVideoCallCamera}]:[]),
+        {label:"Mute",icon:"🎤",onClick:toggleVoiceCallMute},
+        ...(call.mediaType==="video"?[
+          {label:"Camera off",icon:"▣",onClick:toggleVideoCallCamera},
+          {label:"Flip",icon:"↻",onClick:flipJabzyVideoCamera}
+        ]:[]),
+        {label:"Sound off",icon:"🔈",onClick:toggleJabzyRemoteAudio},
         {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
       ],call.peerPhoto,call.peerName);
     }else if(["failed","disconnected"].includes(pc.connectionState)){
@@ -9550,9 +9556,47 @@ function toggleVideoCallCamera(){
   jabzyVideoCameraOff=!jabzyVideoCameraOff;
   call.stream.getVideoTracks().forEach(track=>track.enabled=!jabzyVideoCameraOff);
   voiceCallPanel("Video call",jabzyVideoCameraOff?"Camera off":"Video call",[
+    {label:jabzyVoiceMuted?"Unmute":"Mute",icon:jabzyVoiceMuted?"🎙":"🎤",onClick:toggleVoiceCallMute},
     {label:jabzyVideoCameraOff?"Camera on":"Camera off",icon:"▣",onClick:toggleVideoCallCamera},
+    {label:"Flip",icon:"↻",onClick:flipJabzyVideoCamera},
+    {label:jabzyRemoteAudioMuted?"Sound on":"Sound off",icon:jabzyRemoteAudioMuted?"🔊":"🔈",onClick:toggleJabzyRemoteAudio},
     {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
   ],call.peerPhoto,call.peerName);
+}
+async function flipJabzyVideoCamera(){
+  const call=jabzyVoiceCall;
+  if(!call?.stream||!call.videoSender||jabzyVideoCameraOff)return;
+  const oldTrack=call.stream.getVideoTracks()[0];
+  if(!oldTrack)return;
+  const nextFacing=window.jabzyVideoFacingMode==="user"?"environment":"user";
+  try{
+    let fresh;
+    try{fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:nextFacing},width:{ideal:640},height:{ideal:480}},audio:false});}
+    catch(e){fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:nextFacing,width:{ideal:640},height:{ideal:480}},audio:false});}
+    const nextTrack=fresh.getVideoTracks()[0];
+    if(!nextTrack)throw new Error("Camera unavailable");
+    await call.videoSender.replaceTrack(nextTrack);
+    call.stream.removeTrack(oldTrack);call.stream.addTrack(nextTrack);
+    oldTrack.stop();
+    window.jabzyVideoFacingMode=nextFacing;
+    const local=document.getElementById("jabzyVideoLocal");
+    if(local){local.srcObject=call.stream;local.play().catch(()=>{});}
+  }catch(error){appStatus("Camera switch nahi ho paya: "+(error.message||"Camera unavailable"));}
+}
+let jabzyRemoteAudioMuted=false;
+function toggleJabzyRemoteAudio(){
+  jabzyRemoteAudioMuted=!jabzyRemoteAudioMuted;
+  const audio=document.getElementById("jabzyVoiceRemoteAudio");
+  if(audio)audio.muted=jabzyRemoteAudioMuted;
+  voiceCallPanel("Call connected",jabzyRemoteAudioMuted?"Sound off":"Sound on",[
+    {label:jabzyVoiceMuted?"Unmute":"Mute",icon:jabzyVoiceMuted?"🎙":"🎤",onClick:toggleVoiceCallMute},
+    ...(jabzyVoiceCall?.mediaType==="video"?[
+      {label:jabzyVideoCameraOff?"Camera on":"Camera off",icon:"▣",onClick:toggleVideoCallCamera},
+      {label:"Flip",icon:"↻",onClick:flipJabzyVideoCamera}
+    ]:[]),
+    {label:jabzyRemoteAudioMuted?"Sound on":"Sound off",icon:jabzyRemoteAudioMuted?"🔊":"🔈",onClick:toggleJabzyRemoteAudio},
+    {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
+  ],jabzyVoiceCall?.peerPhoto,jabzyVoiceCall?.peerName);
 }
 let jabzyVoiceMuted=false;
 function toggleVoiceCallMute(){
@@ -9560,8 +9604,12 @@ function toggleVoiceCallMute(){
   jabzyVoiceMuted=!jabzyVoiceMuted;
   jabzyVoiceCall.stream.getAudioTracks().forEach(track=>track.enabled=!jabzyVoiceMuted);
   voiceCallPanel(jabzyVoiceCall.mediaType==="video"?"Video call connected":"Voice call connected",jabzyVoiceMuted?"Microphone muted":(jabzyVoiceCall.mediaType==="video"?"Video call":"Voice call"),[
-    {label:jabzyVoiceMuted?"Unmute":"Mute",icon:jabzyVoiceMuted?"🎙":"🔇",onClick:toggleVoiceCallMute},
-    ...(jabzyVoiceCall.mediaType==="video"?[{label:jabzyVideoCameraOff?"Camera on":"Camera off",icon:"▣",onClick:toggleVideoCallCamera}]:[]),
+    {label:jabzyVoiceMuted?"Unmute":"Mute",icon:jabzyVoiceMuted?"🎙":"🎤",onClick:toggleVoiceCallMute},
+    ...(jabzyVoiceCall.mediaType==="video"?[
+      {label:jabzyVideoCameraOff?"Camera on":"Camera off",icon:"▣",onClick:toggleVideoCallCamera},
+      {label:"Flip",icon:"↻",onClick:flipJabzyVideoCamera}
+    ]:[]),
+    {label:jabzyRemoteAudioMuted?"Sound on":"Sound off",icon:jabzyRemoteAudioMuted?"🔊":"🔈",onClick:toggleJabzyRemoteAudio},
     {label:"End call",icon:"×",onClick:()=>endVoiceCall("ended")}
   ],jabzyVoiceCall.peerPhoto,jabzyVoiceCall.peerName);
 }
