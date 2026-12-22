@@ -16927,7 +16927,7 @@ async function loadJabzyWeeklyLeaderboard(){
     const item=document.createElement("div");item.className="daily-history-row";
     const details=document.createElement("div");details.className="daily-history-details";
     const title=document.createElement("strong");title.textContent=(Number(row.rank_position)===1?"🥇 ":Number(row.rank_position)===2?"🥈 ":Number(row.rank_position)===3?"🥉 ":"#"+row.rank_position+" ")+(row.user_id===me.id?"You":row.username||"JABZY Member");
-    const sub=document.createElement("small");sub.textContent="Daily reward coins earned this week";
+    const sub=document.createElement("small");sub.textContent="Daily check-ins this week";
     const points=document.createElement("strong");points.textContent=Number(row.points||0).toLocaleString("en-IN")+" pts";
     details.append(title,sub);item.append(details,points);if(row.user_id===me.id)item.style.border="1px solid rgba(190,130,240,.5)";box.appendChild(item);
   });
