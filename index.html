@@ -13000,6 +13000,44 @@ async function stopRoomVoice(){
 
 async function syncRoomVoicePeers(){ return; }
 
+async function exitJoinedRoomAfterAccessLoss(message){
+  if(!currentJoinedRoom)return;
+  await stopRoomVoice();
+  for(const channel of [roomChatChannel,roomMembersChannel,roomGiftsChannel]){
+    if(channel){try{await db.removeChannel(channel);}catch(error){}}
+  }
+  roomChatChannel=null;roomMembersChannel=null;roomGiftsChannel=null;
+  currentJoinedRoom=null;roomMicOn=false;roomMicPermissionAllowed=false;
+  document.getElementById("joinedRoomScreen").style.display="none";
+  document.getElementById("miniRoomBar").style.display="none";
+  document.getElementById("jabzyRoomSafetyPanel")?.remove();
+  updateRoomMicButtonState();
+  appStatus(message||"Room access ab available nahi hai.");
+  showTab("rooms");
+  await loadActiveRooms();
+  await loadMyPrivateRooms();
+}
+async function checkJoinedRoomStillActive(){
+  if(!currentJoinedRoom||!me?.id)return;
+  const roomId=currentJoinedRoom.id;
+  const {data:room,error:roomError}=await db.from("live_rooms").select("id,status,is_locked,created_by").eq("id",roomId).maybeSingle();
+  if(error){console.warn("Room status check:",error.message);return;}
+  if(currentJoinedRoom?.id!==roomId)return;
+  if(!room||room.status!=="active"){
+    await exitJoinedRoomAfterAccessLoss("This Room has ended.");
+    return;
+  }
+  if(room.created_by!==me.id){
+    const {data:member,error:memberError}=await db.from("live_room_members").select("user_id").eq("room_id",roomId).eq("user_id",me.id).maybeSingle();
+    if(memberError){console.warn("Room membership check:",memberError.message);return;}
+    if(currentJoinedRoom?.id!==roomId)return;
+    if(!member){await exitJoinedRoomAfterAccessLoss("Host ne aapko Room se remove kar diya.");return;}
+  }
+  currentJoinedRoom.is_locked=room.is_locked===true;
+  const panel=document.getElementById("jabzyRoomSafetyPanel");
+  const lockButton=panel?.querySelector("[data-room-lock-control]");
+  if(lockButton&&room.created_by===me.id)lockButton.textContent=room.is_locked?"Unlock Room":"Lock Room";
+}
 async function startRoomVoice(){
   if(!currentJoinedRoom||!me)return;
   await stopRoomVoice();
@@ -13710,7 +13748,7 @@ async function openRoomInvitePicker(){
   const hint=document.createElement("p");hint.style.cssText="font-size:12px;opacity:.75;margin:4px 0 12px;";hint.textContent="Manage room access, stage and microphone permissions.";
   const lockRow=document.createElement("div");lockRow.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;margin:8px 0 12px;border:1px solid rgba(180,140,210,.2);border-radius:12px;";
   const lockLabel=document.createElement("strong");lockLabel.textContent="🔒 Lock new entries";
-  const lockBtn=document.createElement("button");lockBtn.type="button";lockBtn.style.cssText="width:auto;margin:0;padding:9px 12px;border-radius:10px;";
+  const lockBtn=document.createElement("button");lockBtn.type="button";lockBtn.dataset.roomLockControl="true";lockBtn.style.cssText="width:auto;margin:0;padding:9px 12px;border-radius:10px;";
   const updateLockLabel=()=>{lockBtn.textContent=currentJoinedRoom.is_locked?"Unlock Room":"Lock Room";lockBtn.style.background=currentJoinedRoom.is_locked?"#287a55":"#a83245";};
   updateLockLabel();
   lockBtn.onclick=async()=>{lockBtn.disabled=true;const next=!currentJoinedRoom.is_locked;const {error:lockError}=await db.rpc("set_live_room_lock",{p_room_id:currentJoinedRoom.id,p_locked:next});lockBtn.disabled=false;if(lockError){appStatus("Room lock update nahi hua: "+lockError.message);return;}currentJoinedRoom.is_locked=next;updateLockLabel();appStatus(next?"Room locked. New members cannot join.":"Room unlocked.");};
