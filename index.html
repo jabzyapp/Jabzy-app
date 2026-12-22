@@ -11684,7 +11684,7 @@ function backToAdminDashboard(fromPopState){
   const hero=dashboard.querySelector(".admin-hero"),nav=dashboard.querySelector(".admin-nav");
   if(hero)hero.style.display="block";if(nav)nav.style.display="grid";
   const header=document.getElementById("adminSubpageHeader");if(header)header.style.display="none";
-  ["adminSectionReports","adminSectionUsers","adminSectionChats","adminSectionFeedback","adminAdsManager"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+  ["adminSectionReports","adminSectionUsers","adminSectionChats","adminSectionFeedback","adminSectionCreators","adminAdsManager"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
   const profileBox=document.getElementById("adminUserProfile");if(profileBox)profileBox.style.display="none";
   dashboard.scrollTop=0;
 }
