@@ -9403,7 +9403,7 @@ async function adaptJabzyVideoQuality(call){
     let tier="medium";
     if((available>0&&available<220000)||loss>0.12)tier="low";
     else if(available>=650000&&loss<0.04)tier="high";
-    const settings={low:{bitrate:140000,scale:3,frames:12},medium:{bitrate:280000,scale:2,frames:18},high:{bitrate:550000,scale:1.5,frames:24}}[tier];
+    const settings={low:{bitrate:180000,scale:3,frames:12},medium:{bitrate:450000,scale:1.5,frames:24},high:{bitrate:900000,scale:1,frames:30}}[tier];
     if(call.lastVideoTier!==tier){
       const params=call.videoSender.getParameters();
       params.encodings=params.encodings?.length?params.encodings:[{}];
@@ -9435,7 +9435,7 @@ async function prepareVoicePeer(makeOffer){
       sampleRate:{ideal:48000},
       sampleSize:{ideal:16}
     },
-    video:call.mediaType==="video"?{facingMode:"user",width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:20,max:24}}:false
+    video:call.mediaType==="video"?{facingMode:"user",width:{ideal:960,max:1280},height:{ideal:540,max:720},frameRate:{ideal:24,max:30}}:false
   });
   const pc=new RTCPeerConnection({
     iceServers:[
@@ -9457,7 +9457,7 @@ async function prepareVoicePeer(makeOffer){
     if(track.kind==="video"){
       track.contentHint="motion";
       const vs=pc.addTrack(track,call.stream);call.videoSender=vs;
-      try{const p=vs.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}];p.encodings[0].maxBitrate=350000;p.encodings[0].scaleResolutionDownBy=2;p.encodings[0].maxFramerate=20;p.degradationPreference="maintain-framerate";vs.setParameters(p).catch(()=>{});}catch(e){}
+      try{const p=vs.getParameters();p.encodings=p.encodings?.length?p.encodings:[{}];p.encodings[0].maxBitrate=650000;p.encodings[0].scaleResolutionDownBy=1.5;p.encodings[0].maxFramerate=24;p.degradationPreference="maintain-framerate";vs.setParameters(p).catch(()=>{});}catch(e){}
     }else{
     track.contentHint="speech";
     const sender=pc.addTrack(track,call.stream);
