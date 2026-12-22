@@ -12786,10 +12786,10 @@ async function joinLiveRoom(room){
     return;
   }
 
-  let error;
+  let error,joinResult;
 
   if(room.visibility === "public"){
-    ({error} = await db.rpc("join_public_live_room", {
+    ({data:joinResult,error} = await db.rpc("join_public_live_room", {
       p_room_id: room.id
     }));
   } else {
@@ -12804,6 +12804,17 @@ async function joinLiveRoom(room){
 
   if(error){
     alert(error.message);
+    return;
+  }
+  if(room.visibility==="public" && joinResult!==true){
+    alert("Room locked hai ya aapko is Room ka access nahi hai.");
+    await loadActiveRooms();
+    return;
+  }
+  const {data:membership}=await db.from("live_room_members").select("user_id").eq("room_id",room.id).eq("user_id",me.id).maybeSingle();
+  if(!membership){
+    alert("Room locked hai ya aapko is Room ka access nahi hai.");
+    await loadActiveRooms();
     return;
   }
 
@@ -12880,6 +12891,24 @@ roomMembersChannel = db
     table: "live_room_members",
     filter: "room_id=eq." + currentJoinedRoom.id
   }, async () => {
+    const watchedRoomId=currentJoinedRoom?.id;
+    if(!watchedRoomId)return;
+    const {data:stillMember}=await db.from("live_room_members").select("user_id").eq("room_id",watchedRoomId).eq("user_id",me.id).maybeSingle();
+    if(currentJoinedRoom?.id!==watchedRoomId)return;
+    if(!stillMember && currentJoinedRoom.created_by!==me.id){
+      await stopRoomVoice();
+      if(roomChatChannel){await db.removeChannel(roomChatChannel);roomChatChannel=null;}
+      if(roomGiftsChannel){await db.removeChannel(roomGiftsChannel);roomGiftsChannel=null;}
+      if(roomMembersChannel){await db.removeChannel(roomMembersChannel);roomMembersChannel=null;}
+      currentJoinedRoom=null;
+      document.getElementById("joinedRoomScreen").style.display="none";
+      document.getElementById("miniRoomBar").style.display="none";
+      document.getElementById("jabzyRoomSafetyPanel")?.remove();
+      appStatus("Host ne aapko Room se remove kar diya.");
+      showTab("rooms");
+      await loadActiveRooms();
+      return;
+    }
     await loadRoomParticipants();
     await syncRoomVoicePeers();
   })
@@ -13678,10 +13707,16 @@ async function openRoomInvitePicker(){
   const title=document.createElement("strong");title.textContent="🛡 Room Safety";
   const close=document.createElement("button");close.type="button";close.textContent="✕";close.style.cssText="width:36px;padding:7px;margin:0;background:#ffffff18;";
   close.onclick=()=>panel.remove();heading.append(title,close);
-  const hint=document.createElement("p");hint.style.cssText="font-size:12px;opacity:.75;margin:4px 0 12px;";hint.textContent="Host controls for stage and microphone permissions.";
+  const hint=document.createElement("p");hint.style.cssText="font-size:12px;opacity:.75;margin:4px 0 12px;";hint.textContent="Manage room access, stage and microphone permissions.";
+  const lockRow=document.createElement("div");lockRow.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;margin:8px 0 12px;border:1px solid rgba(180,140,210,.2);border-radius:12px;";
+  const lockLabel=document.createElement("strong");lockLabel.textContent="🔒 Lock new entries";
+  const lockBtn=document.createElement("button");lockBtn.type="button";lockBtn.style.cssText="width:auto;margin:0;padding:9px 12px;border-radius:10px;";
+  const updateLockLabel=()=>{lockBtn.textContent=currentJoinedRoom.is_locked?"Unlock Room":"Lock Room";lockBtn.style.background=currentJoinedRoom.is_locked?"#287a55":"#a83245";};
+  updateLockLabel();
+  lockBtn.onclick=async()=>{lockBtn.disabled=true;const next=!currentJoinedRoom.is_locked;const {error:lockError}=await db.rpc("set_live_room_lock",{p_room_id:currentJoinedRoom.id,p_locked:next});lockBtn.disabled=false;if(lockError){appStatus("Room lock update nahi hua: "+lockError.message);return;}currentJoinedRoom.is_locked=next;updateLockLabel();appStatus(next?"Room locked. New members cannot join.":"Room unlocked.");};
+  lockRow.append(lockLabel,lockBtn);
   const list=document.createElement("div");list.id="jabzyRoomSafetyMembers";list.textContent="Loading members…";
-  const note=document.createElement("p");note.style.cssText="font-size:11px;opacity:.7;margin:12px 0 0;";note.textContent="Room locking and removing a member from the entire room need additional secure server-side controls; they are not shown as active yet.";
-  panel.append(heading,hint,list,note);document.body.appendChild(panel);
+  panel.append(heading,hint,lockRow,list);document.body.appendChild(panel);
   const {data:members,error}=await db.from("live_room_members").select("user_id,audio_role,mic_allowed").eq("room_id",currentJoinedRoom.id);
   if(error){list.textContent="Members load nahi ho paaye: "+error.message;return;}
   const ids=(members||[]).map(x=>x.user_id).filter(id=>id!==me.id);
@@ -13696,8 +13731,10 @@ async function openRoomInvitePicker(){
     row.style.cssText="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid rgba(180,140,210,.16);";
     const name=document.createElement("span");name.style.cssText="flex:1;min-width:0;font-size:13px;";name.textContent="@"+(profile?.username||"Member")+" · "+(member.audio_role==="speaker"?"Speaker":"Listener");
     const action=document.createElement("button");action.type="button";action.style.cssText="width:auto;min-width:0;margin:0;padding:8px 10px;font-size:11px;border-radius:10px;";
+    const kick=document.createElement("button");kick.type="button";kick.textContent="Kick";kick.style.cssText="width:auto;min-width:0;margin:0;padding:8px 10px;font-size:11px;border-radius:10px;background:#a83245;";
+    kick.onclick=async()=>{if(!confirm("Is member ko poore Room se remove karein?"))return;kick.disabled=true;const {error:kickError}=await db.rpc("kick_live_room_member",{p_room_id:currentJoinedRoom.id,p_user_id:member.user_id});if(kickError){kick.disabled=false;appStatus("Member remove nahi hua: "+kickError.message);return;}appStatus("Member ko Room se remove kar diya.");await loadRoomParticipants();await loadActiveRooms();panel.remove();};
     if(member.audio_role==="speaker"){
-      action.textContent="Remove from stage";
+      action.textContent="Remove stage";
       action.onclick=async()=>{
         action.disabled=true;
         const {error:rpcError}=await db.rpc("set_room_audio_role",{p_room_id:currentJoinedRoom.id,p_user_id:member.user_id,p_audio_role:"listener"});
@@ -13716,7 +13753,7 @@ async function openRoomInvitePicker(){
         await loadRoomParticipants();panel.remove();
       };
     }
-    row.append(name,action);list.appendChild(row);
+    row.append(name,action,kick);list.appendChild(row);
   }
 }
 
@@ -14168,7 +14205,7 @@ async function loadActiveRooms(){
   if(!box)return;
   box.innerHTML=Array.from({length:3},()=>'<div class="jabzy-room-skeleton"><i></i><span><b></b><small></small></span><em></em></div>').join("");box.setAttribute("aria-busy","true");
   const {data,error}=await db.from("live_rooms")
-    .select("id,name,category,room_type,visibility,status,created_at,created_by")
+    .select("id,name,category,room_type,visibility,status,is_locked,created_at,created_by")
     .eq("status","active").eq("visibility","public")
     .order("created_at",{ascending:false});
   if(error){box.removeAttribute("aria-busy");box.textContent=error.message;return;}
@@ -14200,6 +14237,7 @@ async function loadActiveRooms(){
     const live=document.createElement("span");live.className="jabzy-live-pill";live.textContent="● LIVE";
     const tag=document.createElement("span");tag.className="jabzy-live-category";tag.textContent=room.category||"Chill";
     top.append(live,tag);
+    if(room.is_locked){const lock=document.createElement("span");lock.className="jabzy-live-category";lock.textContent="🔒 Locked";top.appendChild(lock);}
     const title=document.createElement("h4");title.textContent=room.name||"JABZY Room";
     const host=document.createElement("p");host.className="jabzy-live-host";
     const hostProfile=profileMap[room.created_by];
