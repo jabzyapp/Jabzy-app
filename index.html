@@ -3370,8 +3370,10 @@ body.light-theme #adminDashboard #adminFeedback>div small{color:#6d5b79!importan
     <button type="button" data-admin-section="chats" onclick="showAdminSection('chats')"><span>💬</span>All Chats</button>
     <button type="button" data-admin-section="ads" onclick="showAdminSection('ads')"><span>📢</span>Ads Manager</button>
     <button type="button" data-admin-section="feedback" onclick="showAdminSection('feedback')"><span>✉️</span>Feedback &amp; Help</button>
+    <button type="button" data-admin-section="creators" onclick="showAdminSection('creators')"><span>✦</span>Creator Review</button>
   </div>
   <section id="adminSectionFeedback" class="admin-section" style="display:none"><h3>✉️ Feedback &amp; Help</h3><div id="adminFeedback">Loading...</div></section>
+  <section id="adminSectionCreators" class="admin-section" style="display:none"><h3>✦ Creator Applications</h3><div id="adminCreatorApplications"></div></section>
   <section id="adminSectionReports" class="admin-section"><h3>🚩 User Reports</h3><div id="adminReports">Loading...</div></section>
   <section id="adminSectionUsers" class="admin-section" style="display:none"><h3>👥 All Users</h3><div id="adminUsers">Loading...</div></section>
   <section id="adminSectionChats" class="admin-section" style="display:none"><h3>💬 All User Chats</h3><div id="adminAllChats">Loading...</div></section>
@@ -11642,7 +11644,7 @@ const hero=dashboard.querySelector(".admin-hero"),nav=dashboard.querySelector(".
 if(hero)hero.style.display="block";
 if(nav)nav.style.display="grid";
 let header=document.getElementById("adminSubpageHeader");if(header)header.style.display="none";
-["adminSectionReports","adminSectionUsers","adminSectionChats","adminSectionFeedback","adminAdsManager"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+["adminSectionReports","adminSectionUsers","adminSectionChats","adminSectionFeedback","adminSectionCreators","adminAdsManager"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
 const profileBox=document.getElementById("adminUserProfile");if(profileBox)profileBox.style.display="none";
 document.getElementById("adminReports").innerHTML=Array.from({length:4},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
 document.getElementById("adminUsers").innerHTML=Array.from({length:5},()=>'<div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div>').join("");
@@ -11652,7 +11654,7 @@ await setupAdminFeedbackRealtime();
 await Promise.allSettled([loadAdminReports(),loadAdminUsers(),loadAdminAllChats(),loadAdminAds(),loadAdminFeedback()]);
 }
 function showAdminSection(section){
-  const sections={reports:"adminSectionReports",users:"adminSectionUsers",chats:"adminSectionChats",ads:"adminAdsManager",feedback:"adminSectionFeedback"};
+  const sections={reports:"adminSectionReports",users:"adminSectionUsers",chats:"adminSectionChats",ads:"adminAdsManager",feedback:"adminSectionFeedback",creators:"adminSectionCreators"};
   if(!sections[section])return;
   const dashboard=document.getElementById("adminDashboard");
   const hero=dashboard.querySelector(".admin-hero"),nav=dashboard.querySelector(".admin-nav");
@@ -11665,7 +11667,7 @@ function showAdminSection(section){
     const title=document.createElement("b");title.id="adminSubpageTitle";title.style.cssText="font-size:18px;color:white;";
     header.append(back,title);dashboard.insertBefore(header,dashboard.querySelector("#adminSectionFeedback"));
   }
-  const titles={reports:"🚩 Reports",users:"👥 All Users",chats:"💬 All Chats",ads:"📢 Ads Manager",feedback:"✉️ Feedback & Help"};
+  const titles={reports:"🚩 Reports",users:"👥 All Users",chats:"💬 All Chats",ads:"📢 Ads Manager",feedback:"✉️ Feedback & Help",creators:"✦ Creator Review"};
   document.getElementById("adminSubpageTitle").textContent=titles[section];header.style.display="flex";
   Object.keys(sections).forEach(key=>{const panel=document.getElementById(sections[key]);if(panel)panel.style.display=key===section?"block":"none";});
   const profileBox=document.getElementById("adminUserProfile");if(profileBox)profileBox.style.display=section==="users"&&profileBox.innerHTML.trim()?"block":"none";
@@ -11673,6 +11675,7 @@ function showAdminSection(section){
   if(!window.__jabzyAdminSubpageOpen){history.pushState({jabzyAdminSubpage:true},"",location.href);window.__jabzyAdminSubpageOpen=true;}
   dashboard.scrollTop=0;
   if(section==="feedback")loadAdminFeedback();
+  if(section==="creators")loadAdminCreatorApplications();
 }
 function backToAdminDashboard(fromPopState){
   if(window.__jabzyAdminSubpageOpen&&!fromPopState){history.back();return;}
@@ -11810,6 +11813,71 @@ async function loadAdminAds(){
   });
     }
            
+
+async function loadAdminCreatorApplications(){
+  const box=document.getElementById("adminCreatorApplications");
+  if(!box)return;
+  box.innerHTML=Array.from({length:3},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
+  const filter=document.createElement("select");
+  filter.style.cssText="width:100%;margin:0 0 12px;padding:11px;border-radius:12px;background:#21152f;color:#fff;border:1px solid #69427f;";
+  [["pending","Pending applications"],["approved","Approved"],["rejected","Rejected"],["all","All applications"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;filter.appendChild(option);});
+  const list=document.createElement("div");
+  const refresh=document.createElement("button");
+  refresh.type="button";refresh.textContent="↻ Refresh";refresh.style.cssText="width:auto;margin:0 0 12px;padding:9px 14px;border-radius:10px;";
+  box.replaceChildren(refresh,filter,list);
+  async function render(){
+    list.innerHTML=Array.from({length:2},()=>'<div class="jabzy-admin-skeleton-card"><i></i><span><b></b><small></small></span></div>').join("");
+    const {data:apps,error}=await db.from("creator_applications").select("id,user_id,creator_category,about,audience_size,sample_links,status,review_note,created_at,reviewed_at").order("created_at",{ascending:false}).limit(100);
+    if(error){list.textContent="Creator applications load nahi hui: "+error.message;return;}
+    const visible=(apps||[]).filter(a=>filter.value==="all"||a.status===filter.value);
+    const ids=[...new Set(visible.map(a=>a.user_id).filter(Boolean))];
+    const {data:profiles,error:profileError}=ids.length?await db.from("profiles").select("id,username,photo_url").in("id",ids):{data:[],error:null};
+    if(profileError){list.textContent="Applicant profiles load nahi hue: "+profileError.message;return;}
+    const byId=new Map((profiles||[]).map(p=>[p.id,p]));
+    list.replaceChildren();
+    if(!visible.length){const empty=document.createElement("div");empty.className="jabzy-admin-empty";empty.textContent="Is filter mein koi creator application nahi hai.";list.appendChild(empty);return;}
+    visible.forEach(app=>{
+      const profile=byId.get(app.user_id)||{};
+      const card=document.createElement("article");
+      card.style.cssText="padding:14px;margin:10px 0;border:1px solid #69427f;border-radius:16px;background:linear-gradient(145deg,#2a1d38,#171221);";
+      const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:10px;";
+      if(profile.photo_url){const img=document.createElement("img");img.src=profile.photo_url;img.alt="";img.style.cssText="width:42px;height:42px;object-fit:cover;border-radius:50%;";top.appendChild(img);}
+      const identity=document.createElement("div");identity.style.cssText="flex:1;min-width:0;";
+      const name=document.createElement("b");name.textContent=profile.username||"JABZY Member";
+      const meta=document.createElement("small");meta.style.cssText="display:block;color:#cbb8df;margin-top:3px;";meta.textContent=app.creator_category+" · Audience: "+Number(app.audience_size||0).toLocaleString();
+      identity.append(name,meta);top.appendChild(identity);
+      const status=document.createElement("span");status.textContent=app.status.toUpperCase();status.style.cssText="font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:"+(app.status==="pending"?"#704b19":app.status==="approved"?"#17633e":"#762c3c")+";color:#fff;";top.appendChild(status);
+      const about=document.createElement("p");about.style.cssText="font-size:13px;line-height:1.5;color:#eee;margin:12px 0 8px;white-space:pre-wrap;";about.textContent=app.about||"No description provided.";
+      const date=document.createElement("small");date.style.cssText="display:block;color:#b9a8c9;font-size:11px;";date.textContent="Submitted: "+new Date(app.created_at).toLocaleString();
+      card.append(top,about,date);
+      if(Array.isArray(app.sample_links)&&app.sample_links.length){
+        const links=document.createElement("div");links.style.cssText="display:flex;flex-direction:column;gap:6px;margin-top:10px;";
+        app.sample_links.forEach((url,index)=>{try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))return;const a=document.createElement("a");a.href=parsed.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Sample "+(index+1)+" · "+parsed.hostname;a.style.cssText="color:#d8b4fe;font-size:12px;overflow-wrap:anywhere;";links.appendChild(a);}catch(_){}});card.appendChild(links);
+      }
+      if(app.review_note){const note=document.createElement("p");note.style.cssText="font-size:12px;color:#d8c6e7;margin:10px 0 0;";note.textContent="Review note: "+app.review_note;card.appendChild(note);}
+      if(app.status==="pending"){
+        const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:13px;";
+        [["approved","Approve","#24875a"],["rejected","Reject","#a83245"]].forEach(([next,label,color])=>{
+          const btn=document.createElement("button");btn.type="button";btn.textContent=label;btn.style.cssText="flex:1;width:auto;margin:0;padding:10px;border-radius:10px;background:"+color+";";
+          btn.onclick=async()=>{
+            const note=prompt(label+" application. Optional review note:", "");
+            if(note===null)return;
+            btn.disabled=true;btn.textContent="Saving…";
+            const {error:reviewError}=await db.rpc("review_creator_application",{p_application_id:app.id,p_status:next,p_review_note:note.trim()||null});
+            if(reviewError){btn.disabled=false;btn.textContent=label;alert("Review save nahi hua: "+reviewError.message);return;}
+            await render();
+          };
+          actions.appendChild(btn);
+        });
+        card.appendChild(actions);
+      }
+      list.appendChild(card);
+    });
+  }
+  filter.onchange=render;
+  refresh.onclick=render;
+  await render();
+}
 
 async function loadAdminFeedback(silent=false){
   const box=document.getElementById("adminFeedback");
