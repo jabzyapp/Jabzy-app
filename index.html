@@ -9464,7 +9464,7 @@ async function prepareVoicePeer(makeOffer){
     try{
       const params=sender.getParameters();
       params.encodings=params.encodings||[{}];
-      params.encodings[0].maxBitrate=48000;
+      params.encodings[0].maxBitrate=64000;
       params.encodings[0].priority="high";
       params.encodings[0].networkPriority="high";
       sender.setParameters(params).catch(error=>console.warn("Voice audio tuning unavailable:",error));
