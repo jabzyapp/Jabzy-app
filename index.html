@@ -2601,11 +2601,11 @@ body.light-theme #storyEditorBottomBar.jabzy-story-actions-root button[onclick*=
 /* Apply the saved appearance before the page content can paint. */
 (function(){
   try{
-    if(localStorage.getItem("jabzyAppearance")==="light"){
+    if((localStorage.getItem("jabzyAppearance")||"light")==="light"){
       document.body.classList.add("light-theme");
       document.documentElement.style.backgroundColor="#f4f1f8";
     }else{
-      document.documentElement.style.backgroundColor="#10101c";
+      document.documentElement.style.backgroundColor="#f4f1f8";
     }
   }catch(_){}
 })();
@@ -16302,8 +16302,8 @@ function setAppearance(mode){
 function openAppearanceSettings(){
   const modal=document.getElementById("appearanceModal");
   if(modal)modal.style.display="flex";
-  let mode="dark";
-  try{mode=localStorage.getItem("jabzyAppearance")||"dark";}catch(e){}
+  let mode="light";
+  try{mode=localStorage.getItem("jabzyAppearance")||"light";}catch(e){}
   setAppearance(mode);
 }
 function closeAppearanceSettings(){
@@ -16311,8 +16311,8 @@ function closeAppearanceSettings(){
   if(modal)modal.style.display="none";
 }
 function loadSavedAppearance(){
-  let mode="dark";
-  try{mode=localStorage.getItem("jabzyAppearance")||"dark";}catch(e){}
+  let mode="light";
+  try{mode=localStorage.getItem("jabzyAppearance")||"light";}catch(e){}
   setAppearance(mode);
 }
 loadSavedAppearance();
