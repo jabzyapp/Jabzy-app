@@ -3817,6 +3817,7 @@ style="display:none;padding:15px 12px 100px;">
   <div id="communityGroupsSection" style="display:none;">
     <div class="jabzy-groups-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4.5 4.5"></path></svg><input id="communityGroupsSearch" type="search" placeholder="Search groups..." autocomplete="off" aria-label="Search groups"></div>
     <div id="communityGroupsFilters" class="jabzy-groups-filters"><button type="button" class="active" data-filter="all">All</button><button type="button" data-filter="admin">Admin</button><button type="button" data-filter="joined">Joined</button></div>
+    <div id="communityGroupTopics" class="jabzy-groups-filters" style="overflow-x:auto;padding-bottom:3px;"><button type="button" class="active" data-topic="All">All Topics</button><button type="button" data-topic="Gaming">Gaming</button><button type="button" data-topic="Cricket">Cricket</button><button type="button" data-topic="Music">Music</button><button type="button" data-topic="Shayari">Shayari</button><button type="button" data-topic="Study">Study</button><button type="button" data-topic="Technology">Tech</button><button type="button" data-topic="Entertainment">Entertainment</button><button type="button" data-topic="Lifestyle">Lifestyle</button></div>
     <div id="communityGroupsList">Loading groups...</div>
   </div>
 
@@ -4115,6 +4116,10 @@ box-sizing:border-box;
         <div class="daily-reward-detail"><span id="dailyRewardsStreak">—</span> <span id="dailyRewardsStreakUnit">Days</span><br>Tap to claim daily coins</div>
       </button>
     </div>
+    <section class="daily-history-card" style="margin:0 0 12px;" aria-label="Weekly rewards leaderboard">
+      <div class="daily-history-heading">🏆 Weekly Leaderboard</div>
+      <div id="jabzyWeeklyLeaderboard" class="daily-history-list"><div class="daily-history-empty">Loading weekly rankings…</div></div>
+    </section>
     <div class="daily-bonus-card">
       <div class="daily-bonus-head"><span>🎁 Daily Bonus</span><span class="daily-bonus-pill">DAILY</span></div>
       <div class="daily-bonus-copy">Watch an ad and earn bonus coins.</div>
@@ -8650,6 +8655,22 @@ function showChatSection(section){
   appStatus("All chats cleared from your inbox.");
   }
     
+async function loadChatStreakBadges(chatIds){
+  const result=new Map();
+  if(!me?.id||!chatIds?.length)return result;
+  const {data,error}=await db.from("chat_streaks").select("user_low,user_high,current_streak,last_active_date").or("user_low.eq."+me.id+",user_high.eq."+me.id);
+  if(error){console.warn("Chat streak badges:",error.message);return result;}
+  const wanted=new Set(chatIds);
+  const today=new Date();today.setHours(0,0,0,0);
+  for(const row of data||[]){
+    const other=row.user_low===me.id?row.user_high:row.user_low;
+    const last=new Date(String(row.last_active_date)+"T00:00:00");
+    const days=Math.floor((today-last)/86400000);
+    if(wanted.has(other)&&days>=0&&days<=1)result.set(other,Number(row.current_streak)||1);
+  }
+  return result;
+}
+
 async function loadChatList(){
 const box=document.getElementById("chatListItems");
 
@@ -8741,7 +8762,7 @@ const {data:profiles,error:profileError}=await db.from("profiles")
 
 if(loadToken!==Number(box.dataset.loadToken))return;
 if(profileError){box.innerText=profileError.message;return}
-const chatAdminFlags=await Promise.all(ids.map(id=>isOfficialAdminUser(id)));
+const [chatAdminFlags,chatStreaks]=await Promise.all([Promise.all(ids.map(id=>isOfficialAdminUser(id))),loadChatStreakBadges(ids)]);
 if(loadToken!==Number(box.dataset.loadToken))return;
 const chatAdminMap=new Map(ids.map((id,index)=>[id,chatAdminFlags[index]===true]));
 if(loadToken!==Number(box.dataset.loadToken))return;
@@ -8840,6 +8861,8 @@ hour12:true
 }):"⚪ Offline";
   
 info.append(name,last,status);
+const streakCount=chatStreaks.get(p.id);
+if(streakCount){const streak=document.createElement("small");streak.textContent="🔥 "+streakCount+" day chat streak";streak.style.cssText="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:8px;background:rgba(255,120,70,.13);color:#ffad7d;font-weight:750;font-size:10px;";info.appendChild(streak);}
 
 const time=document.createElement("small");
 time.textContent=new Date(m.created_at).toLocaleTimeString("en-IN",{
@@ -12266,17 +12289,18 @@ async function createGroup(){
   const name=document.createElement("input");name.placeholder="Group name (2–60 characters)";name.maxLength=60;name.required=true;
   const description=document.createElement("textarea");description.placeholder="Group description (optional)";description.maxLength=500;description.rows=3;
   const privacy=document.createElement("select");privacy.innerHTML='<option value="public">🌍 Public group</option><option value="private">🔒 Private group (approval required)</option>';
-  [name,description,privacy].forEach(el=>el.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:11px;border:1px solid #806292;background:#21152f;color:#fff;font:inherit;");
+  const topic=document.createElement("select");topic.innerHTML='<option value="General">General</option><option value="Gaming">Gaming</option><option value="Cricket">Cricket</option><option value="Music">Music</option><option value="Shayari">Shayari</option><option value="Study">Study</option><option value="Technology">Technology</option><option value="Entertainment">Entertainment</option><option value="Lifestyle">Lifestyle</option>';
+  [name,description,privacy,topic].forEach(el=>el.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:11px;border:1px solid #806292;background:#21152f;color:#fff;font:inherit;");
   const note=document.createElement("small");note.textContent="Public groups can be joined directly. Private groups require admin approval.";note.style.opacity=".75";
   const submit=document.createElement("button");submit.type="button";submit.textContent="Create Group";submit.style.cssText="width:100%;margin:4px 0 0;padding:12px;border-radius:12px;background:linear-gradient(100deg,#ff4b9b,#8a2be2);color:#fff;font-weight:800;";
-  form.append(name,description,privacy,note,submit);
+  form.append(name,description,privacy,topic,note,submit);
   if(typeof showCommunityGroupModal==="function")showCommunityGroupModal("Create JABZY Group",form);
   else{alert("Group form load nahi hua.");return;}
   submit.onclick=async()=>{
     const groupName=name.value.trim(),groupDescription=description.value.trim();
     if(groupName.length<2){alert("Group name kam se kam 2 characters ka hona chahiye.");name.focus();return;}
     submit.disabled=true;submit.textContent="Creating...";
-    const {error}=await db.rpc("create_community_group",{p_name:groupName,p_description:groupDescription,p_visibility:privacy.value});
+    const {error}=await db.rpc("create_community_group_with_topic",{p_name:groupName,p_description:groupDescription,p_visibility:privacy.value,p_topic:topic.value});
     submit.disabled=false;submit.textContent="Create Group";
     if(error){alert("Group create nahi hua: "+error.message);return;}
     document.getElementById("jabzyCommunityGroupModal")?.remove();
@@ -14123,6 +14147,7 @@ function showRoomsSection(section){
 let communityGroupsCache=[];
 let communityGroupsRealtimeChannel=null;
 let communityGroupsFilter="all";
+let communityGroupTopicFilter="All";
 function filterCommunityGroups(){
   const search=(document.getElementById("communityGroupsSearch")?.value||"").trim().toLowerCase();
   const filter=communityGroupsFilter;
@@ -14131,7 +14156,7 @@ function filterCommunityGroups(){
     const matchesSearch=(g.name||"").toLowerCase().includes(search)||(g.description||"").toLowerCase().includes(search);
     const isAdmin=g.created_by===me.id||m?.role==="admin";
     const isJoined=m?.status==="approved"||g.created_by===me.id;
-    return matchesSearch&&(filter==="all"||(filter==="admin"&&isAdmin)||(filter==="joined"&&isJoined));
+    return matchesSearch&&(communityGroupTopicFilter==="All"||(g.topic||"General")===communityGroupTopicFilter)&&(filter==="all"||(filter==="admin"&&isAdmin)||(filter==="joined"&&isJoined));
   });
   const box=document.getElementById("communityGroupsList");if(!box)return;
   box.replaceChildren();
@@ -14145,7 +14170,7 @@ function filterCommunityGroups(){
     const privacy=document.createElement("span");privacy.className="jabzy-group-privacy";privacy.innerHTML=group.visibility==="private"?'&#128274;':'&#127760;';avatar.appendChild(privacy);
     const info=document.createElement("div");info.className="jabzy-group-info";
     const name=document.createElement("b");name.className="jabzy-group-name";name.textContent=group.name||"JABZY Group";
-    const desc=document.createElement("div");desc.className="jabzy-group-description";desc.textContent=group.description||"Community group";
+    const desc=document.createElement("div");desc.className="jabzy-group-description";desc.textContent=(group.description||"Community group")+" · "+(group.topic||"General");
     const meta=document.createElement("div");meta.className="jabzy-group-meta";
     const members=document.createElement("span");members.textContent=memberCount+" members";
     const online=document.createElement("span");online.className="jabzy-group-online";online.innerHTML='<i></i>'+onlineCount+' online';
@@ -14177,7 +14202,7 @@ async function loadCommunityGroups(){
     }
   }
   const [groupResult,memberResult]=await Promise.all([
-    db.from("community_groups").select("id,name,description,created_by,created_at,visibility,members_visibility,hide_from_search,require_admin_approval,invite_permission,post_access_mode,chat_access_mode,photo_access_mode,slow_mode_seconds,media_sharing_enabled,icon_url,member_count").order("created_at",{ascending:false}),
+    db.from("community_groups").select("id,name,description,topic,created_by,created_at,visibility,members_visibility,hide_from_search,require_admin_approval,invite_permission,post_access_mode,chat_access_mode,photo_access_mode,slow_mode_seconds,media_sharing_enabled,icon_url,member_count").order("created_at",{ascending:false}),
     db.from("community_group_members").select("group_id,status,role").eq("user_id",me.id)
   ]);
   if(groupResult.error){box.textContent="Groups load nahi ho paaye: "+groupResult.error.message;box.removeAttribute("aria-busy");return;}
@@ -14196,6 +14221,8 @@ async function loadCommunityGroups(){
   if(search&&!search.dataset.bound){search.dataset.bound="1";search.addEventListener("input",filterCommunityGroups);}
   const filters=document.getElementById("communityGroupsFilters");
   if(filters&&!filters.dataset.bound){filters.dataset.bound="1";filters.addEventListener("click",event=>{const button=event.target.closest("button[data-filter]");if(!button)return;communityGroupsFilter=button.dataset.filter;filters.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));filterCommunityGroups();});}
+  const topics=document.getElementById("communityGroupTopics");
+  if(topics&&!topics.dataset.bound){topics.dataset.bound="1";topics.addEventListener("click",event=>{const button=event.target.closest("button[data-topic]");if(!button)return;communityGroupTopicFilter=button.dataset.topic;topics.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));filterCommunityGroups();});}
 }
 let currentOpenedCommunityGroup = null;
 let communityGroupRealtimeChannel = null;
@@ -16709,6 +16736,29 @@ async function setupRoomGiftsRealtime(){
   }).subscribe();
 }
 
+async function loadJabzyWeeklyLeaderboard(){
+  const box=document.getElementById("jabzyWeeklyLeaderboard");
+  if(!box||!me?.id)return;
+  box.innerHTML=Array.from({length:3},()=>'<div class="daily-history-row"><div class="daily-history-details"><strong></strong><small></small></div></div>').join("");
+  const {data,error}=await db.rpc("get_weekly_rewards_leaderboard",{p_limit:20});
+  if(error){box.textContent="Weekly leaderboard abhi load nahi ho paaya.";console.warn("Weekly leaderboard:",error.message);return;}
+  box.replaceChildren();
+  if(!data?.length){const empty=document.createElement("div");empty.className="daily-history-empty";empty.textContent="This week's leaderboard will appear after daily rewards are claimed.";box.appendChild(empty);return;}
+  let ownRank=null;
+  data.forEach(row=>{
+    if(row.user_id===me.id)ownRank=row;
+    const item=document.createElement("div");item.className="daily-history-row";
+    const details=document.createElement("div");details.className="daily-history-details";
+    const title=document.createElement("strong");title.textContent=(Number(row.rank_position)===1?"🥇 ":Number(row.rank_position)===2?"🥈 ":Number(row.rank_position)===3?"🥉 ":"#"+row.rank_position+" ")+(row.user_id===me.id?"You":row.username||"JABZY Member");
+    const sub=document.createElement("small");sub.textContent="Daily reward coins earned this week";
+    const points=document.createElement("strong");points.textContent=Number(row.points||0).toLocaleString("en-IN")+" pts";
+    details.append(title,sub);item.append(details,points);if(row.user_id===me.id)item.style.border="1px solid rgba(190,130,240,.5)";box.appendChild(item);
+  });
+  if(!ownRank){
+    const note=document.createElement("div");note.className="daily-history-empty";note.textContent="Your rank will appear here after your first daily reward this week.";box.appendChild(note);
+  }
+}
+
 async function loadDailyRewardsWallet(){
   const balanceEl=document.getElementById("dailyRewardsCoinBalance");
   const streakEl=document.getElementById("dailyRewardsStreak");
@@ -16840,7 +16890,7 @@ async function openDailyRewards(){
   const nav=document.querySelector(".bottom-nav");
   if(nav)nav.style.setProperty("display","none","important");
   screen.style.setProperty("display","block","important");
-  await loadDailyRewardsWallet();
+  await Promise.all([loadDailyRewardsWallet(),loadJabzyWeeklyLeaderboard()]);
 }
 function closeDailyRewards(){
   const screen=document.getElementById("dailyRewardsScreen");
