@@ -2977,6 +2977,7 @@ body.light-theme #storyEditorBottomBar.jabzy-story-actions-root button[onclick*=
     <button type="button" onclick="openEditProfile()" aria-label="Edit Profile">✏️ Edit</button>
     <button id="adminButton" type="button" style="display:none" onclick="openAdminDashboard()" aria-label="Admin Dashboard">🛡️ Admin</button>
     <button type="button" onclick="shareMyProfile()" aria-label="Share Profile">↗ Share</button>
+    <button type="button" id="jabzyCreatorApplyButton" onclick="openJabzyCreatorApplication()" aria-label="Creator application">✦ Creator</button>
   </div>
   <div class="jabzy-profile-tabs" role="tablist" aria-label="Profile media">
     <button type="button" class="active" role="tab" aria-selected="true" aria-label="Posts" title="Posts" onclick="switchMyProfileTab('posts')"><span aria-hidden="true">▦</span></button>
@@ -7104,6 +7105,38 @@ document.getElementById("profileEdit").style.display="none";
 document.getElementById("profileView").style.display="block";
 appStatus("Profile saved!");
 await loadPeople();
+}
+
+async function openJabzyCreatorApplication(){
+  if(!me?.id){appStatus("Please sign in first.");return;}
+  const {data:creator,error:creatorError}=await db.from("creators").select("status").eq("user_id",me.id).maybeSingle();
+  if(creatorError){appStatus("Creator status load nahi hua: "+creatorError.message);return;}
+  if(creator?.status==="active"){appStatus("Aap already approved JABZY Creator hain.");return;}
+  const {data:existing,error:applicationError}=await db.from("creator_applications").select("status,review_note,creator_category,created_at").eq("user_id",me.id).order("created_at",{ascending:false}).limit(1);
+  if(applicationError){appStatus("Application status load nahi hua: "+applicationError.message);return;}
+  if(existing?.[0]?.status==="pending"){showCommunityGroupNotice("Application Pending","Aapki Creator application review mein hai. Approval ke baad profile par CREATOR badge dikhega.");return;}
+  const form=document.createElement("div");form.style.cssText="display:flex;flex-direction:column;gap:10px;";
+  const category=document.createElement("select");category.innerHTML='<option value="">Select creator category</option><option>Gaming</option><option>Music</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Art & Design</option><option>Writing & Shayari</option><option>Fitness & Lifestyle</option><option>Other</option>';
+  const about=document.createElement("textarea");about.placeholder="Tell us about your content and why you want to join JABZY Creators (30–1200 characters)";about.maxLength=1200;about.rows=4;
+  const audience=document.createElement("input");audience.type="number";audience.min="0";audience.max="100000000";audience.value="0";audience.placeholder="Current audience size (optional)";
+  const links=document.createElement("textarea");links.placeholder="Sample links (one per line, maximum 5; optional)";links.rows=3;
+  [category,about,audience,links].forEach(el=>el.style.cssText="width:100%;box-sizing:border-box;padding:11px;border-radius:11px;border:1px solid #806292;background:#21152f;color:#fff;font:inherit;");
+  const note=document.createElement("small");note.textContent="Application is reviewed by JABZY. Submission does not guarantee approval, jobs or earnings.";
+  const submit=document.createElement("button");submit.type="button";submit.textContent="Submit for Review";submit.style.cssText="width:100%;margin:3px 0 0;padding:12px;border-radius:12px;background:linear-gradient(100deg,#ff4b9b,#8a2be2);color:#fff;font-weight:800;";
+  form.append(category,about,audience,links,note,submit);
+  showCommunityGroupModal("JABZY Creator Application",form);
+  submit.onclick=async()=>{
+    const sampleLinks=links.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    if(!category.value){appStatus("Creator category select karein.");return;}
+    if(about.value.trim().length<30){appStatus("About section kam se kam 30 characters ka hona chahiye.");return;}
+    if(sampleLinks.length>5||sampleLinks.some(x=>!/^https?:\/\//i.test(x))){appStatus("Maximum 5 valid http/https links add karein.");return;}
+    submit.disabled=true;submit.textContent="Submitting…";
+    const {error}=await db.rpc("submit_creator_application",{p_creator_category:category.value,p_about:about.value.trim(),p_audience_size:Number(audience.value)||0,p_sample_links:sampleLinks});
+    submit.disabled=false;submit.textContent="Submit for Review";
+    if(error){appStatus("Application submit nahi hui: "+error.message);return;}
+    document.getElementById("jabzyCommunityGroupModal")?.remove();
+    appStatus("Creator application submit ho gayi. Review ke baad update milega.");
+  };
 }
 
 async function loadProfile(){
