@@ -3894,6 +3894,7 @@ overflow-y:auto;
 
   <button onclick="toggleRoomMic()" style="width:auto;min-width:76px;padding:8px 9px;margin:0;background:#a45bea;font-size:11px;white-space:nowrap;">🎤 Mic OFF</button>
   <button onclick="openRoomInvitePicker()" style="width:36px;padding:8px;margin:0;background:#a45bea;">＋</button>
+  <button id="roomHostShieldButton" type="button" onclick="openRoomSafetyPanel()" aria-label="Room safety controls" title="Room safety controls" style="display:none;width:36px;padding:8px;margin:0;background:#342044;border:1px solid #8e6ac0;">🛡</button>
   <button onclick="leaveJoinedRoom()" style="width:auto;padding:8px;margin:0;background:#a83245;">Leave</button>
 </div>
   
@@ -7116,6 +7117,17 @@ document.getElementById("age").value=data.age||"";
 document.getElementById("bio").value=data.bio||"";
 
 document.getElementById("viewUsername").innerText=isOwnOfficialAdmin?"JABZY OFFICIAL":(data.username||"Your Name");
+const oldCreatorBadge=document.getElementById("jabzyOwnCreatorBadge");
+if(oldCreatorBadge)oldCreatorBadge.remove();
+if(!isOwnOfficialAdmin){
+  const {data:creatorRecord,error:creatorBadgeError}=await db.from("creators").select("status").eq("user_id",me.id).eq("status","active").maybeSingle();
+  if(creatorBadgeError)console.warn("Creator badge:",creatorBadgeError.message);
+  if(creatorRecord){
+    const badge=document.createElement("span");badge.id="jabzyOwnCreatorBadge";badge.textContent="CREATOR";
+    badge.style.cssText="display:inline-flex;vertical-align:middle;align-items:center;margin-left:7px;padding:3px 7px;border-radius:7px;background:rgba(139,92,246,.18);border:1px solid rgba(170,125,225,.35);color:#c9a7ff;font-size:9px;font-weight:800;letter-spacing:.4px;";
+    document.getElementById("viewUsername").appendChild(badge);
+  }
+}
 document.getElementById("viewAge").innerText=isOwnOfficialAdmin?"":((data.age||"")+" years");
 document.getElementById("viewBio").innerText=isOwnOfficialAdmin?"Official account of JABZY 🚀\nApp updates, community announcements & support.":(data.bio||"");
 
@@ -12703,6 +12715,8 @@ async function openJoinedRoomInternal(){
 
   document.getElementById("miniRoomBar").style.display = "none";
   document.getElementById("joinedRoomScreen").style.display = "block";
+  const hostShield=document.getElementById("roomHostShieldButton");
+  if(hostShield)hostShield.style.display=currentJoinedRoom.created_by===me.id?"inline-flex":"none";
 
   document.querySelectorAll(".app-screen").forEach(screen => {
     screen.style.display = "none";
@@ -13524,7 +13538,64 @@ async function openRoomInvitePicker(){
   }
     
   
-  function openRoomMoreMenu(){
+  async function openRoomSafetyPanel(){
+  if(!currentJoinedRoom||currentJoinedRoom.created_by!==me?.id){
+    appStatus("Room safety controls sirf host use kar sakta hai.");
+    return;
+  }
+  const old=document.getElementById("jabzyRoomSafetyPanel");
+  if(old){old.remove();return;}
+  const panel=document.createElement("section");
+  panel.id="jabzyRoomSafetyPanel";
+  panel.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:2147483000;max-height:72dvh;overflow:auto;padding:16px 14px calc(18px + env(safe-area-inset-bottom));background:var(--jabzy-surface,#21152f);color:var(--jabzy-text,#fff);border:1px solid rgba(190,145,220,.28);border-radius:20px 20px 0 0;box-shadow:0 -12px 40px #0008;";
+  const heading=document.createElement("div");
+  heading.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;";
+  const title=document.createElement("strong");title.textContent="🛡 Room Safety";
+  const close=document.createElement("button");close.type="button";close.textContent="✕";close.style.cssText="width:36px;padding:7px;margin:0;background:#ffffff18;";
+  close.onclick=()=>panel.remove();heading.append(title,close);
+  const hint=document.createElement("p");hint.style.cssText="font-size:12px;opacity:.75;margin:4px 0 12px;";hint.textContent="Host controls for stage and microphone permissions.";
+  const list=document.createElement("div");list.id="jabzyRoomSafetyMembers";list.textContent="Loading members…";
+  const note=document.createElement("p");note.style.cssText="font-size:11px;opacity:.7;margin:12px 0 0;";note.textContent="Room locking and removing a member from the entire room need additional secure server-side controls; they are not shown as active yet.";
+  panel.append(heading,hint,list,note);document.body.appendChild(panel);
+  const {data:members,error}=await db.from("live_room_members").select("user_id,audio_role,mic_allowed").eq("room_id",currentJoinedRoom.id);
+  if(error){list.textContent="Members load nahi ho paaye: "+error.message;return;}
+  const ids=(members||[]).map(x=>x.user_id).filter(id=>id!==me.id);
+  if(!ids.length){list.textContent="Abhi koi aur member nahi hai.";return;}
+  const {data:profiles, error:profileError}=await db.from("profiles").select("id,username,photo_url").in("id",ids);
+  if(profileError){list.textContent="Member details load nahi hui.";return;}
+  list.replaceChildren();
+  for(const member of members||[]){
+    if(member.user_id===me.id)continue;
+    const profile=(profiles||[]).find(p=>p.id===member.user_id);
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid rgba(180,140,210,.16);";
+    const name=document.createElement("span");name.style.cssText="flex:1;min-width:0;font-size:13px;";name.textContent="@"+(profile?.username||"Member")+" · "+(member.audio_role==="speaker"?"Speaker":"Listener");
+    const action=document.createElement("button");action.type="button";action.style.cssText="width:auto;min-width:0;margin:0;padding:8px 10px;font-size:11px;border-radius:10px;";
+    if(member.audio_role==="speaker"){
+      action.textContent="Remove from stage";
+      action.onclick=async()=>{
+        action.disabled=true;
+        const {error:rpcError}=await db.rpc("set_room_audio_role",{p_room_id:currentJoinedRoom.id,p_user_id:member.user_id,p_audio_role:"listener"});
+        if(rpcError){action.disabled=false;appStatus("Stage se remove nahi hua: "+rpcError.message);return;}
+        appStatus("Member ko stage se listener bana diya.");
+        await loadRoomParticipants();panel.remove();
+      };
+    }else{
+      action.textContent=member.mic_allowed?"Disable mic":"Mic disabled";
+      action.disabled=!member.mic_allowed;
+      action.onclick=async()=>{
+        action.disabled=true;
+        const {error:rpcError}=await db.rpc("set_room_mic_permission",{p_room_id:currentJoinedRoom.id,p_user_id:member.user_id,p_allowed:false});
+        if(rpcError){action.disabled=false;appStatus("Mic permission update nahi hui: "+rpcError.message);return;}
+        appStatus("Mic permission disabled.");
+        await loadRoomParticipants();panel.remove();
+      };
+    }
+    row.append(name,action);list.appendChild(row);
+  }
+}
+
+function openRoomMoreMenu(){
   if(!currentJoinedRoom) return;
 
   const menu = document.getElementById("roomMoreMenu");
