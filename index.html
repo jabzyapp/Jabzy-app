@@ -8718,20 +8718,27 @@ if(!box.children.length){
 }
 try{
 
-const [clearResult,messageResult]=await Promise.all([
+const [clearResult,messageResult,requestResult]=await Promise.all([
   db.from("user_chat_clears_per_chat")
     .select("other_user_id,cleared_at")
     .eq("user_id",me.id),
   db.from("messages")
     .select("*")
     .or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
+    .order("created_at",{ascending:false}),
+  db.from("message_requests")
+    .select("id,sender_id,receiver_id,message,status,created_at")
+    .or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
+    .eq("status","pending")
     .order("created_at",{ascending:false})
 ]);
 if(loadToken!==Number(box.dataset.loadToken))return;
 const {data:clearRows,error:clearError}=clearResult;
 const {data:messages,error}=messageResult;
+const {data:pendingRequests,error:requestError}=requestResult;
 if(clearError){box.innerText=clearError.message;return}
 if(error){box.innerText=error.message;return}
+if(requestError){box.innerText=requestError.message;return}
 
 // Preload the latest 20 messages for every conversation while the chat list
 // is being prepared, so opening any listed chat can render from memory first.
@@ -8782,6 +8789,24 @@ try{
   if(!latest.has(other)){
     latest.set(other,m);
   }
+});
+
+// Show pending message requests as conversations in the main Chats list.
+(pendingRequests||[]).forEach(request=>{
+  const other=request.sender_id===me.id?request.receiver_id:request.sender_id;
+  if(!other||blocked.has(other))return;
+  const existing=latest.get(other);
+  if(existing && new Date(existing.created_at)>new Date(request.created_at))return;
+  latest.set(other,{
+    id:request.id,
+    sender_id:request.sender_id,
+    receiver_id:request.receiver_id,
+    message:request.message||"",
+    created_at:request.created_at,
+    is_message_request:true,
+    request_id:request.id,
+    request_direction:request.receiver_id===me.id?"incoming":"outgoing"
+  });
 });
 
 if(loadToken!==Number(box.dataset.loadToken))return;
@@ -8874,8 +8899,9 @@ name.style.fontWeight="bold";
 if(isAdminChat)addOfficialAdminMark(name);
 
 const last=document.createElement("div");
-last.textContent=m.message.startsWith("PHOTO:")
-?"📷 Photo":m.message;
+last.textContent=m.is_message_request
+  ?(m.request_direction==="incoming"?"✉ Message request: ":"✉ Request sent: ")+(m.message||"Open to review")
+  :m.message.startsWith("PHOTO:")?"📷 Photo":m.message;
 last.style.fontSize="14px";
 last.style.overflow="hidden";
 last.style.textOverflow="ellipsis";
@@ -8885,7 +8911,9 @@ const status=document.createElement("small");
 const online=p.last_seen &&
 (Date.now()-new Date(p.last_seen).getTime()<120000);
 
-status.textContent=online?"🟢 Online":
+status.textContent=m.is_message_request
+  ?(m.request_direction==="incoming"?"Message request · Review":"Message request · Waiting")
+  :online?"🟢 Online":
 p.last_seen?"⚪ Last seen "+
 new Date(p.last_seen).toLocaleString("en-IN",{
 day:"numeric",
@@ -8907,7 +8935,9 @@ time.style.whiteSpace="nowrap";
 
 btn.append(info,time);
 
-btn.onclick=()=>chooseUser(p.id,displayName);
+btn.onclick=()=>m.is_message_request
+  ?openMessageRequestChat(p.id,displayName)
+  :chooseUser(p.id,displayName);
 
 box.appendChild(btn);
 });
@@ -8995,9 +9025,14 @@ await loadMessageRequests();
 appStatus(status==="accepted"?"Request accepted ❤️":"Request rejected");
 
 if(status==="accepted"){
-await chooseUser(userId,name);
+  window.jabzyMessageRequestMode=null;
+  await chooseUser(userId,name);
+}else if(window.jabzyMessageRequestMode?.requestId===id){
+  window.jabzyMessageRequestMode=null;
+  renderMessageRequestMode();
+  backToChatList();
 }
-   }
+}
   
 async function loadBlockedUsers(){
 const box=document.getElementById("blockedUsers");
@@ -9900,11 +9935,27 @@ function renderMessageRequestMode(){
     notice.style.cssText="margin:10px 12px 4px;padding:11px 13px;border:1px solid rgba(190,125,235,.35);border-radius:13px;background:rgba(135,78,180,.13);color:inherit;font-size:12px;line-height:1.45;text-align:center";
     chat.insertBefore(notice,messages);
   }
-  notice.textContent=mode.direction==="incoming"
-    ?"Aapki taraf se reply bhejte hi message request automatically accept ho jayegi ❤️"
+  notice.replaceChildren();
+  const noticeText=document.createElement("div");
+  noticeText.textContent=mode.direction==="incoming"
+    ?"Ye message request hai. Chat shuru karne ke liye approve karein ya reject karein."
     :mode.sent
-      ?"Message request bhej di gayi hai ❤️ Sirf 1 message allowed hai. Reply milne ya request accept hone ke baad chat kar sakenge."
-      :"Aap bina friend bane sirf 1 message bhej sakte hain. Reply ka wait karein ❤️";
+      ?"Message request bhej di gayi hai ❤️ Reply ya approval ka intezar karein."
+      :"Aap bina friend bane sirf 1 message request bhej sakte hain.";
+  notice.appendChild(noticeText);
+  if(mode.direction==="incoming"&&mode.requestId){
+    const actions=document.createElement("div");
+    actions.style.cssText="display:flex;justify-content:center;gap:9px;margin-top:10px;flex-wrap:wrap";
+    const reject=document.createElement("button");
+    reject.type="button";reject.textContent="Reject";
+    reject.style.cssText="padding:8px 18px;border-radius:20px;border:1px solid rgba(220,90,110,.65);background:rgba(190,55,80,.14);color:inherit;font-weight:700";
+    reject.onclick=()=>respondMessageRequest(mode.requestId,"rejected",mode.userId,"User");
+    const approve=document.createElement("button");
+    approve.type="button";approve.textContent="✓ Approve";
+    approve.style.cssText="padding:8px 18px;border-radius:20px;border:0;background:linear-gradient(110deg,#a64edb,#e64e9a);color:#fff;font-weight:800";
+    approve.onclick=()=>respondMessageRequest(mode.requestId,"accepted",mode.userId,"User");
+    actions.append(reject,approve);notice.appendChild(actions);
+  }
   input.disabled=!!mode.sent;
   input.placeholder=mode.sent?"Request ka reply aane ka intezar karein":"Apna pehla message likhein...";
   const attach=composer.querySelector(".jabzy-chat-attach");
@@ -9926,11 +9977,18 @@ function renderMessageRequestMode(){
 
 async function openMessageRequestChat(userId,userName){
   if(!me||!userId)return;
-  const {data:friendRows,error:friendError}=await db.from("friend_requests")
-    .select("id,status")
-    .or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`);
-  if(friendError){appStatus(friendError.message);return;}
-  if((friendRows||[]).some(row=>row.status==="accepted")){
+  const [friendResult,followResult]=await Promise.all([
+    db.from("friend_requests").select("id,status")
+      .or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`),
+    db.from("follows").select("follower_id,following_id")
+      .or(`and(follower_id.eq.${me.id},following_id.eq.${userId}),and(follower_id.eq.${userId},following_id.eq.${me.id})`)
+  ]);
+  if(friendResult.error){appStatus(friendResult.error.message);return;}
+  if(followResult.error){appStatus(followResult.error.message);return;}
+  const legacyFriend=(friendResult.data||[]).some(row=>row.status==="accepted");
+  const mutualFollow=(followResult.data||[]).some(row=>row.follower_id===me.id&&row.following_id===userId)
+    &&(followResult.data||[]).some(row=>row.follower_id===userId&&row.following_id===me.id);
+  if(legacyFriend||mutualFollow){
     await chooseUser(userId,userName);
     return;
   }
