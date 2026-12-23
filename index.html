@@ -2595,7 +2595,13 @@ body.light-theme #storyUploadModal #storyEditorToolbar{background:rgba(15,13,20,
 body.light-theme #storyUploadModal #storyEditorToolbar button{background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important}
 body.light-theme #storyEditorBottomBar.jabzy-story-actions-root{background:rgba(8,7,11,.78)!important;border-color:rgba(255,255,255,.09)!important}
 body.light-theme #storyEditorBottomBar.jabzy-story-actions-root button[onclick*="storyMediaFile"],body.light-theme #storyEditorBottomBar.jabzy-story-actions-root select{background:rgba(35,32,42,.88)!important;color:#fff!important;border-color:rgba(255,255,255,.13)!important}
-</style></head>
+</style><style id="jabzy-critical-home-header">
+/* Prevent the Home header actions from briefly using the global full-width button style during refresh. */
+#homeScreen .jabzy-home-header-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;flex:0 0 auto!important;min-width:0!important;}
+#homeScreen .jabzy-home-header-actions>button{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0!important;padding:0!important;border:1px solid #69427f!important;border-radius:11px!important;background:#281b38!important;color:#f7eaff!important;box-shadow:none!important;font-size:17px!important;line-height:1!important;}
+#homeScreen .jabzy-home-header-actions>button svg{display:block!important;width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;}
+</style>
+</head>
 <body class="jabzy-auth-booting">
 <script>
 /* Apply the saved appearance before the page content can paint. */
