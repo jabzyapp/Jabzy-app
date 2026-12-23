@@ -7181,52 +7181,59 @@ async function openJabzyCreatorApplication(){
 
 async function openJabzyCreatorDashboard(creator){
   if(!me?.id)return;
+  const isLight=document.body.classList.contains("light-theme");
   const panel=document.createElement("div");
-  panel.style.cssText="display:flex;flex-direction:column;gap:12px;color:#1f1235;";
+  panel.className="jabzy-creator-dashboard-panel";
+  panel.style.cssText="display:flex;flex-direction:column;gap:10px;color:"+(isLight?"#18181b":"#f4f4f5")+";";
   const intro=document.createElement("div");
-  intro.style.cssText="padding:15px 16px;border-radius:15px;background:linear-gradient(120deg,#48245f,#7b2cbf);color:#fff;box-shadow:0 5px 15px rgba(76,29,149,.14);";
+  intro.style.cssText="padding:10px 13px;border-radius:13px;background:linear-gradient(120deg,#48245f,#7b2cbf);color:#fff;box-shadow:0 4px 12px rgba(76,29,149,.12);";
   const category=document.createElement("div");
   category.textContent="✦ "+(creator.creator_category||"Creator");
-  category.style.cssText="font-size:17px;font-weight:800;line-height:1.35;";
+  category.style.cssText="font-size:15px;font-weight:800;line-height:1.3;";
   const status=document.createElement("div");
-  status.style.cssText="display:flex;align-items:center;gap:7px;margin-top:6px;color:#f3e8ff;font-size:12px;font-weight:600;";
+  status.style.cssText="display:inline-flex;align-items:center;gap:6px;margin-top:5px;padding:3px 8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.10);color:#f3e8ff;font-size:10px;font-weight:700;";
   const dot=document.createElement("span");dot.style.cssText="width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.16);";
   const statusText=document.createElement("span");statusText.textContent="Professional Mode Active";
   status.append(dot,statusText);intro.append(category,status);
   const grid=document.createElement("div");
   grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;";
-  const stat=(label,value,glyph,wide=false)=>{
+  const stat=(label,value,glyph)=>{
     const card=document.createElement("div");
-    card.style.cssText="box-sizing:border-box;min-width:0;min-height:91px;padding:12px;border:1px solid #f1f5f9;border-radius:14px;background:#fff;box-shadow:0 4px 13px rgba(31,18,53,.055);"+(wide?"grid-column:1 / -1;":"");
-    const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:8px;";
-    const icon=document.createElement("span");icon.textContent=glyph;icon.style.cssText="display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#f3e8ff;color:#7b2cbf;font-size:16px;font-weight:800;";
-    const labelEl=document.createElement("span");labelEl.textContent=label;labelEl.style.cssText="color:#6b7280;font-size:12px;font-weight:600;line-height:1.25;";
+    card.style.cssText="box-sizing:border-box;min-width:0;min-height:84px;padding:11px;border:1px solid "+(isLight?"#e4e4e7":"#3f3f46")+";border-radius:13px;background:"+(isLight?"#ffffff":"#211f27")+";box-shadow:0 3px 10px rgba(20,16,28,.045);";
+    const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:8px;min-width:0;";
+    const icon=document.createElement("span");icon.innerHTML=glyph;icon.style.cssText="display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:"+(isLight?"#f3e8ff":"#332641")+";color:#8b5cf6;";
+    const labelEl=document.createElement("span");labelEl.textContent=label;labelEl.style.cssText="color:"+(isLight?"#71717a":"#a1a1aa")+";font-size:12px;font-weight:650;line-height:1.25;";
     top.append(icon,labelEl);
-    const valueEl=document.createElement("b");valueEl.textContent=String(value);valueEl.style.cssText="display:block;margin-top:8px;color:#1f1235;font-size:24px;font-weight:850;line-height:1.05;font-variant-numeric:tabular-nums;";
+    const valueEl=document.createElement("b");valueEl.textContent=String(value);valueEl.style.cssText="display:block;margin-top:8px;color:"+(isLight?"#18181b":"#fafafa")+";font-size:26px;font-weight:850;line-height:1.05;font-variant-numeric:tabular-nums;";
     card.append(top,valueEl);grid.append(card);
   };
   const tools=document.createElement("div");tools.style.cssText="display:grid;gap:8px;";
-  const edit=document.createElement("button");edit.type="button";edit.textContent="✎  Edit Category / Bio";
-  edit.style.cssText="width:100%;margin:0;padding:12px;border:0;border-radius:12px;background:linear-gradient(100deg,#ec4899,#8b5cf6);color:#fff;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(139,92,246,.16);";
+  const edit=document.createElement("button");edit.type="button";edit.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Edit Category / Bio</span>';
+  edit.style.cssText="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;padding:11px;border:0;border-radius:12px;background:#7b2cbf;color:#fff;font-size:13px;font-weight:800;box-shadow:0 3px 9px rgba(123,44,191,.15);";
   const normal=document.createElement("button");normal.type="button";normal.textContent="⇄  Switch to Normal Account";
   normal.style.cssText="width:100%;margin:0;padding:11px;border:1px solid #fecdd3;border-radius:12px;background:transparent;color:#e11d48;font-size:13px;font-weight:700;";
   tools.append(edit,normal);
   const info=document.createElement("div");
-  info.style.cssText="display:flex;align-items:flex-start;gap:8px;padding:10px 11px;border:0;border-radius:12px;background:#f3e8ff;color:#4c1d95;font-size:12px;line-height:1.4;";
+  info.style.cssText="display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border:1px solid "+(isLight?"#e4e4e7":"#3f3f46")+";border-radius:12px;background:"+(isLight?"#f4f4f5":"#211f27")+";color:"+(isLight?"#52525b":"#a1a1aa")+";font-size:12px;line-height:1.4;";
   const infoIcon=document.createElement("span");infoIcon.textContent="ⓘ";infoIcon.style.cssText="flex:0 0 auto;font-size:16px;font-weight:800;line-height:1.1;";
   const infoText=document.createElement("span");infoText.textContent="Views aur profile visits ki tracking jald shuru hogi.";
   info.append(infoIcon,infoText);
-  panel.append(intro,grid,tools,info);
+  const postSummary=document.createElement("div");
+  postSummary.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid "+(isLight?"#e4e4e7":"#3f3f46")+";border-radius:13px;background:"+(isLight?"#fff":"#211f27")+";";
+  const postSummaryLabel=document.createElement("span");postSummaryLabel.textContent="▦  Posts + Reels";postSummaryLabel.style.cssText="font-size:12px;font-weight:700;color:"+(isLight?"#52525b":"#a1a1aa")+";";
+  const postSummaryValue=document.createElement("b");postSummaryValue.style.cssText="font-size:24px;font-weight:850;color:"+(isLight?"#18181b":"#fafafa")+";font-variant-numeric:tabular-nums;";
+  postSummary.append(postSummaryLabel,postSummaryValue);
+  panel.append(intro,grid,postSummary,tools,info);
   showCommunityGroupModal("Creator Dashboard",panel);
   const dashboardModal=document.getElementById("jabzyCommunityGroupModal");
   const dashboardPanel=dashboardModal?.firstElementChild;
   if(dashboardPanel){
-    dashboardPanel.style.background="#faf9fc";
-    dashboardPanel.style.color="#1f1235";
-    dashboardPanel.style.border="1px solid #f1f5f9";
-    dashboardPanel.style.boxShadow="0 16px 42px rgba(31,18,53,.2)";
+    dashboardPanel.style.background=isLight?"#faf9fc":"#18181b";
+    dashboardPanel.style.color=isLight?"#18181b":"#fafafa";
+    dashboardPanel.style.border="1px solid "+(isLight?"#e4e4e7":"#3f3f46");
+    dashboardPanel.style.boxShadow="0 16px 42px rgba(0,0,0,.22)";
     const close=dashboardPanel.querySelector("button");
-    if(close){close.style.background="#f3f4f6";close.style.border="1px solid #e5e7eb";close.style.color="#374151";close.style.boxShadow="none";}
+    if(close){close.style.background="#f4f4f5";close.style.border="1px solid #e4e4e7";close.style.color="#3f3f46";close.style.boxShadow="none";}
   }
   const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments]=await Promise.all([
     db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),
@@ -7241,12 +7248,12 @@ async function openJabzyCreatorDashboard(creator){
   ]);
   const totalViews=reelViews.count??0;
   const engagement=(postLikes.count??0)+(postComments.count??0)+(reelLikes.count??0)+(reelComments.count??0);
-  stat("Followers",followers.count??0,"♧");
-  stat("Following",following.count??0,"＋");
-  stat("Reel Views",totalViews,"▶");
-  stat("Engagement",engagement,"♥");
+  stat("Followers",followers.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>');
+  stat("Following",following.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></svg>');
+  stat("Reel Views",totalViews,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg>');
+  stat("Engagement",engagement,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>');
   const postCount=posts.count??0,reelCount=reels.count??0;
-  stat("Posts + Reels",postCount+reelCount,"▦",true);
+  postSummaryValue.textContent=String(postCount+reelCount);
   infoText.textContent=postCount+" "+(postCount===1?"post":"posts")+" · "+reelCount+" "+(reelCount===1?"reel":"reels")+". Views aur profile visits ki tracking jald shuru hogi.";
   edit.onclick=()=>{
     const editor=document.createElement("div");editor.style.cssText="display:flex;flex-direction:column;gap:9px;";
@@ -18925,6 +18932,13 @@ body.light-theme #profileView .jabzy-profile-topbar .jabzy-profile-share-link{ba
  const preview=window.previewJabzyStoryMedia;window.previewJabzyStoryMedia=function(e){history=[];idx=-1;window.jabzyStoryScale=1;window.jabzyStoryPanX=0;window.jabzyStoryPanY=0;preview(e);setTimeout(()=>{push();init();},300);};
 })();
 </script>
+
+<style id="jabzy-creator-dashboard-profile-polish">
+#profileView .jabzy-profile-bio-under-photo{grid-column:1/-1!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;text-align:left!important;padding:0!important;line-height:1.45!important;overflow-wrap:anywhere!important;}
+#profileView .jabzy-profile-actions{display:flex!important;align-items:stretch!important;gap:5px!important;width:100%!important;box-sizing:border-box!important;padding:8px 10px!important;}
+#profileView .jabzy-profile-actions button{flex:1 1 0!important;min-width:0!important;width:0!important;max-width:100%!important;box-sizing:border-box!important;padding:7px 2px!important;font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;}
+@media(max-width:360px){#profileView .jabzy-profile-actions{gap:4px!important;padding-left:8px!important;padding-right:8px!important;}#profileView .jabzy-profile-actions button{font-size:10px!important;padding-left:1px!important;padding-right:1px!important;}}
+</style>
 </body>
   </html>
   
