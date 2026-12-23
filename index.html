@@ -21716,29 +21716,7 @@ body:not(.light-theme) .bottom-nav .nav-icon svg{
 #profileView .jabzy-profile-actions button#adminButton[style*="none"]{display:none!important;}
 </style>
 
-<style id="jabzy-document-ready-render-guard">
-/* Do not expose the authenticated app until the complete document and its
-   inline component styles have been parsed. Prevents a partially styled
-   Home screen flash on fast session restoration during refresh. */
-body.jabzy-authenticated:not(.jabzy-document-ready) #app,
-body.jabzy-authenticated:not(.jabzy-document-ready) .bottom-nav{
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-}
-</style>
-<script id="jabzy-document-ready-render-gate">
-(function(){
-  function revealAfterDocumentParse(){
-    document.body.classList.add("jabzy-document-ready");
-  }
-  if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",revealAfterDocumentParse,{once:true});
-  }else{
-    revealAfterDocumentParse();
-  }
-})();
-</script>
+
 
 
 <style id="jabzy-reels-focused-polish-v1">
