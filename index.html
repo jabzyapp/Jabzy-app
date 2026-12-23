@@ -6,8 +6,16 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//unpkg.com">
 <script>
-/* Keep OAuth callback fragments and sessions on the current JABZY origin after the GitHub username change. */
+/* Keep OAuth callback fragments and sessions on the current JABZY origin after the GitHub username change.
+   Remove only ChatGPT's link-source tag; preserve all other query parameters and OAuth data. */
 (function(){
+  try{
+    const url=new URL(location.href);
+    if(url.searchParams.get("utm_source")==="chatgpt.com"){
+      url.searchParams.delete("utm_source");
+      history.replaceState(history.state,"",url.pathname+url.search+url.hash);
+    }
+  }catch(error){console.warn("JABZY source-tag cleanup skipped:",error);}
   if(location.hostname==="jabirkhan07812-oss.github.io"){
     location.replace("https://jabzyapp.github.io"+location.pathname+location.search+location.hash);
   }
