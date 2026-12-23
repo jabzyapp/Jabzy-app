@@ -19749,6 +19749,7 @@ async function loadJabzyReels(force=false,targetReelId=null){
       if((reel.caption||"").length>90){cap.classList.add("is-clamped");const moreText=document.createElement("button");moreText.type="button";moreText.className="jabzy-reel-more-text";moreText.textContent="…more";moreText.onclick=()=>{cap.classList.toggle("is-clamped");moreText.textContent=cap.classList.contains("is-clamped")?"…more":"less";};info.append(creatorRow,cap,moreText);}else info.append(creatorRow,cap);
       if(reel.location){const loc=document.createElement("div");loc.className="jabzy-reel-location";loc.textContent="⌖ "+reel.location;info.appendChild(loc);}
       const audio=document.createElement("div");audio.className="jabzy-reel-audio";audio.textContent="♫ Original audio • "+(profile.username||"JABZY Member");info.appendChild(audio);
+      const audioDisc=document.createElement("img");audioDisc.className="jabzy-reel-audio-disc";audioDisc.alt="Creator audio";audioDisc.loading="lazy";audioDisc.src=profile.photo_url||"";audioDisc.onerror=()=>{audioDisc.style.visibility="hidden";};
       const actions=document.createElement("div");actions.className="jabzy-reel-actions";
       const iconSvg=(name)=>({heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>',comment:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.8A8.5 8.5 0 1 1 20.5 11.5Z"/></svg>',share:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.5-7.3L3 10.2 3 10.2 21 3Z"/><path d="M10.3 13.7 15 9"/></svg>',save:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>'})[name]||'';
       const makeAction=(name,label,onClick,extraClass="")=>{const b=document.createElement("button");b.type="button";b.className="jabzy-reel-action "+extraClass;b.innerHTML="<span>"+iconSvg(name)+"</span><small"+(name==="heart"?" class=\"jabzy-reel-like-count\"":"")+">"+label+"</small>";b.setAttribute("aria-label",label);b.onclick=onClick;return b;};
@@ -19773,7 +19774,7 @@ async function loadJabzyReels(force=false,targetReelId=null){
       video.addEventListener("play",syncPlayback);video.addEventListener("pause",syncPlayback);video.addEventListener("volumechange",syncPlayback);
       playback.append(muteControl,pauseControl);syncPlayback();
       actions.append(like,comment,share,save,more);
-      card.append(video,shade,info,actions,playback);feed.appendChild(card);
+      card.append(video,shade,info,actions,playback,audioDisc);feed.appendChild(card);
     });
     jabzySetupReelAutoplay();
   }catch(error){
@@ -21738,3 +21739,112 @@ body.jabzy-authenticated:not(.jabzy-document-ready) .bottom-nav{
   }
 })();
 </script>
+
+
+/* JABZY Reels focused polish — scoped only to Reels and its navigation */
+body.jabzy-reels-active .bottom-nav{
+  background:#0f0f0f!important;
+  border-top:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:0 -6px 22px rgba(0,0,0,.30)!important;
+  padding:6px 7px calc(6px + env(safe-area-inset-bottom))!important;
+  border-radius:0!important;
+  gap:2px!important;
+}
+body.jabzy-reels-active .bottom-nav button{
+  min-height:48px!important;
+  padding:5px 2px!important;
+  margin:0!important;
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:12px!important;
+  color:#f7f7f7!important;
+  box-shadow:none!important;
+}
+body.jabzy-reels-active .bottom-nav .nav-icon{
+  width:22px!important;height:22px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  color:#fff!important;
+}
+body.jabzy-reels-active .bottom-nav .nav-icon svg{width:21px!important;height:21px!important;stroke:#fff!important;fill:none!important}
+body.jabzy-reels-active .bottom-nav .nav-label{
+  display:block!important;
+  visibility:visible!important;
+  color:rgba(255,255,255,.82)!important;
+  font-size:9px!important;line-height:1.1!important;font-weight:600!important;
+  white-space:nowrap!important;
+}
+body.jabzy-reels-active .bottom-nav button.active{
+  background:rgba(255,255,255,.12)!important;
+  border-radius:12px!important;
+  color:#fff!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;
+}
+body.jabzy-reels-active .bottom-nav button.active .nav-label{color:#fff!important;font-weight:800!important}
+body.jabzy-reels-active .bottom-nav button.active .nav-icon svg{stroke:#fff!important}
+body.jabzy-reels-active .jabzy-reel-follow,
+body.jabzy-reels-active .jabzy-reel-follow:hover,
+body.jabzy-reels-active .jabzy-reel-follow:focus,
+body.jabzy-reels-active .jabzy-reel-follow:active{
+  padding:5px 10px!important;
+  min-height:25px!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:16px!important;
+  background:rgba(20,20,20,.30)!important;
+  color:#fff!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  text-shadow:0 1px 4px #000!important;
+  backdrop-filter:blur(8px)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+}
+body.jabzy-reels-active .jabzy-reel-shade{
+  inset:48% 0 0!important;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.18) 28%,rgba(0,0,0,.78) 100%)!important;
+}
+body.jabzy-reels-active .jabzy-reel-action{
+  min-width:42px!important;min-height:43px!important;
+  gap:3px!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.8)!important;
+}
+body.jabzy-reels-active .jabzy-reel-action span{
+  width:29px!important;height:29px!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+}
+body.jabzy-reels-active .jabzy-reel-action svg{
+  width:27px!important;height:27px!important;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.72))!important;
+}
+body.jabzy-reels-active .jabzy-reel-action small{
+  font-size:10px!important;font-weight:750!important;line-height:1.1!important;color:#fff!important;
+}
+body.jabzy-reels-active .jabzy-reel-audio-disc{
+  position:absolute;right:13px;
+  bottom:calc(83px + env(safe-area-inset-bottom));
+  width:39px;height:39px;border-radius:50%;
+  object-fit:cover;background:#29232f;
+  border:5px solid rgba(255,255,255,.16);
+  box-shadow:0 2px 12px rgba(0,0,0,.48);
+  animation:jabzyReelDiscSpin 7s linear infinite;
+  pointer-events:none;
+}
+@keyframes jabzyReelDiscSpin{to{transform:rotate(360deg)}}
+body.jabzy-reels-active .jabzy-reel-info{
+  bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  right:76px!important;
+}
+body.jabzy-reels-active .jabzy-reel-actions{
+  bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  right:10px!important;
+  gap:10px!important;
+}
+@media(max-width:380px){
+ body.jabzy-reels-active .bottom-nav .nav-label{font-size:8px!important}
+ body.jabzy-reels-active .jabzy-reel-actions{gap:7px!important}
+ body.jabzy-reels-active .jabzy-reel-audio-disc{width:35px;height:35px;right:10px}
+}
