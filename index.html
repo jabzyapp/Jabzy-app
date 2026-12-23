@@ -7186,7 +7186,7 @@ async function openJabzyCreatorDashboard(creator){
     save.onclick=async()=>{if(bio.value.trim().length<30){appStatus("Bio kam se kam 30 characters ka hona chahiye.");return;}save.disabled=true;const {error:saveError}=await db.rpc("activate_creator_account",{p_creator_category:cat.value,p_about:bio.value.trim()});save.disabled=false;if(saveError){appStatus("Changes save nahi hue: "+saveError.message);return;}document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Creator profile updated.");await loadProfile();const {data:updated}=await db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle();if(updated)openJabzyCreatorDashboard(updated);};
   };
   normal.onclick=async()=>{
-    const {error:switchError}=await db.from("creators").update({status:"inactive"}).eq("user_id",me.id);
+    const {error:switchError}=await db.rpc("deactivate_creator_account");
     if(switchError){appStatus("Normal Account par switch nahi hua: "+switchError.message);return;}
     document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Normal Account active hai.");await loadProfile();
   };
