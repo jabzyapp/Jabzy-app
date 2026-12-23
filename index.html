@@ -7190,52 +7190,25 @@ async function openJabzyCreatorApplication(){
 async function openJabzyCreatorDashboard(creator){
   if(!me?.id)return;
   const panel=document.createElement("div");
-  panel.style.cssText="display:flex;flex-direction:column;gap:12px;color:#1f1235;";
+  panel.style.cssText="display:flex;flex-direction:column;gap:12px;color:var(--jabzy-text,#fff);";
   const intro=document.createElement("div");
-  intro.style.cssText="padding:16px;border-radius:16px;background:linear-gradient(120deg,#4c1d95,#7e22ce 62%,#a21caf);color:#fff;box-shadow:0 8px 22px rgba(91,33,182,.18);";
-  const category=document.createElement("div");
-  category.textContent="✦ "+(creator.creator_category||"Creator");
-  category.style.cssText="font-size:18px;font-weight:800;line-height:1.35;";
-  const active=document.createElement("div");
-  active.style.cssText="display:flex;align-items:center;gap:7px;margin-top:7px;font-size:12px;font-weight:600;color:#f3e8ff;";
-  const dot=document.createElement("span");dot.style.cssText="width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.16);";
-  const activeText=document.createElement("span");activeText.textContent="Professional Mode Active";
-  active.append(dot,activeText);intro.append(category,active);
-  const grid=document.createElement("div");
-  grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;";
-  const stat=(label,value,glyph,wide=false)=>{
-    const card=document.createElement("div");
-    card.style.cssText="position:relative;min-width:0;min-height:102px;padding:13px;border:1px solid #f1f5f9;border-radius:16px;background:#fff;box-shadow:0 5px 16px rgba(31,18,53,.055);"+(wide?"grid-column:1 / -1;":"");
-    const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:8px;";
-    const icon=document.createElement("span");icon.textContent=glyph;icon.style.cssText="display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#f3e8ff;color:#7e22ce;font-size:17px;font-weight:800;";
-    const l=document.createElement("span");l.textContent=label;l.style.cssText="font-size:12px;font-weight:600;color:#6b7280;line-height:1.25;";
-    top.append(icon,l);
-    const v=document.createElement("b");v.textContent=String(value);v.style.cssText="display:block;margin-top:9px;font-size:25px;line-height:1.05;font-weight:850;color:#1f1235;font-variant-numeric:tabular-nums;";
-    card.append(top,v);grid.append(card);
-  };
-  const tools=document.createElement("div");tools.style.cssText="display:grid;gap:9px;margin-top:1px;";
-  const edit=document.createElement("button");edit.type="button";edit.textContent="✎  Edit Category / Bio";
-  edit.style.cssText="width:100%;margin:0;padding:13px 14px;border:0;border-radius:13px;background:linear-gradient(100deg,#ec4899,#8b5cf6);color:#fff;font-size:14px;font-weight:800;box-shadow:0 5px 14px rgba(139,92,246,.18);";
-  const normal=document.createElement("button");normal.type="button";normal.textContent="⇄  Switch to Normal Account";
-  normal.style.cssText="width:100%;margin:0;padding:12px 14px;border:1px solid #fecdd3;border-radius:13px;background:transparent;color:#e11d48;font-size:13px;font-weight:700;";
+  intro.style.cssText="padding:14px;border-radius:16px;background:linear-gradient(120deg,#48245f,#261b3d);border:1px solid #76518e;";
+  const heading=document.createElement("b");heading.textContent="✦ Creator Dashboard";heading.style.cssText="font-size:19px;display:block;";
+  const sub=document.createElement("small");sub.textContent=(creator.creator_category||"Creator")+" · Professional mode active";sub.style.cssText="display:block;margin-top:5px;color:#e2d2ef;";
+  intro.append(heading,sub);
+  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
+  const stat=(label,value)=>{const card=document.createElement("div");card.style.cssText="padding:13px;border:1px solid #76518e;border-radius:13px;background:rgba(139,92,246,.10);min-width:0;";const v=document.createElement("b");v.textContent=String(value);v.style.cssText="display:block;font-size:21px;";const l=document.createElement("small");l.textContent=label;l.style.cssText="color:#cdbbda;";card.append(v,l);grid.append(card);};
+  const content=document.createElement("div");content.style.cssText="padding:13px;border:1px solid #76518e;border-radius:13px;";
+  const contentTitle=document.createElement("b");contentTitle.textContent="Content Library";
+  const contentInfo=document.createElement("p");contentInfo.style.cssText="font-size:13px;color:#cdbbda;margin:7px 0 0;";
+  contentInfo.textContent="Aapke posts aur reels yahan count honge.";
+  content.append(contentTitle,contentInfo);
+  const tools=document.createElement("div");tools.style.cssText="display:grid;gap:8px;";
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Category / Bio";edit.style.cssText="margin:0;padding:12px;border-radius:11px;";
+  const normal=document.createElement("button");normal.type="button";normal.textContent="Switch to Normal Account";normal.style.cssText="margin:0;padding:12px;border-radius:11px;background:#55415f;";
   tools.append(edit,normal);
-  const info=document.createElement("div");
-  info.style.cssText="display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:0;border-radius:13px;background:#f3e8ff;color:#4c1d95;font-size:12px;line-height:1.45;";
-  const infoIcon=document.createElement("span");infoIcon.textContent="ⓘ";infoIcon.style.cssText="flex:0 0 auto;font-size:17px;font-weight:800;line-height:1.1;";
-  const infoText=document.createElement("span");infoText.textContent="Post aur reel views, aur profile visits ki tracking jald shuru hogi.";
-  info.append(infoIcon,infoText);
-  panel.append(intro,grid,tools,info);
+  panel.append(intro,grid,content,tools);
   showCommunityGroupModal("Creator Dashboard",panel);
-  const modal=document.getElementById("jabzyCommunityGroupModal");
-  const modalPanel=modal?.firstElementChild;
-  if(modalPanel){
-    modalPanel.style.background="#faf9fc";
-    modalPanel.style.color="#1f1235";
-    modalPanel.style.border="1px solid #f1f5f9";
-    modalPanel.style.boxShadow="0 18px 50px rgba(31,18,53,.22)";
-    const close=modalPanel.querySelector("button");
-    if(close){close.style.background="#f3f4f6";close.style.border="1px solid #e5e7eb";close.style.color="#374151";close.style.boxShadow="none";}
-  }
   const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments]=await Promise.all([
     db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),
     db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),
@@ -7249,12 +7222,10 @@ async function openJabzyCreatorDashboard(creator){
   ]);
   const totalViews=reelViews.count??0;
   const engagement=(postLikes.count??0)+(postComments.count??0)+(reelLikes.count??0)+(reelComments.count??0);
-  stat("Followers",followers.count??0,"♧");
-  stat("Following",following.count??0,"＋");
-  stat("Reel Views",totalViews,"▶");
-  stat("Engagement",engagement,"♥");
-  stat("Posts + Reels",(posts.count??0)+(reels.count??0),"▦",true);
-  infoText.textContent=(posts.count??0)+" "+((posts.count??0)===1?"post":"posts")+" · "+(reels.count??0)+" "+((reels.count??0)===1?"reel":"reels")+". Views aur profile visits ki tracking jald shuru hogi.";
+  stat("Followers",followers.count??0);stat("Following",following.count??0);
+  stat("Reel Views",totalViews);stat("Profile Visits","—");
+  stat("Engagement",engagement);stat("Posts + Reels",(posts.count??0)+(reels.count??0));
+  contentInfo.textContent=(posts.count??0)+" posts · "+(reels.count??0)+" reels. Post views aur profile visits abhi JABZY track nahi karta; isliye unka number nahi dikhaya gaya.";
   edit.onclick=()=>{
     const editor=document.createElement("div");editor.style.cssText="display:flex;flex-direction:column;gap:9px;";
     const cat=document.createElement("select");cat.innerHTML='<option>Video Creator</option><option>Gamer</option><option>Artist</option><option>Blogger</option><option>Music</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Writing &amp; Shayari</option><option>Fitness &amp; Lifestyle</option><option>Other</option>';cat.value=creator.creator_category||"Video Creator";
