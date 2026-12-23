@@ -2977,7 +2977,7 @@ body.light-theme #storyEditorBottomBar.jabzy-story-actions-root button[onclick*=
     <button type="button" onclick="openEditProfile()" aria-label="Edit Profile">✏️ Edit</button>
     <button id="adminButton" type="button" style="display:none" onclick="openAdminDashboard()" aria-label="Admin Dashboard">🛡️ Admin</button>
     <button type="button" onclick="shareMyProfile()" aria-label="Share Profile">↗ Share</button>
-    <button type="button" id="jabzyCreatorApplyButton" onclick="openJabzyCreatorApplication()" aria-label="Creator application">✦ Creator</button>
+    <button type="button" id="jabzyCreatorApplyButton" onclick="openJabzyCreatorApplication()" aria-label="Creator dashboard">✦ Creator</button>
   </div>
   <div class="jabzy-profile-tabs" role="tablist" aria-label="Profile media">
     <button type="button" class="active" role="tab" aria-selected="true" aria-label="Posts" title="Posts" onclick="switchMyProfileTab('posts')"><span aria-hidden="true">▦</span></button>
@@ -7111,33 +7111,84 @@ await loadPeople();
 
 async function openJabzyCreatorApplication(){
   if(!me?.id){appStatus("Please sign in first.");return;}
-  const {data:creator,error:creatorError}=await db.from("creators").select("status").eq("user_id",me.id).maybeSingle();
-  if(creatorError){appStatus("Creator status load nahi hua: "+creatorError.message);return;}
-  if(creator?.status==="active"){appStatus("Aap already approved JABZY Creator hain.");return;}
-  const {data:existing,error:applicationError}=await db.from("creator_applications").select("status,review_note,creator_category,created_at").eq("user_id",me.id).order("created_at",{ascending:false}).limit(1);
-  if(applicationError){appStatus("Application status load nahi hua: "+applicationError.message);return;}
-  if(existing?.[0]?.status==="pending"){showCommunityGroupNotice("Application Pending","Aapki Creator application review mein hai. Approval ke baad profile par CREATOR badge dikhega.");return;}
+  const {data:creator,error}=await db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle();
+  if(error){appStatus("Creator status load nahi hua: "+error.message);return;}
+  if(creator?.status==="active"){await openJabzyCreatorDashboard(creator);return;}
   const form=document.createElement("div");form.style.cssText="display:flex;flex-direction:column;gap:10px;";
-  const category=document.createElement("select");category.innerHTML='<option value="">Select creator category</option><option>Gaming</option><option>Music</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Art & Design</option><option>Writing & Shayari</option><option>Fitness & Lifestyle</option><option>Other</option>';
-  const about=document.createElement("textarea");about.placeholder="Tell us about your content and why you want to join JABZY Creators (30–1200 characters)";about.maxLength=1200;about.rows=4;
-  const audience=document.createElement("input");audience.type="number";audience.min="0";audience.max="100000000";audience.value="0";audience.placeholder="Current audience size (optional)";
-  const links=document.createElement("textarea");links.placeholder="Sample links (one per line, maximum 5; optional)";links.rows=3;
-  [category,about,audience,links].forEach(el=>el.style.cssText="width:100%;box-sizing:border-box;padding:11px;border-radius:11px;border:1px solid #806292;background:#21152f;color:#fff;font:inherit;");
-  const note=document.createElement("small");note.textContent="Application is reviewed by JABZY. Submission does not guarantee approval, jobs or earnings.";
-  const submit=document.createElement("button");submit.type="button";submit.textContent="Submit for Review";submit.style.cssText="width:100%;margin:3px 0 0;padding:12px;border-radius:12px;background:linear-gradient(100deg,#ff4b9b,#8a2be2);color:#fff;font-weight:800;";
-  form.append(category,about,audience,links,note,submit);
-  showCommunityGroupModal("JABZY Creator Application",form);
+  const category=document.createElement("select");
+  category.innerHTML='<option value="">Select creator category</option><option>Video Creator</option><option>Gamer</option><option>Artist</option><option>Blogger</option><option>Music</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Writing &amp; Shayari</option><option>Fitness &amp; Lifestyle</option><option>Other</option>';
+  const about=document.createElement("textarea");about.placeholder="Apne content ke baare mein batayein (Short bio)";about.maxLength=1200;about.rows=4;
+  [category,about].forEach(el=>el.style.cssText="width:100%;box-sizing:border-box;padding:12px;border-radius:11px;border:1px solid #806292;background:#21152f;color:#fff;font:inherit;");
+  const note=document.createElement("small");note.textContent="Aapka Creator Dashboard turant active ho jayega.";
+  const submit=document.createElement("button");submit.type="button";submit.textContent="Activate Creator Account";submit.style.cssText="width:100%;margin:3px 0 0;padding:12px;border-radius:12px;background:linear-gradient(100deg,#ff4b9b,#8a2be2);color:#fff;font-weight:800;";
+  form.append(category,about,note,submit);
+  showCommunityGroupModal("Set up Creator Account",form);
   submit.onclick=async()=>{
-    const sampleLinks=links.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
     if(!category.value){appStatus("Creator category select karein.");return;}
-    if(about.value.trim().length<30){appStatus("About section kam se kam 30 characters ka hona chahiye.");return;}
-    if(sampleLinks.length>5||sampleLinks.some(x=>!/^https?:\/\//i.test(x))){appStatus("Maximum 5 valid http/https links add karein.");return;}
-    submit.disabled=true;submit.textContent="Submitting…";
-    const {error}=await db.rpc("submit_creator_application",{p_creator_category:category.value,p_about:about.value.trim(),p_audience_size:Number(audience.value)||0,p_sample_links:sampleLinks});
-    submit.disabled=false;submit.textContent="Submit for Review";
-    if(error){appStatus("Application submit nahi hui: "+error.message);return;}
+    if(about.value.trim().length<30){appStatus("Short bio kam se kam 30 characters ka hona chahiye.");return;}
+    submit.disabled=true;submit.textContent="Activating…";
+    const {error:activateError}=await db.rpc("activate_creator_account",{p_creator_category:category.value,p_about:about.value.trim()});
+    submit.disabled=false;submit.textContent="Activate Creator Account";
+    if(activateError){appStatus("Creator Account activate nahi hua: "+activateError.message);return;}
     document.getElementById("jabzyCommunityGroupModal")?.remove();
-    appStatus("Creator application submit ho gayi. Review ke baad update milega.");
+    appStatus("Creator Mode active ho gaya!");
+    await loadProfile();
+    const {data:activeCreator}=await db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle();
+    if(activeCreator)await openJabzyCreatorDashboard(activeCreator);
+  };
+}
+
+async function openJabzyCreatorDashboard(creator){
+  if(!me?.id)return;
+  const panel=document.createElement("div");
+  panel.style.cssText="display:flex;flex-direction:column;gap:12px;color:var(--jabzy-text,#fff);";
+  const intro=document.createElement("div");
+  intro.style.cssText="padding:14px;border-radius:16px;background:linear-gradient(120deg,#48245f,#261b3d);border:1px solid #76518e;";
+  const heading=document.createElement("b");heading.textContent="✦ Creator Dashboard";heading.style.cssText="font-size:19px;display:block;";
+  const sub=document.createElement("small");sub.textContent=(creator.creator_category||"Creator")+" · Professional mode active";sub.style.cssText="display:block;margin-top:5px;color:#e2d2ef;";
+  intro.append(heading,sub);
+  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
+  const stat=(label,value)=>{const card=document.createElement("div");card.style.cssText="padding:13px;border:1px solid #76518e;border-radius:13px;background:rgba(139,92,246,.10);min-width:0;";const v=document.createElement("b");v.textContent=String(value);v.style.cssText="display:block;font-size:21px;";const l=document.createElement("small");l.textContent=label;l.style.cssText="color:#cdbbda;";card.append(v,l);grid.append(card);};
+  const content=document.createElement("div");content.style.cssText="padding:13px;border:1px solid #76518e;border-radius:13px;";
+  const contentTitle=document.createElement("b");contentTitle.textContent="Content Library";
+  const contentInfo=document.createElement("p");contentInfo.style.cssText="font-size:13px;color:#cdbbda;margin:7px 0 0;";
+  contentInfo.textContent="Aapke posts aur reels yahan count honge.";
+  content.append(contentTitle,contentInfo);
+  const tools=document.createElement("div");tools.style.cssText="display:grid;gap:8px;";
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Category / Bio";edit.style.cssText="margin:0;padding:12px;border-radius:11px;";
+  const normal=document.createElement("button");normal.type="button";normal.textContent="Switch to Normal Account";normal.style.cssText="margin:0;padding:12px;border-radius:11px;background:#55415f;";
+  tools.append(edit,normal);
+  panel.append(intro,grid,content,tools);
+  showCommunityGroupModal("Creator Dashboard",panel);
+  const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments]=await Promise.all([
+    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),
+    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),
+    db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),
+    db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),
+    db.from("post_likes").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),
+    db.from("post_comments").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),
+    db.from("reel_views").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),
+    db.from("reel_likes").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),
+    db.from("reel_comments").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id)
+  ]);
+  const totalViews=reelViews.count??0;
+  const engagement=(postLikes.count??0)+(postComments.count??0)+(reelLikes.count??0)+(reelComments.count??0);
+  stat("Followers",followers.count??0);stat("Following",following.count??0);
+  stat("Reel Views",totalViews);stat("Profile Visits","—");
+  stat("Engagement",engagement);stat("Posts + Reels",(posts.count??0)+(reels.count??0));
+  contentInfo.textContent=(posts.count??0)+" posts · "+(reels.count??0)+" reels. Post views aur profile visits abhi JABZY track nahi karta; isliye unka number nahi dikhaya gaya.";
+  edit.onclick=()=>{
+    const editor=document.createElement("div");editor.style.cssText="display:flex;flex-direction:column;gap:9px;";
+    const cat=document.createElement("select");cat.innerHTML='<option>Video Creator</option><option>Gamer</option><option>Artist</option><option>Blogger</option><option>Music</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Writing &amp; Shayari</option><option>Fitness &amp; Lifestyle</option><option>Other</option>';cat.value=creator.creator_category||"Video Creator";
+    const bio=document.createElement("textarea");bio.maxLength=1200;bio.rows=4;bio.value=creator.about||"";bio.placeholder="Apne content ke baare mein batayein (Short bio)";
+    const save=document.createElement("button");save.type="button";save.textContent="Save Changes";
+    editor.append(cat,bio,save);showCommunityGroupModal("Edit Creator Profile",editor);
+    save.onclick=async()=>{if(bio.value.trim().length<30){appStatus("Bio kam se kam 30 characters ka hona chahiye.");return;}save.disabled=true;const {error:saveError}=await db.rpc("activate_creator_account",{p_creator_category:cat.value,p_about:bio.value.trim()});save.disabled=false;if(saveError){appStatus("Changes save nahi hue: "+saveError.message);return;}document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Creator profile updated.");await loadProfile();const {data:updated}=await db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle();if(updated)openJabzyCreatorDashboard(updated);};
+  };
+  normal.onclick=async()=>{
+    const {error:switchError}=await db.from("creators").update({status:"inactive"}).eq("user_id",me.id);
+    if(switchError){appStatus("Normal Account par switch nahi hua: "+switchError.message);return;}
+    document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Normal Account active hai.");await loadProfile();
   };
 }
 
@@ -7160,10 +7211,10 @@ document.getElementById("viewUsername").innerText=isOwnOfficialAdmin?"JABZY OFFI
 const oldCreatorBadge=document.getElementById("jabzyOwnCreatorBadge");
 if(oldCreatorBadge)oldCreatorBadge.remove();
 if(!isOwnOfficialAdmin){
-  const {data:creatorRecord,error:creatorBadgeError}=await db.from("creators").select("status").eq("user_id",me.id).eq("status","active").maybeSingle();
+  const {data:creatorRecord,error:creatorBadgeError}=await db.from("creators").select("status,creator_category").eq("user_id",me.id).eq("status","active").maybeSingle();
   if(creatorBadgeError)console.warn("Creator badge:",creatorBadgeError.message);
   if(creatorRecord){
-    const badge=document.createElement("span");badge.id="jabzyOwnCreatorBadge";badge.textContent="CREATOR";
+    const badge=document.createElement("span");badge.id="jabzyOwnCreatorBadge";badge.textContent="✦ "+(creatorRecord.creator_category||"CREATOR");
     badge.style.cssText="display:inline-flex;vertical-align:middle;align-items:center;margin-left:7px;padding:3px 7px;border-radius:7px;background:rgba(139,92,246,.18);border:1px solid rgba(170,125,225,.35);color:#c9a7ff;font-size:9px;font-weight:800;letter-spacing:.4px;";
     document.getElementById("viewUsername").appendChild(badge);
   }
