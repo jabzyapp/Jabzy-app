@@ -3615,26 +3615,20 @@ box-sizing:border-box;
 
   <div id="jabzyChatTabs" role="tablist" aria-label="Chat sections">
     <button id="messagesTab" class="active" role="tab" aria-selected="true" onclick="showChatSection('messages')">Messages</button>
-    <button id="messageRequestsTab" role="tab" aria-selected="false" onclick="showChatSection('requests')">Requests <span id="messageRequestsCount" class="jabzy-request-count" hidden>0</span></button>
     <button id="friendsChatTab" role="tab" aria-selected="false" onclick="showChatSection('friends')">Friends</button>
   </div>
 
   <div id="chatListItems">Loading chats...</div>
 
-  <div id="messageRequestsSection" style="display:none;">
-    <div id="requestTypeTabs" class="jabzy-request-type-tabs" role="tablist" aria-label="Request filters"><button id="messageRequestTypeTab" class="active" role="tab" aria-selected="true" onclick="showRequestSubsection('messages')">Message Requests <span id="messageRequestSubCount">0</span></button><button id="friendRequestTypeTab" role="tab" aria-selected="false" onclick="showRequestSubsection('friends')">Friend Requests <span id="friendRequestSubCount">0</span></button></div>
-    <div id="messageRequestsList">Loading requests...</div>
-    <div id="friendRequestsPanel" style="display:none">
-      <section class="jabzy-friend-requests-shell" aria-label="Friend requests">
-        <div class="jabzy-friend-requests-tabs" role="tablist" aria-label="Friend request lists">
-          <button type="button" id="incomingFriendRequestsTab" class="active" role="tab" aria-selected="true" onclick="showFriendRequestList('incoming')">Received <span id="incomingFriendRequestsCount">0</span></button>
-          <button type="button" id="sentFriendRequestsTab" role="tab" aria-selected="false" onclick="showFriendRequestList('sent')">Sent <span id="sentFriendRequestsCount">0</span></button>
-        </div>
-        <div id="friendRequestsList" aria-live="polite">Loading...</div>
-      </section>
-    </div>
-  </div>
+  <div id="messageRequestsSection" style="display:none" aria-hidden="true"><div id="messageRequestsList"></div></div>
   <div id="friendsChatSection" style="display:none">
+    <section id="friendRequestsPanel" class="jabzy-friend-requests-shell" aria-label="Friend requests">
+      <div class="jabzy-friend-requests-tabs" role="tablist" aria-label="Friend request lists">
+        <button type="button" id="incomingFriendRequestsTab" class="active" role="tab" aria-selected="true" onclick="showFriendRequestList('incoming')">Received <span id="incomingFriendRequestsCount">0</span></button>
+        <button type="button" id="sentFriendRequestsTab" role="tab" aria-selected="false" onclick="showFriendRequestList('sent')">Sent <span id="sentFriendRequestsCount">0</span></button>
+      </div>
+      <div id="friendRequestsList" aria-live="polite">Loading...</div>
+    </section>
     <div class="jabzy-friends-inner-tabs" role="tablist" aria-label="Friends sections"><button type="button" id="friendsListTab" class="active" role="tab" aria-selected="true" onclick="showFriendsSection('friends')">Friends List</button><button type="button" id="findFriendsTab" role="tab" aria-selected="false" onclick="showFriendsSection('discover')">Find Friends</button></div>
     <div id="myFriendsPanel"><label class="jabzy-friends-search-wrap"><span aria-hidden="true">⌕</span><input id="myFriendsSearch" type="search" placeholder="Search friends..." oninput="filterMyFriends(this.value)" aria-label="Search friends"><span id="myFriendsCount" class="jabzy-friends-count">0</span></label><div id="myFriendsList" aria-busy="true"><div class="jabzy-person-skeleton-list"><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div></div></div></div>
   </div>
@@ -7879,12 +7873,10 @@ function filterMyFriends(value){
   if(!list||list.dataset.loaded!=="true")loadMyFriends();
 }
 function showRequestSubsection(section){
-  const messages=document.getElementById("messageRequestsList"),friends=document.getElementById("friendRequestsPanel");
-  const mt=document.getElementById("messageRequestTypeTab"),ft=document.getElementById("friendRequestTypeTab");
-  if(!messages||!friends||!mt||!ft)return;
-  messages.style.display=section==="messages"?"block":"none";friends.style.display=section==="friends"?"block":"none";
-  mt.classList.toggle("active",section==="messages");ft.classList.toggle("active",section==="friends");
-  if(section==="messages")loadMessageRequests();if(section==="friends")loadFriendRequests();
+  // Legacy compatibility: message requests are no longer shown in a separate tab.
+  const friends=document.getElementById("friendRequestsPanel");
+  if(friends)friends.style.display="block";
+  loadFriendRequests(section==="sent"?"sent":"incoming");
 }
 
 let followListTargetId = null;
@@ -8874,12 +8866,15 @@ try{
 
   
 function showChatSection(section){
-  const chats=document.getElementById("chatListItems"),requests=document.getElementById("messageRequestsSection"),friends=document.getElementById("friendsChatSection");
-  const tabs=[document.getElementById("messagesTab"),document.getElementById("messageRequestsTab"),document.getElementById("friendsChatTab")];
-  if(!chats||!requests||!friends||tabs.some(tab=>!tab))return;
-  chats.style.display=section==="messages"?"block":"none";requests.style.display=section==="requests"?"block":"none";friends.style.display=section==="friends"?"block":"none";
-  ["messages","requests","friends"].forEach((name,i)=>{tabs[i].classList.toggle("active",name===section);tabs[i].setAttribute("aria-selected",String(name===section));});
-  if(section==="messages")loadChatList();if(section==="requests"){showRequestSubsection("messages");loadFriendRequests("incoming");}if(section==="friends")showFriendsSection("friends");
+  const chats=document.getElementById("chatListItems"),friends=document.getElementById("friendsChatSection");
+  const tabs=[document.getElementById("messagesTab"),document.getElementById("friendsChatTab")];
+  if(!chats||!friends||tabs.some(tab=>!tab))return;
+  const active=section==="friends"?"friends":"messages";
+  chats.style.display=active==="messages"?"block":"none";
+  friends.style.display=active==="friends"?"block":"none";
+  tabs.forEach((tab,index)=>{const selected=(index===0?"messages":"friends")===active;tab.classList.toggle("active",selected);tab.setAttribute("aria-selected",String(selected));});
+  if(active==="messages")loadChatList();
+  else{showFriendRequestList("incoming");showFriendsSection("friends");}
 }
 
 
@@ -8944,7 +8939,7 @@ const [clearResult,messageResult,requestResult]=await Promise.all([
   db.from("message_requests")
     .select("id,sender_id,receiver_id,message,status,created_at")
     .or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
-    .eq("status","pending")
+    .in("status",["pending","accepted","rejected"])
     .order("created_at",{ascending:false})
 ]);
 if(loadToken!==Number(box.dataset.loadToken))return;
@@ -9006,8 +9001,14 @@ try{
   }
 });
 
-// Show pending message requests as conversations in the main Chats list.
-(pendingRequests||[]).forEach(request=>{
+// Pending requests appear to both participants; rejected requests remain only
+// in the sender's list as a durable status. Accepted request text remains visible
+// until a newer normal chat message takes over the preview.
+(pendingRequests||[]).filter(request=>
+  request.status==="pending" ||
+  request.status==="accepted" ||
+  (request.status==="rejected"&&request.sender_id===me.id)
+).forEach(request=>{
   const other=request.sender_id===me.id?request.receiver_id:request.sender_id;
   if(!other||blocked.has(other))return;
   const existing=latest.get(other);
@@ -9020,6 +9021,7 @@ try{
     created_at:request.created_at,
     is_message_request:true,
     request_id:request.id,
+    request_status:request.status,
     request_direction:request.receiver_id===me.id?"incoming":"outgoing"
   });
 });
@@ -9115,7 +9117,7 @@ if(isAdminChat)addOfficialAdminMark(name);
 
 const last=document.createElement("div");
 last.textContent=m.is_message_request
-  ?(m.request_direction==="incoming"?"✉ Message request: ":"✉ Request sent: ")+(m.message||"Open to review")
+  ?(m.request_status==="rejected"?"Request rejected · ":m.request_status==="accepted"?"Request accepted · ":m.request_direction==="incoming"?"✉ Message request: ":"✉ Request sent: ")+(m.message||"Open to review")
   :m.message.startsWith("PHOTO:")?"📷 Photo":m.message;
 last.style.fontSize="14px";
 last.style.overflow="hidden";
@@ -9127,7 +9129,7 @@ const online=p.last_seen &&
 (Date.now()-new Date(p.last_seen).getTime()<120000);
 
 status.textContent=m.is_message_request
-  ?(m.request_direction==="incoming"?"Message request · Review":"Message request · Waiting")
+  ?(m.request_status==="rejected"?"The other user declined your request":m.request_status==="accepted"?"Conversation unlocked":m.request_direction==="incoming"?"Accept or reject in chat":"Waiting for response")
   :online?"🟢 Online":
 p.last_seen?"⚪ Last seen "+
 new Date(p.last_seen).toLocaleString("en-IN",{
@@ -9229,24 +9231,26 @@ async function loadMessageRequests(){
 }
 
 async function respondMessageRequest(id,status,userId,name){
-const {error}=await db.from("message_requests")
-.update({status})
-.eq("id",id)
-.eq("receiver_id",me.id);
-
-if(error){appStatus(error.message);return}
-
-await loadMessageRequests();
-appStatus(status==="accepted"?"Request accepted ❤️":"Request rejected");
-
-if(status==="accepted"){
-  window.jabzyMessageRequestMode=null;
-  await chooseUser(userId,name);
-}else if(window.jabzyMessageRequestMode?.requestId===id){
-  window.jabzyMessageRequestMode=null;
-  renderMessageRequestMode();
-  backToChatList();
-}
+  const current=window.jabzyMessageRequestMode;
+  const {data,error}=await db.from("message_requests").update({status})
+    .eq("id",id).eq("receiver_id",me.id).eq("status","pending")
+    .select("id,sender_id,receiver_id,message").maybeSingle();
+  if(error){appStatus(error.message);return;}
+  if(!data){appStatus("Request update nahi hui. Refresh karke dobara try karein.");return;}
+  await loadChatList();
+  if(status==="accepted"){
+    await chooseUser(userId||data.sender_id,name||"User");
+    if(selected===(userId||data.sender_id)){
+      window.jabzyMessageRequestMode={userId:selected,direction:"incoming",requestId:id,requestMessage:data.message||current?.requestMessage||"",status:"accepted"};
+      renderMessageRequestMode();
+    }
+    appStatus("Request accepted ❤️ Ab aap chat kar sakte hain.");
+  }else{
+    window.jabzyMessageRequestMode=null;
+    renderMessageRequestMode();
+    if(document.getElementById("chatWindow")?.style.display!=="none")backToChatList();
+    appStatus("Request rejected. Sender ko notification bhej di gayi hai.");
+  }
 }
   
 async function loadBlockedUsers(){
@@ -10126,101 +10130,88 @@ window.jabzyMessageRequestMode=null;
 
 function renderMessageRequestMode(){
   const mode=window.jabzyMessageRequestMode;
-  const chat=document.getElementById("chatWindow");
-  const messages=document.getElementById("messages");
-  const input=document.getElementById("message");
-  const composer=document.getElementById("chatComposer");
+  const chat=document.getElementById("chatWindow"),messages=document.getElementById("messages");
+  const input=document.getElementById("message"),composer=document.getElementById("chatComposer");
   if(!chat||!messages||!input||!composer)return;
   let notice=document.getElementById("jabzyMessageRequestNotice");
+  messages.querySelectorAll("[data-message-request-preview]").forEach(node=>node.remove());
   if(!mode){
     if(notice)notice.remove();
-    input.placeholder="Message...";
-    input.disabled=false;
-    const attach=composer.querySelector(".jabzy-chat-attach");
-    const gift=composer.querySelector(".jabzy-chat-gift-btn");
-    if(attach)attach.style.display="";
-    if(gift)gift.style.display="";
-    const send=composer.querySelector("#jabzyVoiceRecordButton");
-    if(send)send.disabled=false;
+    input.placeholder="Message...";input.disabled=false;
+    const attach=composer.querySelector(".jabzy-chat-attach"),gift=composer.querySelector(".jabzy-chat-gift-btn"),send=composer.querySelector("#jabzyVoiceRecordButton");
+    if(attach)attach.style.display="";if(gift)gift.style.display="";if(send)send.disabled=false;
     return;
   }
-  if(!notice){
-    notice=document.createElement("div");
-    notice.id="jabzyMessageRequestNotice";
-    notice.style.cssText="margin:10px 12px 4px;padding:11px 13px;border:1px solid rgba(190,125,235,.35);border-radius:13px;background:rgba(135,78,180,.13);color:inherit;font-size:12px;line-height:1.45;text-align:center";
-    chat.insertBefore(notice,messages);
-  }
+  if(!notice){notice=document.createElement("div");notice.id="jabzyMessageRequestNotice";notice.style.cssText="margin:10px 12px 4px;padding:11px 13px;border:1px solid rgba(190,125,235,.35);border-radius:13px;background:rgba(135,78,180,.13);color:inherit;font-size:12px;line-height:1.45;text-align:center";chat.insertBefore(notice,messages);}
   notice.replaceChildren();
-  const noticeText=document.createElement("div");
-  noticeText.textContent=mode.direction==="incoming"
-    ?"Ye message request hai. Chat shuru karne ke liye approve karein ya reject karein."
-    :mode.sent
-      ?"Message request bhej di gayi hai ❤️ Reply ya approval ka intezar karein."
-      :"Aap bina friend bane sirf 1 message request bhej sakte hain.";
-  notice.appendChild(noticeText);
-  if(mode.direction==="incoming"&&mode.requestId){
-    const actions=document.createElement("div");
-    actions.style.cssText="display:flex;justify-content:center;gap:9px;margin-top:10px;flex-wrap:wrap";
-    const reject=document.createElement("button");
-    reject.type="button";reject.textContent="Reject";
-    reject.style.cssText="padding:8px 18px;border-radius:20px;border:1px solid rgba(220,90,110,.65);background:rgba(190,55,80,.14);color:inherit;font-weight:700";
-    reject.onclick=()=>respondMessageRequest(mode.requestId,"rejected",mode.userId,"User");
-    const approve=document.createElement("button");
-    approve.type="button";approve.textContent="✓ Approve";
-    approve.style.cssText="padding:8px 18px;border-radius:20px;border:0;background:linear-gradient(110deg,#a64edb,#e64e9a);color:#fff;font-weight:800";
-    approve.onclick=()=>respondMessageRequest(mode.requestId,"accepted",mode.userId,"User");
-    actions.append(reject,approve);notice.appendChild(actions);
+  const pending=mode.status==="pending"||!mode.status;
+  const rejected=mode.status==="rejected";
+  const accepted=mode.status==="accepted";
+  const copy=document.createElement("div");
+  copy.textContent=rejected
+    ?"Your message request was declined. You cannot send messages in this conversation."
+    :accepted
+      ?"Message request accepted. You can now chat normally."
+      :mode.direction==="incoming"
+        ?"This is a message request. Accept it to start chatting, or reject it."
+        :"Message request sent. Waiting for the other user to accept or reject.";
+  notice.appendChild(copy);
+  if(pending&&mode.direction==="incoming"&&mode.requestId){
+    const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:center;gap:9px;margin-top:10px;flex-wrap:wrap";
+    const reject=document.createElement("button");reject.type="button";reject.textContent="Reject";
+    reject.style.cssText="width:auto;padding:8px 18px;border-radius:20px;border:1px solid rgba(220,90,110,.65);background:rgba(190,55,80,.14);color:inherit;font-weight:700";
+    const accept=document.createElement("button");accept.type="button";accept.textContent="✓ Accept";
+    accept.style.cssText="width:auto;padding:8px 18px;border-radius:20px;border:0;background:linear-gradient(110deg,#a64edb,#e64e9a);color:#fff;font-weight:800";
+    reject.onclick=async()=>{reject.disabled=true;accept.disabled=true;await respondMessageRequest(mode.requestId,"rejected",mode.userId,"User");};
+    accept.onclick=async()=>{reject.disabled=true;accept.disabled=true;await respondMessageRequest(mode.requestId,"accepted",mode.userId,"User");};
+    actions.append(reject,accept);notice.appendChild(actions);
   }
-  input.disabled=!!mode.sent;
-  input.placeholder=mode.sent?"Request ka reply aane ka intezar karein":"Apna pehla message likhein...";
-  const attach=composer.querySelector(".jabzy-chat-attach");
-  const gift=composer.querySelector(".jabzy-chat-gift-btn");
-  if(attach)attach.style.display="none";
-  if(gift)gift.style.display="none";
-  const send=composer.querySelector("#jabzyVoiceRecordButton");
-  if(send)send.disabled=!!mode.sent;
-  if(mode.requestMessage && !messages.querySelector("[data-message-request-preview]")){
-    const bubble=document.createElement("div");
-    bubble.dataset.messageRequestPreview="true";
+  const locked=pending||rejected;
+  input.disabled=locked;
+  input.placeholder=locked?(rejected?"Request rejected":"Accept the request before messaging"):"Message...";
+  const attach=composer.querySelector(".jabzy-chat-attach"),gift=composer.querySelector(".jabzy-chat-gift-btn"),send=composer.querySelector("#jabzyVoiceRecordButton");
+  if(attach)attach.style.display=locked?"none":"";if(gift)gift.style.display=locked?"none":"";if(send)send.disabled=locked;
+  if(mode.requestMessage){
+    const bubble=document.createElement("div");bubble.dataset.messageRequestPreview="true";
     bubble.style.cssText=mode.direction==="incoming"
       ?"max-width:82%;width:max-content;margin:10px auto 10px 0;padding:10px 13px;border-radius:4px 16px 16px 16px;background:#29283d;color:#fff;overflow-wrap:anywhere;font-size:14px"
       :"max-width:82%;width:max-content;margin:10px 0 10px auto;padding:10px 13px;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#a64edb,#e64e9a);color:#fff;overflow-wrap:anywhere;font-size:14px";
-    bubble.textContent=mode.requestMessage;
-    messages.appendChild(bubble);
+    bubble.textContent=mode.requestMessage;messages.insertBefore(bubble,messages.firstChild);
   }
 }
 
 async function openMessageRequestChat(userId,userName){
   if(!me||!userId)return;
-  const [friendResult,followResult]=await Promise.all([
-    db.from("friend_requests").select("id,status")
-      .or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`),
-    db.from("follows").select("follower_id,following_id")
-      .or(`and(follower_id.eq.${me.id},following_id.eq.${userId}),and(follower_id.eq.${userId},following_id.eq.${me.id})`)
-  ]);
-  if(friendResult.error){appStatus(friendResult.error.message);return;}
-  if(followResult.error){appStatus(followResult.error.message);return;}
-  const legacyFriend=(friendResult.data||[]).some(row=>row.status==="accepted");
-  const mutualFollow=(followResult.data||[]).some(row=>row.follower_id===me.id&&row.following_id===userId)
-    &&(followResult.data||[]).some(row=>row.follower_id===userId&&row.following_id===me.id);
-  if(legacyFriend||mutualFollow){
-    await chooseUser(userId,userName);
-    return;
-  }
   const {data:oldRows,error:requestError}=await db.from("message_requests")
     .select("id,sender_id,receiver_id,message,status,created_at")
     .or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`)
-    .order("created_at",{ascending:false}).limit(1);
+    .in("status",["pending","accepted","rejected"])
+    .order("created_at",{ascending:false}).limit(10);
   if(requestError){appStatus(requestError.message);return;}
-  const pending=(oldRows||[]).find(row=>row.status==="pending");
+  const request=(oldRows||[]).find(row=>row.status==="pending"||row.status==="accepted"||(row.status==="rejected"&&row.sender_id===me.id));
+  const pending=request?.status==="pending";
+  const rejected=request?.status==="rejected";
+  if(!request&&!pending){
+    const [friendResult,followResult]=await Promise.all([
+      db.from("friend_requests").select("id,status")
+        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`),
+      db.from("follows").select("follower_id,following_id")
+        .or(`and(follower_id.eq.${me.id},following_id.eq.${userId}),and(follower_id.eq.${userId},following_id.eq.${me.id})`)
+    ]);
+    if(friendResult.error){appStatus(friendResult.error.message);return;}
+    if(followResult.error){appStatus(followResult.error.message);return;}
+    const legacyFriend=(friendResult.data||[]).some(row=>row.status==="accepted");
+    const mutualFollow=(followResult.data||[]).some(row=>row.follower_id===me.id&&row.following_id===userId)
+      &&(followResult.data||[]).some(row=>row.follower_id===userId&&row.following_id===me.id);
+    if(legacyFriend||mutualFollow){await chooseUser(userId,userName);return;}
+  }
   await chooseUser(userId,userName);
   if(selected!==userId)return;
-  const mode=pending
-    ?{userId,sent:pending.sender_id===me.id,direction:pending.sender_id===me.id?"outgoing":"incoming",requestId:pending.id,requestMessage:pending.message||""}
-    :{userId,sent:false,direction:"outgoing",requestMessage:""};
+  const mode=request
+    ?{userId,sent:request.sender_id===me.id,direction:request.sender_id===me.id?"outgoing":"incoming",requestId:request.id,requestMessage:request.message||"",status:request.status}
+    :{userId,sent:false,direction:"outgoing",requestMessage:"",status:"draft"};
   window.jabzyMessageRequestMode=mode;
   renderMessageRequestMode();
-  if(!mode.sent)document.getElementById("message")?.focus({preventScroll:true});
 }
 
 function renderChatOnlineStatus(lastSeen){
@@ -11715,6 +11706,7 @@ function jabzyShowOptimisticChatMessage(message,recipientId){
 
 async function sendMessage(){
 if(chatSendInProgress)return;
+if(window.jabzyMessageRequestMode&&(window.jabzyMessageRequestMode.status==="pending"||window.jabzyMessageRequestMode.status==="rejected"||!window.jabzyMessageRequestMode.status)){appStatus("Message request accept hone ke baad photos bhej sakenge.");return;}
 const photoInput=document.getElementById("chatPhotoFile");
 
 if(photoInput && photoInput.files.length>0){
@@ -11733,23 +11725,15 @@ const message=input.value.trim();
 if(!message)return;
 
 const requestMode=window.jabzyMessageRequestMode;
-if(requestMode&&requestMode.userId===selected&&requestMode.direction==="incoming"){
-  try{
-    const {error:acceptError}=await db.from("message_requests")
-      .update({status:"accepted"})
-      .eq("id",requestMode.requestId)
-      .eq("receiver_id",me.id)
-      .eq("status","pending");
-    if(acceptError)throw acceptError;
-    window.jabzyMessageRequestMode=null;
-    renderMessageRequestMode();
-    await loadMessageRequests();
-  }catch(e){
-    appStatus("Request accept nahi hui: "+(e.message||"Please try again."));
-    return;
-  }
+if(requestMode&&requestMode.userId===selected&&(requestMode.status==="pending"||!requestMode.status)){
+  appStatus("Pehle message request Accept karein. Accept hone se pehle reply nahi bhej sakte.");
+  return;
 }
-if(requestMode&&requestMode.userId===selected&&requestMode.direction!=="incoming"){
+if(requestMode&&requestMode.userId===selected&&requestMode.status==="rejected"){
+  appStatus("Message request reject ho chuki hai. Aap message nahi bhej sakte.");
+  return;
+}
+if(requestMode&&requestMode.userId===selected&&requestMode.direction!=="incoming"&&requestMode.status!=="accepted"){
   if(requestMode.sent){
     appStatus("Sirf 1 message bhej sakte hain. Reply aane ya request accept hone ke baad dobara message kar sakenge.");
     return;
@@ -11761,13 +11745,15 @@ if(requestMode&&requestMode.userId===selected&&requestMode.direction!=="incoming
     const blocked=await getBlockedIds();
     if(blocked.has(selected)){appStatus("Blocked user ko message nahi bhej sakte.");return;}
     const {data:existing,error:existingError}=await db.from("message_requests")
-      .select("id,sender_id,status")
-      .eq("sender_id",me.id).eq("receiver_id",selected).eq("status","pending").limit(1);
+      .select("id,sender_id,receiver_id,message,status")
+      .or(`and(sender_id.eq.${me.id},receiver_id.eq.${selected}),and(sender_id.eq.${selected},receiver_id.eq.${me.id})`)
+      .eq("status","pending").limit(1);
     if(existingError)throw existingError;
     if(existing?.length){
-      requestMode.sent=true;
-      renderMessageRequestMode();
-      appStatus("Aap pehle hi ek message request bhej chuke hain.");
+      const row=existing[0];
+      window.jabzyMessageRequestMode={userId:selected,sent:row.sender_id===me.id,direction:row.sender_id===me.id?"outgoing":"incoming",requestId:row.id,requestMessage:row.message||"",status:"pending"};
+      renderMessageRequestMode();await loadChatList();
+      appStatus("Is user ke saath ek pending request pehle se hai.");
       return;
     }
     const {error}=await db.from("message_requests").insert({
@@ -11776,10 +11762,12 @@ if(requestMode&&requestMode.userId===selected&&requestMode.direction!=="incoming
     if(error)throw error;
     requestMode.sent=true;
     requestMode.requestMessage=message;
+    requestMode.status="pending";
     input.value="";
     jabzyUpdateComposerMode();
     renderMessageRequestMode();
-    appStatus("Message request bhej di ❤️ Ab reply ka intezar karein.");
+    await loadChatList();
+    appStatus("Message request bhej di ❤️ Ab accept hone ka intezar karein.");
   }catch(e){
     appStatus("Message send nahi hua: "+(e.message||"Please try again."));
   }finally{
@@ -17125,7 +17113,7 @@ function renderChatGiftChoices(){
  box.innerHTML='<div class="room-gift-category-grid">'+items.map(([key,g])=>'<button type="button" data-gift="'+key+'" onclick="selectChatGift(\''+key+'\')"><span class="room-gift-emoji">'+g.emoji+'</span><span class="room-gift-name">'+g.name+'</span><small>'+g.cost.toLocaleString("en-IN")+' Coins</small></button>').join("")+'</div>';
 }
 async function openChatGift(){
-  if(window.jabzyMessageRequestMode){appStatus("Message request accept hone ke baad gifts bhej sakenge.");return;}
+  if(window.jabzyMessageRequestMode&&(window.jabzyMessageRequestMode.status==="pending"||window.jabzyMessageRequestMode.status==="rejected"||!window.jabzyMessageRequestMode.status)){appStatus("Message request accept hone ke baad gifts bhej sakenge.");return;}
  if(!me?.id||!selected){appStatus("Pehle chat open karein.");return;}
  const picker=document.getElementById("chatGiftPicker");
  const status=document.getElementById("chatGiftStatus");
