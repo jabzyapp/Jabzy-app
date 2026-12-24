@@ -2643,6 +2643,32 @@ body.light-theme #jabzyChatTabs button.active{color:#fff!important;}
 }
 </style>
 
+
+<style id="jabzy-story-bottom-buttons-only-v1">
+/* Remove the enclosing Story action tray; retain only Gallery, audience and Share controls. */
+#storyEditorBottomBar.jabzy-story-actions-root{
+  left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100%!important;min-height:0!important;height:auto!important;
+  padding:8px 12px calc(10px + env(safe-area-inset-bottom))!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;background-image:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;outline:0!important;
+}
+#storyEditorBottomBar.jabzy-story-actions-root>div{
+  min-height:44px!important;padding:0!important;margin:0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+body.light-theme #storyEditorBottomBar.jabzy-story-actions-root{
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+#storyUploadModal #storyEditorPanel{
+  bottom:calc(76px + env(safe-area-inset-bottom))!important;
+}
+</style>
+
 </head>
 <body class="jabzy-auth-booting">
 <script>
