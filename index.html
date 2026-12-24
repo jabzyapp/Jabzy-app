@@ -7240,8 +7240,9 @@ async function openJabzyCreatorDashboard(creator){
   const edit=document.createElement("button");edit.type="button";
   edit.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Edit Category / Bio</span>';
   edit.style.cssText="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0;padding:10px 14px;border:0;border-radius:14px;background:#7c3aed;color:#fff;font-size:14px;font-weight:750;";
-  const normal=document.createElement("button");normal.type="button";normal.textContent="⇄  Switch to Normal Account";
-  normal.style.cssText="width:100%;margin:0;padding:10px;border:1px solid "+(isLight?"#fecdd3":"#713044")+";border-radius:12px;background:transparent;color:"+(isLight?"#e11d48":"#fda4af")+";font-size:13px;font-weight:700;";
+  const normal=document.createElement("button");normal.type="button";normal.setAttribute("aria-label","Switch to Normal Account");
+  normal.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0;"><b style="font-size:13px;font-weight:750;">Switch to Normal Account</b><small style="font-size:11px;font-weight:500;opacity:.72;">Personal account par wapas jaayein</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  normal.style.cssText="display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:12px 14px;border:1px solid "+(isLight?"#e9d5ff":"#49345f")+";border-radius:16px;background:"+(isLight?"#fff":"#211f27")+";color:"+(isLight?"#6d28d9":"#d8b4fe")+";text-align:left;box-shadow:0 2px 8px rgba(124,58,237,.05);";
   tools.append(edit,normal);
   const info=document.createElement("div");
   info.style.cssText="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid "+(isLight?"#eeeaf3":"#393342")+";border-radius:12px;background:"+(isLight?"#f8f7fc":"#211f27")+";color:"+(isLight?"#71717a":"#a1a1aa")+";font-size:12px;line-height:1.4;";
@@ -7260,14 +7261,12 @@ async function openJabzyCreatorDashboard(creator){
   const dashboardModal=document.getElementById("jabzyCommunityGroupModal");
   const dashboardPanel=dashboardModal?.firstElementChild;
   if(dashboardModal&&dashboardPanel){
-    dashboardModal.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);";
-    dashboardPanel.style.cssText="width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:10px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid "+(isLight?"#e4e4e7":"rgba(255,255,255,.10)")+";border-bottom:0;border-radius:24px 24px 0 0;background:"+(isLight?"#fafafa":"#15131b")+";color:"+(isLight?"#18181b":"#f4f4f5")+";box-shadow:0 -14px 40px rgba(0,0,0,.20);";
-    const handle=document.createElement("div");handle.setAttribute("aria-hidden","true");handle.style.cssText="width:36px;height:4px;margin:0 auto 14px;border-radius:99px;background:"+(isLight?"#e4e4e7":"#55515d")+";";
-    dashboardPanel.insertBefore(handle,dashboardPanel.firstElementChild);
-    const head=dashboardPanel.children[1];
-    if(head){head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;";
+    dashboardModal.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:stretch;justify-content:center;padding:0;background:"+(isLight?"#fafafa":"#15131b")+";box-sizing:border-box;";
+    dashboardPanel.style.cssText="width:100%;max-width:none;height:100dvh;max-height:100dvh;min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:0;background:"+(isLight?"#fafafa":"#15131b")+";color:"+(isLight?"#18181b":"#f4f4f5")+";box-shadow:none;";
+    const head=dashboardPanel.firstElementChild;
+    if(head){head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;margin-bottom:14px;";
       const heading=head.querySelector("b");if(heading){heading.textContent="Creator Dashboard";heading.style.cssText="font-size:18px;font-weight:800;color:"+(isLight?"#18181b":"#f4f4f5")+";";}
-      const close=head.querySelector("button");if(close){close.style.cssText="display:grid;place-items:center;flex:0 0 32px;width:32px;min-width:32px;height:32px;min-height:32px;margin:0;padding:0;border:0;border-radius:50%;background:"+(isLight?"#f4f4f5":"#2a2730")+";color:"+(isLight?"#3f3f46":"#e4e4e7")+";font-size:16px;box-shadow:none;";}
+      const close=head.querySelector("button");if(close){close.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';close.setAttribute("aria-label","Back to Profile");close.style.cssText="display:grid;place-items:center;flex:0 0 38px;width:38px;min-width:38px;height:38px;min-height:38px;margin:0;padding:0;border:1px solid "+(isLight?"#e4e4e7":"#393342")+";border-radius:50%;background:"+(isLight?"#fff":"#211f27")+";color:"+(isLight?"#3f3f46":"#e4e4e7")+";font-size:16px;box-shadow:none;";}
     }
   }
   const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments]=await Promise.all([
