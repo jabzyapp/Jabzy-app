@@ -6908,7 +6908,13 @@ async function setupJabzyGlobalDataRealtime(){
         if(request.sender_id===me?.id||request.receiver_id===me?.id){
           scheduleJabzyRealtimeRefresh("message-request-chat-list",()=>loadChatList(),120);
           if(other&&selected===other&&jabzyElementVisible("chatWindow")){
-            scheduleJabzyRealtimeRefresh("message-request-open-chat",()=>openMessageRequestChat(other,document.getElementById("chatTitle")?.textContent||"User"),180);
+            if(request.status==="rejected"&&request.receiver_id===me.id){
+              window.jabzyMessageRequestMode=null;
+              renderMessageRequestMode();
+              scheduleJabzyRealtimeRefresh("message-request-rejected-close",()=>{if(selected===other&&jabzyElementVisible("chatWindow"))backToChatList();},220);
+            }else{
+              scheduleJabzyRealtimeRefresh("message-request-open-chat",()=>openMessageRequestChat(other,document.getElementById("chatTitle")?.textContent||"User"),180);
+            }
           }
         }
         break;
