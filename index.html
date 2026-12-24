@@ -6902,6 +6902,17 @@ async function setupJabzyGlobalDataRealtime(){
   const listen=(table,event="*")=>channel.on("postgres_changes",{event,schema:"public",table},payload=>{
     const isAdmin=me?.email==="jabirkhanmewati01@gmail.com";
     switch(table){
+      case "message_requests":{
+        const request=payload.new||payload.old||{};
+        const other=request.sender_id===me?.id?request.receiver_id:request.sender_id;
+        if(request.sender_id===me?.id||request.receiver_id===me?.id){
+          scheduleJabzyRealtimeRefresh("message-request-chat-list",()=>loadChatList(),120);
+          if(other&&selected===other&&jabzyElementVisible("chatWindow")){
+            scheduleJabzyRealtimeRefresh("message-request-open-chat",()=>openMessageRequestChat(other,document.getElementById("chatTitle")?.textContent||"User"),180);
+          }
+        }
+        break;
+      }
       case "banned_users":
         if(payload.eventType==="INSERT"&&(payload.new?.user_id===me?.id)){
           db.auth.signOut().finally(()=>{me=null;document.getElementById("app")?.classList.add("hidden");document.getElementById("login")?.classList.remove("hidden");const s=document.getElementById("status");if(s)s.textContent="Your account has been banned. Reason: "+(payload.new?.reason||"Reason not provided");});
@@ -6991,6 +7002,7 @@ async function setupJabzyGlobalDataRealtime(){
   });
   ["banned_users","coin_transactions","daily_reward_claims","jabzy_ads","reel_views","reports","saved_posts","user_warnings","creator_applications","creators"].forEach(table=>listen(table));
   listen("room_invites");
+  listen("message_requests");
 
   ["user_coins","user_settings","user_interests","user_chat_clears","user_chat_clears_per_chat","user_private"].forEach(table=>channel.on("postgres_changes",{event:"*",schema:"public",table,filter:"user_id=eq."+me.id},payload=>{
     const isAdmin=me?.email==="jabirkhanmewati01@gmail.com";
@@ -9159,7 +9171,7 @@ btn.onclick=()=>m.is_message_request
 box.appendChild(btn);
 });
 
-await loadMessageRequests();
+// Message requests are rendered in the main Chats list, not a separate inbox.
 }catch(error){
   if(loadToken===Number(box.dataset.loadToken))box.textContent=error?.message||"Chats could not be loaded. Please try again.";
 }
