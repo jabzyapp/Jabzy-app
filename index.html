@@ -2628,6 +2628,25 @@ body.light-theme #jabzyChatTabs button{color:#594568!important;}
 body.light-theme #jabzyChatTabs button.active{color:#fff!important;}
 @media(max-width:360px){#jabzyChatTabs{gap:4px!important;padding:3px!important}#jabzyChatTabs button{font-size:12px!important;padding:9px 2px!important}}
 </style>
+
+<style id="jabzy-story-editor-panel-clearance-v1">
+/* Keep Story editor adjustment/effects/sticker controls fully above Gallery/Public/Share. */
+#storyUploadModal #storyEditorPanel{
+  bottom:calc(108px + env(safe-area-inset-bottom))!important;
+  max-height:min(48dvh,380px)!important;
+  box-sizing:border-box!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  padding-bottom:16px!important;
+}
+@media(max-height:700px){
+  #storyUploadModal #storyEditorPanel{
+    bottom:calc(100px + env(safe-area-inset-bottom))!important;
+    max-height:42dvh!important;
+  }
+}
+</style>
+
 </head>
 <body class="jabzy-auth-booting">
 <script>
