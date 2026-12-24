@@ -7209,7 +7209,7 @@ async function openJabzyCreatorDashboard(creator){
   panel.className="jabzy-creator-dashboard-panel";
   panel.style.cssText="display:flex;flex-direction:column;gap:12px;color:"+(isLight?"#18181b":"#f4f4f5")+";";
   const intro=document.createElement("div");
-  intro.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:linear-gradient(115deg,#6d28d9,#8b5cf6);color:#fff;";
+  intro.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:linear-gradient(115deg,#6d28d9,#8b5cf6);color:#fff;box-shadow:0 8px 22px rgba(109,40,217,.18);";
   const introCopy=document.createElement("div");
   const category=document.createElement("div");
   category.textContent=creator.creator_category||"Creator";
@@ -7234,7 +7234,7 @@ async function openJabzyCreatorDashboard(creator){
     const labelEl=document.createElement("span");labelEl.textContent=label;labelEl.style.cssText="color:"+(isLight?"#71717a":"#a1a1aa")+";font-size:12px;font-weight:650;line-height:1.25;";
     top.append(icon,labelEl);
     const valueEl=document.createElement("b");valueEl.textContent=String(value);valueEl.style.cssText="display:block;margin-top:9px;color:"+(isLight?"#18181b":"#fafafa")+";font-size:24px;font-weight:850;line-height:1.05;font-variant-numeric:tabular-nums;";
-    card.append(top,valueEl);grid.append(card);
+    card.append(top,valueEl);if(Number(value)===0){const helper=document.createElement("small");helper.textContent=label==="Reel Views"?"Upload a Reel to start getting views":"Interactions will appear here";helper.style.cssText="display:block;margin-top:5px;font-size:10px;line-height:1.3;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";card.append(helper);}grid.append(card);
   };
   const tools=document.createElement("div");tools.style.cssText="display:grid;gap:9px;";
   const toolsHeading=document.createElement("div");toolsHeading.textContent="Creator Tools";toolsHeading.style.cssText="margin:2px 0 1px;font-size:14px;font-weight:800;color:"+(isLight?"#27212f":"#f4f4f5")+";";
