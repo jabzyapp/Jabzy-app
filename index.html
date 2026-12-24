@@ -5550,16 +5550,31 @@ const oldSuspension=document.getElementById("jabzySuspensionScreen");if(oldSuspe
   if(me && me.app_metadata?.provider==="google"){
   const {data:profile,error:profileError}=await db
     .from("profiles")
-    .select("id")
+    .select("id,username,bio")
     .eq("id",me.id)
     .maybeSingle();
 
   if(profileError){
-    status(profileError.message);
+    status("Profile check nahi ho saka. Internet check karke dobara try karein.");
+    console.error("JABZY Google profile check:",profileError);
     return;
   }
 
-  if(!profile){
+  const {data:privateProfile,error:privateProfileError}=await db
+    .from("user_private")
+    .select("user_id")
+    .eq("user_id",me.id)
+    .maybeSingle();
+
+  if(privateProfileError){
+    status("Account details verify nahi ho sakin. Dobara try karein.");
+    console.error("JABZY private DOB check:",privateProfileError);
+    return;
+  }
+
+  // Do not open the app until BOTH the public profile and private DOB exist.
+  // This also routes older partially-created Google accounts through recovery.
+  if(!profile || !privateProfile){
     document.getElementById("app").classList.add("hidden");
     document.getElementById("login").classList.add("hidden");
     document.getElementById("welcomeScreen").style.display="none";
@@ -5570,10 +5585,12 @@ const oldSuspension=document.getElementById("jabzySuspensionScreen");if(oldSuspe
 
     document.getElementById("signupGoogleEmail").style.display="block";
     document.getElementById("signupGoogleEmail").value=me.email || "";
+    document.getElementById("signupName").value=profile?.username || me.user_metadata?.username || "";
+    document.getElementById("signupBio").value=profile?.bio || me.user_metadata?.bio || "";
     document.getElementById("googleSignupPasswordFields").style.display="block";
 
     signupProvider="google";
-    status("Complete your profile to continue.");
+    status("Complete your required account details to continue.");
     return;
   }
 
