@@ -2612,6 +2612,22 @@ body.light-theme #storyEditorBottomBar.jabzy-story-actions-root button[onclick*=
 body:not(.light-theme) #profileView .jabzy-profile-actions #jabzyCreatorApplyButton{background:#30213f!important;border-color:#68458a!important;color:#d8b4fe!important;}
 @media(max-width:360px){#profileView .jabzy-profile-actions{gap:5px!important;}#profileView .jabzy-profile-actions button{font-size:10px!important;gap:3px!important;}}
 </style>
+
+<style id="jabzy-chat-tabs-and-safe-list-space">
+/* Compact three-way Chats navigation and reserve room above the fixed bottom navigation. */
+#jabzyChatTabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:10px 0 14px!important;padding:4px!important;border-radius:16px!important;background:rgba(125,85,155,.10)!important;}
+#jabzyChatTabs button{min-width:0!important;width:100%!important;margin:0!important;padding:10px 5px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:700!important;white-space:nowrap!important;}
+#jabzyChatTabs button.active{background:linear-gradient(135deg,#8b45c7,#6c2bd9)!important;color:#fff!important;box-shadow:0 4px 13px rgba(108,43,217,.22)!important;}
+#messageRequestsCount{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin-left:3px;padding:0 4px;border-radius:999px;background:#e54867;color:#fff;font-size:10px;font-weight:800;vertical-align:middle;}
+#messageRequestsCount[hidden]{display:none!important;}
+#matchesScreen #chatList{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;}
+#matchesScreen #chatListItems{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom));}
+#matchesScreen #requestsChatSection,#matchesScreen #friendsChatSection{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;}
+body.light-theme #jabzyChatTabs{background:#f4edf9!important;}
+body.light-theme #jabzyChatTabs button{color:#594568!important;}
+body.light-theme #jabzyChatTabs button.active{color:#fff!important;}
+@media(max-width:360px){#jabzyChatTabs{gap:4px!important;padding:3px!important}#jabzyChatTabs button{font-size:12px!important;padding:9px 2px!important}}
+</style>
 </head>
 <body class="jabzy-auth-booting">
 <script>
@@ -3615,13 +3631,14 @@ box-sizing:border-box;
 
   <div id="jabzyChatTabs" role="tablist" aria-label="Chat sections">
     <button id="messagesTab" class="active" role="tab" aria-selected="true" onclick="showChatSection('messages')">Messages</button>
+    <button id="requestsChatTab" role="tab" aria-selected="false" onclick="showChatSection('requests')">Requests <span id="messageRequestsCount" hidden>0</span></button>
     <button id="friendsChatTab" role="tab" aria-selected="false" onclick="showChatSection('friends')">Friends</button>
   </div>
 
   <div id="chatListItems">Loading chats...</div>
 
-  <div id="messageRequestsSection" style="display:none" aria-hidden="true"><div id="messageRequestsList"></div></div>
-  <div id="friendsChatSection" style="display:none">
+  <div id="requestsChatSection" style="display:none">
+    <div id="messageRequestsSection" style="display:block" aria-hidden="false"><div id="messageRequestsList"></div></div>
     <section id="friendRequestsPanel" class="jabzy-friend-requests-shell" aria-label="Friend requests">
       <div class="jabzy-friend-requests-tabs" role="tablist" aria-label="Friend request lists">
         <button type="button" id="incomingFriendRequestsTab" class="active" role="tab" aria-selected="true" onclick="showFriendRequestList('incoming')">Received <span id="incomingFriendRequestsCount">0</span></button>
@@ -3629,6 +3646,8 @@ box-sizing:border-box;
       </div>
       <div id="friendRequestsList" aria-live="polite">Loading...</div>
     </section>
+  </div>
+  <div id="friendsChatSection" style="display:none">
     <div class="jabzy-friends-inner-tabs" role="tablist" aria-label="Friends sections"><button type="button" id="friendsListTab" class="active" role="tab" aria-selected="true" onclick="showFriendsSection('friends')">Friends List</button><button type="button" id="findFriendsTab" role="tab" aria-selected="false" onclick="showFriendsSection('discover')">Find Friends</button></div>
     <div id="myFriendsPanel"><label class="jabzy-friends-search-wrap"><span aria-hidden="true">⌕</span><input id="myFriendsSearch" type="search" placeholder="Search friends..." oninput="filterMyFriends(this.value)" aria-label="Search friends"><span id="myFriendsCount" class="jabzy-friends-count">0</span></label><div id="myFriendsList" aria-busy="true"><div class="jabzy-person-skeleton-list"><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div><div class="jabzy-person-skeleton"><i></i><span><b></b><small></small></span></div></div></div></div>
   </div>
@@ -8884,15 +8903,19 @@ try{
 
   
 function showChatSection(section){
-  const chats=document.getElementById("chatListItems"),friends=document.getElementById("friendsChatSection");
-  const tabs=[document.getElementById("messagesTab"),document.getElementById("friendsChatTab")];
-  if(!chats||!friends||tabs.some(tab=>!tab))return;
-  const active=section==="friends"?"friends":"messages";
+  const chats=document.getElementById("chatListItems");
+  const requests=document.getElementById("requestsChatSection");
+  const friends=document.getElementById("friendsChatSection");
+  const tabs=[document.getElementById("messagesTab"),document.getElementById("requestsChatTab"),document.getElementById("friendsChatTab")];
+  if(!chats||!requests||!friends||tabs.some(tab=>!tab))return;
+  const active=["messages","requests","friends"].includes(section)?section:"messages";
   chats.style.display=active==="messages"?"block":"none";
+  requests.style.display=active==="requests"?"block":"none";
   friends.style.display=active==="friends"?"block":"none";
-  tabs.forEach((tab,index)=>{const selected=(index===0?"messages":"friends")===active;tab.classList.toggle("active",selected);tab.setAttribute("aria-selected",String(selected));});
+  tabs.forEach((tab,index)=>{const selected=["messages","requests","friends"][index]===active;tab.classList.toggle("active",selected);tab.setAttribute("aria-selected",String(selected));});
   if(active==="messages")loadChatList();
-  else{showFriendRequestList("incoming");showFriendsSection("friends");}
+  else if(active==="requests"){loadMessageRequests();showFriendRequestList("incoming");}
+  else showFriendsSection("friends");
 }
 
 
