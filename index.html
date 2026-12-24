@@ -7228,13 +7228,13 @@ async function openJabzyCreatorDashboard(creator){
   grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;";
   const stat=(label,value,glyph)=>{
     const card=document.createElement("div");
-    card.style.cssText="box-sizing:border-box;min-width:0;min-height:94px;padding:14px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:16px;background:"+(isLight?"#fff":"#211f27")+";";
+    card.style.cssText="box-sizing:border-box;min-width:0;min-height:112px;padding:14px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:16px;background:"+(isLight?"#fff":"#211f27")+";";
     const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:8px;min-width:0;";
     const icon=document.createElement("span");icon.innerHTML=glyph;icon.style.cssText="display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:"+(isLight?"#f3e8ff":"#352447")+";color:#7c3aed;";
     const labelEl=document.createElement("span");labelEl.textContent=label;labelEl.style.cssText="color:"+(isLight?"#71717a":"#a1a1aa")+";font-size:12px;font-weight:650;line-height:1.25;";
     top.append(icon,labelEl);
     const valueEl=document.createElement("b");valueEl.textContent=String(value);valueEl.style.cssText="display:block;margin-top:9px;color:"+(isLight?"#18181b":"#fafafa")+";font-size:24px;font-weight:850;line-height:1.05;font-variant-numeric:tabular-nums;";
-    card.append(top,valueEl);if(Number(value)===0){const helper=document.createElement("small");helper.textContent=label==="Reel Views"?"Upload a Reel to start getting views":"Interactions will appear here";helper.style.cssText="display:block;margin-top:5px;font-size:10px;line-height:1.3;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";card.append(helper);}grid.append(card);
+    card.append(top,valueEl);if(Number(value)===0||label==="Engagement"){const helper=document.createElement("small");helper.textContent=label==="Reel Views"?"Upload a Reel to start getting views":label==="Engagement"?"Likes and comments on your content":"Interactions will appear here";helper.style.cssText="display:block;margin-top:5px;font-size:10px;line-height:1.3;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";card.append(helper);}grid.append(card);
   };
   const tools=document.createElement("div");tools.style.cssText="display:grid;gap:9px;";
   const toolsHeading=document.createElement("div");toolsHeading.textContent="Creator Tools";toolsHeading.style.cssText="margin:2px 0 1px;font-size:14px;font-weight:800;color:"+(isLight?"#27212f":"#f4f4f5")+";";
@@ -7243,6 +7243,19 @@ async function openJabzyCreatorDashboard(creator){
   const edit=document.createElement("button");edit.type="button";
   edit.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8b5cf6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><div style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;color:inherit;"><b style="display:block;font-size:13px;line-height:1.25;font-weight:750;color:inherit;">Edit Creator Profile</b><small style="display:block;font-size:11px;line-height:1.25;font-weight:500;color:inherit;opacity:.72;">Update your creator information</small></div><span aria-hidden="true" style="font-size:20px;line-height:1;opacity:.55;">›</span>';
   edit.style.cssText="display:flex;align-items:center;gap:11px;width:100%;min-height:54px;margin:0;padding:11px 0;border:0;border-radius:0;background:transparent;color:"+(isLight?"#3f3154":"#eee7f8")+";text-align:left;font-size:13px;font-weight:700;";
+  const forceToolTextVisible=(button)=>{
+    button.querySelectorAll("b,small,span").forEach(node=>{
+      node.style.setProperty("display","block","important");
+      node.style.setProperty("visibility","visible","important");
+      node.style.setProperty("opacity","1","important");
+      node.style.setProperty("color",isLight?"#3f3154":"#eee7f8","important");
+      node.style.setProperty("line-height","1.35","important");
+    });
+    const arrow=button.querySelector("span[aria-hidden='true']");
+    if(arrow){arrow.style.setProperty("display","block","important");arrow.style.setProperty("flex","0 0 auto","important");arrow.style.setProperty("font-size","20px","important");arrow.style.setProperty("color",isLight?"#8b5cf6":"#c4b5fd","important");}
+    button.style.setProperty("color",isLight?"#3f3154":"#eee7f8","important");
+  };
+  [edit,myContent,insights,normal].forEach(forceToolTextVisible);
   const normal=document.createElement("button");normal.type="button";normal.setAttribute("aria-label","Switch to Normal Account");
   normal.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M21 3l-7 7"/><path d="M8 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0;color:inherit;"><b style="display:block;font-size:13px;line-height:1.25;font-weight:750;color:inherit;">Switch Account</b><small style="display:block;font-size:11px;line-height:1.25;font-weight:500;color:inherit;opacity:.72;">Personal account par wapas jaayein</small></div><span aria-hidden="true" style="font-size:20px;line-height:1;opacity:.55;">›</span>';
   normal.style.cssText="display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:12px 14px;border:1px solid "+(isLight?"#e9d5ff":"#49345f")+";border-radius:16px;background:"+(isLight?"#fff":"#211f27")+";color:"+(isLight?"#6d28d9":"#d8b4fe")+";text-align:left;box-shadow:0 2px 8px rgba(124,58,237,.05);";
@@ -7272,7 +7285,7 @@ async function openJabzyCreatorDashboard(creator){
   const profileVisitValue=document.createElement("b");profileVisitValue.textContent="—";profileVisitValue.style.cssText="font-size:22px;color:"+(isLight?"#71717a":"#aaa3b5")+";";
   profileVisitCopy.append(profileVisitTitle,profileVisitHint);profileVisitCard.append(profileVisitCopy,profileVisitValue);
   const info=document.createElement("div");
-  info.style.cssText="display:flex;align-items:flex-start;gap:8px;padding:12px;border:1px solid "+(isLight?"#e5dcff":"#49345f")+";border-radius:14px;background:"+(isLight?"#f3efff":"#292135")+";color:"+(isLight?"#65547e":"#c4b5d8")+";font-size:12px;line-height:1.4;";
+  info.style.cssText="box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 14px;min-height:82px;overflow:visible;border:1px solid "+(isLight?"#e5dcff":"#49345f")+";border-radius:14px;background:"+(isLight?"#f3efff":"#292135")+";color:"+(isLight?"#65547e":"#c4b5d8")+";font-size:12px;line-height:1.5;";
   const infoContent=document.createElement("div");infoContent.style.cssText="display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;";
   const infoTitle=document.createElement("b");infoTitle.textContent="Creator Updates";infoTitle.style.cssText="font-size:12px;color:"+(isLight?"#55318c":"#e9d5ff")+";";
   const infoText=document.createElement("span");infoText.textContent="Views aur profile visits ki detailed tracking jald available hogi.";
@@ -7305,7 +7318,7 @@ async function openJabzyCreatorDashboard(creator){
     const head=dashboardPanel.firstElementChild;
     if(head){head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;margin-bottom:14px;";
       const heading=head.querySelector("b");if(heading){heading.textContent="Creator Dashboard";heading.style.cssText="font-size:18px;font-weight:800;color:"+(isLight?"#18181b":"#f4f4f5")+";";}
-      const close=head.querySelector("button");if(close){close.textContent="‹";close.setAttribute("aria-label","Back to Profile");close.style.cssText="display:grid;place-items:center;flex:0 0 38px;width:38px;min-width:38px;height:38px;min-height:38px;margin:0;padding:0;border:1px solid "+(isLight?"#e4e4e7":"#393342")+";border-radius:50%;background:"+(isLight?"#fff":"#211f27")+";color:"+(isLight?"#3f3f46":"#e4e4e7")+";font-size:16px;box-shadow:none;";}
+      const close=head.querySelector("button");if(close){close.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';close.setAttribute("aria-label","Back to Profile");close.style.cssText="display:grid;place-items:center;flex:0 0 38px;width:38px;min-width:38px;height:38px;min-height:38px;margin:0;padding:0;border:1px solid "+(isLight?"#e4e4e7":"#393342")+";border-radius:50%;background:"+(isLight?"#fff":"#211f27")+";color:"+(isLight?"#3f3f46":"#e4e4e7")+";font-size:16px;box-shadow:none;";}
     }
   }
   const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments]=await Promise.all([
