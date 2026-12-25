@@ -6731,47 +6731,110 @@ function buildPostShareText(post){
   return ["JABZY Post",post.content||"",link].filter(Boolean).join("\n");
 }
 async function openPostShare(post){
+  if(!me){appStatus("Please login to share a post.");return;}
   const modal=document.createElement("div");
-  modal.style.cssText="position:fixed;inset:0;z-index:100200;background:#080611d9;display:flex;align-items:flex-end;justify-content:center;padding:14px;";
-  const panel=document.createElement("div");
-  panel.style.cssText="width:100%;max-width:480px;max-height:75vh;overflow:auto;padding:16px;border:1px solid #69427f;border-radius:20px;background:#21152f;color:white;";
-  const heading=document.createElement("h3");heading.textContent="Share post";heading.style.cssText="margin:4px 0 12px;";
-  const close=document.createElement("button");close.type="button";close.textContent="✕";close.style.cssText="float:right;width:auto;margin:0;padding:6px 10px;background:#30203f;";
-  close.onclick=()=>modal.remove();
-  const friendsHeading=document.createElement("strong");friendsHeading.textContent="Share with Friends";friendsHeading.style.cssText="display:block;margin:12px 0 8px;";
-  const list=document.createElement("div");list.textContent="Loading friends...";
-  const external=document.createElement("button");external.type="button";external.textContent="↗ Share to other apps";external.style.cssText="width:100%;margin:8px 0;background:linear-gradient(90deg,#286bd1,#7548c9);";
-  external.onclick=async()=>{
-    const text=buildPostShareText(post);
-    const url=window.location.origin+window.location.pathname+"#post="+encodeURIComponent(post.id);
+  modal.id="jabzyPostShareOverlay";
+  modal.style.cssText="position:fixed;inset:0;z-index:100200;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,12,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);";
+  const panel=document.createElement("section");
+  panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Share with Friends");
+  panel.style.cssText="position:relative;width:100%;max-width:520px;max-height:91dvh;overflow:hidden;display:flex;flex-direction:column;padding:12px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid rgba(173,132,220,.24);border-bottom:0;border-radius:30px 30px 0 0;background:linear-gradient(145deg,#21152f 0%,#171023 55%,#120d1d 100%);color:#fff;box-shadow:0 -18px 60px rgba(0,0,0,.38);";
+  const handle=document.createElement("div");
+  handle.style.cssText="width:58px;height:5px;border-radius:99px;background:#9385a8;margin:0 auto 17px;flex:none;";
+  const header=document.createElement("div");
+  header.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex:none;";
+  const heading=document.createElement("strong");heading.textContent="Share with Friends";heading.style.cssText="font-size:21px;font-weight:750;letter-spacing:-.35px;";
+  const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close share panel");close.style.cssText="width:42px;height:42px;min-width:42px;padding:0;margin:0;border:1px solid rgba(255,255,255,.08);border-radius:50%;background:rgba(126,91,164,.18);color:#fff;font-size:29px;line-height:1;";
+  close.onclick=()=>modal.remove();header.append(heading,close);
+  const searchWrap=document.createElement("label");searchWrap.style.cssText="height:48px;display:flex;align-items:center;gap:12px;padding:0 15px;margin-bottom:12px;border:1px solid rgba(157,121,193,.28);border-radius:25px;background:rgba(255,255,255,.055);flex:none;";
+  const searchIcon=document.createElement("span");searchIcon.textContent="⌕";searchIcon.style.cssText="font-size:27px;color:#d9c9ed;line-height:1;";
+  const search=document.createElement("input");search.type="search";search.placeholder="Search friends...";search.setAttribute("aria-label","Search friends");search.style.cssText="width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:15px;box-shadow:none;padding:0;margin:0;";
+  searchWrap.append(searchIcon,search);
+  const list=document.createElement("div");list.style.cssText="overflow-y:auto;overscroll-behavior:contain;min-height:90px;flex:1;padding:0 1px 8px;";
+  const actions=document.createElement("div");actions.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-top:14px;border-top:1px solid rgba(160,130,190,.19);flex:none;";
+  function actionButton(symbol,label,handler,extra){
+    const wrap=document.createElement("button");wrap.type="button";wrap.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;margin:0;padding:0 1px;background:transparent;color:#fff;border:0;font-size:12px;font-weight:500;";
+    const circle=document.createElement("span");circle.textContent=symbol;circle.style.cssText="width:54px;height:54px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(166,133,204,.2);border-radius:50%;background:rgba(126,91,164,.2);font-size:25px;line-height:1;"+(extra||"");
+    const caption=document.createElement("span");caption.textContent=label;caption.style.cssText="white-space:nowrap;font-size:11px;";
+    wrap.append(circle,caption);wrap.onclick=handler;return wrap;
+  }
+  async function copyPostLink(){
+    const url=window.location.origin+window.location.pathname+"#post-"+encodeURIComponent(post.id);
     try{
-      if(navigator.share)await navigator.share({title:"JABZY Post",text:post.content||"Check out this post on JABZY",url});
-      else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);appStatus("Post link copied. Ab kisi app mein paste karein.");}
-      else appStatus("Is device par sharing supported nahi hai.");
-    }catch(error){if(error.name!=="AbortError")appStatus("Share nahi ho paya: "+error.message);}
-  };
-  panel.append(close,heading,external,friendsHeading,list);modal.appendChild(panel);
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);
+      else{const field=document.createElement("textarea");field.value=url;field.style.cssText="position:fixed;opacity:0;";document.body.appendChild(field);field.select();const ok=document.execCommand("copy");field.remove();if(!ok)throw new Error("Copy unavailable");}
+      appStatus("Post link copied.");
+    }catch(error){appStatus("Link copy nahi ho paya. Dobara try karein.");}
+  }
+  async function nativePostShare(){
+    const url=window.location.origin+window.location.pathname+"#post-"+encodeURIComponent(post.id);
+    const data={title:"JABZY Post",text:post.content||"Check out this post on JABZY",url};
+    try{
+      if(navigator.share)await navigator.share(data);
+      else{await copyPostLink();appStatus("Link copied. Ab ise kisi app mein paste karein.");}
+    }catch(error){if(error.name!=="AbortError")appStatus("Share nahi ho paya: "+(error.message||"Dobara try karein."));}
+  }
+  async function downloadPost(){
+    try{
+      if(post.media_url){
+        const mediaUrl=await getJabzyPostMediaUrl(post.media_url);
+        const response=await fetch(mediaUrl);if(!response.ok)throw new Error("Media download unavailable");
+        const blob=await response.blob(),objectUrl=URL.createObjectURL(blob),link=document.createElement("a");
+        link.href=objectUrl;link.download="JABZY-Post-"+post.id+(post.media_type==="video"?".mp4":".jpg");
+        document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),2000);
+      }else{
+        const blob=new Blob([buildPostShareText(post)],{type:"text/plain;charset=utf-8"}),objectUrl=URL.createObjectURL(blob),link=document.createElement("a");
+        link.href=objectUrl;link.download="JABZY-Post-"+post.id+".txt";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),2000);
+      }
+      appStatus("Download started.");
+    }catch(error){appStatus("Download nahi ho paya. Dobara try karein.");}
+  }
+  actions.append(
+    actionButton("↗","Copy Link",copyPostLink),
+    actionButton("◉","WhatsApp",()=>{const url=window.location.origin+window.location.pathname+"#post-"+encodeURIComponent(post.id);window.open("https://wa.me/?text="+encodeURIComponent(buildPostShareText(post)),"_blank","noopener,noreferrer");}),
+    actionButton("◎","Instagram",nativePostShare,"background:linear-gradient(135deg,#7448d8,#d62976,#f6a13a);"),
+    actionButton("•••","More",nativePostShare),
+    actionButton("↓","Download",downloadPost)
+  );
+  panel.append(handle,header,searchWrap,list,actions);modal.appendChild(panel);
   modal.addEventListener("click",event=>{if(event.target===modal)modal.remove();});
+  let dragStart=null;
+  handle.style.touchAction="none";
+  handle.addEventListener("touchstart",event=>{dragStart=event.touches[0]?.clientY??null;},{passive:true});
+  handle.addEventListener("touchend",event=>{if(dragStart===null)return;const delta=(event.changedTouches[0]?.clientY??dragStart)-dragStart;dragStart=null;if(delta>65)modal.remove();},{passive:true});
+  document.addEventListener("keydown",function esc(event){if(event.key==="Escape"&&modal.isConnected){modal.remove();document.removeEventListener("keydown",esc);}});
   document.body.appendChild(modal);
   const {data:requests,error}=await db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id);
-  if(error){list.textContent=error.message;return;}
+  if(!modal.isConnected)return;
+  if(error){list.textContent="Friends load nahi ho paaye.";return;}
   const ids=[...new Set((requests||[]).map(row=>row.sender_id===me.id?row.receiver_id:row.sender_id))];
   if(!ids.length){list.textContent="No friends yet.";return;}
   const {data:friends,error:friendError}=await db.from("profiles").select("id,username,photo_url").in("id",ids);
-  if(friendError){list.textContent=friendError.message;return;}
-  list.replaceChildren();
-  (friends||[]).forEach(friend=>{
-    const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #49315d;";
-    const label=document.createElement("span");label.textContent=friend.username||"JABZY Friend";label.style.cssText="flex:1;font-size:13px;";
-    const send=document.createElement("button");send.type="button";send.textContent="Send";send.style.cssText="width:auto;margin:0;padding:8px 15px;border-radius:16px;font-size:12px;";
-    send.onclick=async()=>{
-      send.disabled=true;send.textContent="Sending...";
-      const {error:sendError}=await db.from("messages").insert({sender_id:me.id,receiver_id:friend.id,message:buildPostShareText(post),reply_to:null});
-      if(sendError){send.disabled=false;send.textContent="Send";appStatus(sendError.message);return;}
-      send.textContent="Sent ✓";appStatus("Post friend ko send ho gayi ❤️");
-    };
-    row.append(label,send);list.appendChild(row);
-  });
+  if(!modal.isConnected)return;
+  if(friendError){list.textContent="Friends load nahi ho paaye.";return;}
+  const titleCase=value=>String(value||"JABZY Friend").replace(/\S+/g,word=>word.charAt(0).toUpperCase()+word.slice(1));
+  function renderFriends(){
+    list.replaceChildren();
+    const query=search.value.trim().toLowerCase();
+    const visible=(friends||[]).filter(friend=>(friend.username||"JABZY Friend").toLowerCase().includes(query));
+    if(!visible.length){const empty=document.createElement("div");empty.textContent=query?"No friends found.":"No friends yet.";empty.style.cssText="padding:25px 8px;text-align:center;color:#b8a9ca;font-size:14px;";list.appendChild(empty);return;}
+    visible.forEach(friend=>{
+      const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:12px;min-height:72px;padding:7px 1px;";
+      const avatar=document.createElement("span");avatar.style.cssText="width:54px;height:54px;min-width:54px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#8129e8,#5424b5);color:white;font-size:22px;font-weight:600;";
+      if(friend.photo_url){const img=document.createElement("img");img.src=friend.photo_url;img.alt="";img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";img.onerror=()=>{img.remove();avatar.textContent=(friend.username||"J").slice(0,1).toUpperCase();};avatar.appendChild(img);}
+      else avatar.textContent=(friend.username||"J").slice(0,1).toUpperCase();
+      const name=document.createElement("span");name.textContent=titleCase(friend.username);name.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650;color:#fff;";
+      const send=document.createElement("button");send.type="button";send.textContent="Send";send.style.cssText="width:auto;min-width:88px;margin:0;padding:10px 16px;border:0;border-radius:10px;background:linear-gradient(100deg,#e51c9a,#c51d9d);color:#fff;font-size:13px;font-weight:650;";
+      send.onclick=async()=>{
+        if(send.disabled)return;send.disabled=true;send.textContent="Sending...";
+        const {error:sendError}=await db.from("messages").insert({sender_id:me.id,receiver_id:friend.id,message:buildPostShareText(post),reply_to:null});
+        if(sendError){send.disabled=false;send.textContent="Send";appStatus(sendError.message);return;}
+        send.textContent="Sent ✓";send.style.cssText+=";background:transparent;border:1px solid #8f83a4;color:#bdb1cc;";send.disabled=true;appStatus("Post friend ko send ho gayi ❤️");
+      };
+      row.append(avatar,name,send);list.appendChild(row);
+    });
+  }
+  search.addEventListener("input",renderFriends);
+  renderFriends();
 }
 let jabzyServiceWorkerRegistration=null;
 let jabzyAlertChannel=null;
