@@ -6776,11 +6776,15 @@ async function openPostShare(post){
   const modal=document.createElement("div");
   modal.id="jabzyPostShareOverlay";
   const mainBottomNav=document.querySelector(".bottom-nav");
-  const previousBottomNavDisplay=mainBottomNav?mainBottomNav.style.display:"";
-  if(mainBottomNav)mainBottomNav.style.display="none";
+  const previousBottomNavDisplay=mainBottomNav?mainBottomNav.style.getPropertyValue("display"):"";
+  const previousBottomNavPriority=mainBottomNav?mainBottomNav.style.getPropertyPriority("display"):"";
+  if(mainBottomNav)mainBottomNav.style.setProperty("display","none","important");
   function closePostSharePanel(){
     modal.remove();
-    if(mainBottomNav&&mainBottomNav.isConnected)mainBottomNav.style.display=previousBottomNavDisplay;
+    if(mainBottomNav&&mainBottomNav.isConnected){
+      if(previousBottomNavDisplay)mainBottomNav.style.setProperty("display",previousBottomNavDisplay,previousBottomNavPriority);
+      else mainBottomNav.style.removeProperty("display");
+    }
   }
   modal.style.cssText="position:fixed;inset:0;z-index:100200;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,12,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);";
   const panel=document.createElement("section");
