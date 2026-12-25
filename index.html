@@ -6775,38 +6775,46 @@ async function openPostShare(post){
   if(!me){appStatus("Please login to share a post.");return;}
   const modal=document.createElement("div");
   modal.id="jabzyPostShareOverlay";
+  const isLight=document.body.classList.contains("light-theme");
+  const pageBody=document.body,pageRoot=document.documentElement;
+  const oldBodyOverflow=pageBody.style.getPropertyValue("overflow"),oldBodyOverflowPriority=pageBody.style.getPropertyPriority("overflow");
+  const oldRootOverflow=pageRoot.style.getPropertyValue("overflow"),oldRootOverflowPriority=pageRoot.style.getPropertyPriority("overflow");
+  pageBody.style.setProperty("overflow","hidden","important");
+  pageRoot.style.setProperty("overflow","hidden","important");
   const mainBottomNav=document.querySelector(".bottom-nav");
   const previousBottomNavDisplay=mainBottomNav?mainBottomNav.style.getPropertyValue("display"):"";
   const previousBottomNavPriority=mainBottomNav?mainBottomNav.style.getPropertyPriority("display"):"";
   if(mainBottomNav)mainBottomNav.style.setProperty("display","none","important");
   function closePostSharePanel(){
     modal.remove();
+    if(oldBodyOverflow)pageBody.style.setProperty("overflow",oldBodyOverflow,oldBodyOverflowPriority);else pageBody.style.removeProperty("overflow");
+    if(oldRootOverflow)pageRoot.style.setProperty("overflow",oldRootOverflow,oldRootOverflowPriority);else pageRoot.style.removeProperty("overflow");
     if(mainBottomNav&&mainBottomNav.isConnected){
       if(previousBottomNavDisplay)mainBottomNav.style.setProperty("display",previousBottomNavDisplay,previousBottomNavPriority);
       else mainBottomNav.style.removeProperty("display");
     }
   }
-  modal.style.cssText="position:fixed;inset:0;z-index:100200;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,12,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);";
+  modal.style.cssText="position:fixed;inset:0;z-index:100200;display:flex;align-items:flex-end;justify-content:center;background:"+(isLight?"rgba(30,20,45,.28)":"rgba(5,3,12,.68)")+";backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);touch-action:none;";
   const panel=document.createElement("section");
   panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Share with Friends");
-  panel.style.cssText="position:relative;width:100%;max-width:520px;max-height:91dvh;overflow:hidden;display:flex;flex-direction:column;padding:12px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid rgba(173,132,220,.24);border-bottom:0;border-radius:30px 30px 0 0;background:linear-gradient(145deg,#21152f 0%,#171023 55%,#120d1d 100%);color:#fff;box-shadow:0 -18px 60px rgba(0,0,0,.38);";
+  panel.style.cssText="position:relative;width:100%;max-width:520px;height:auto;max-height:91dvh;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:contain;touch-action:pan-y;padding:12px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid "+(isLight?"rgba(126,82,160,.18)":"rgba(173,132,220,.24)")+";border-bottom:0;border-radius:30px 30px 0 0;background:"+(isLight?"linear-gradient(145deg,#ffffff 0%,#fbf8ff 58%,#f1eafa 100%)":"linear-gradient(145deg,#21152f 0%,#171023 55%,#120d1d 100%)")+";color:"+(isLight?"#241b30":"#fff")+";box-shadow:0 -18px 60px rgba(0,0,0,.22);";
   const handle=document.createElement("div");
-  handle.style.cssText="width:58px;height:5px;border-radius:99px;background:#9385a8;margin:0 auto 17px;flex:none;";
+  handle.style.cssText="width:58px;height:5px;border-radius:99px;background:"+(isLight?"#c9bfd2":"#9385a8")+";margin:0 auto 17px;flex:none;";
   const header=document.createElement("div");
   header.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex:none;";
-  const heading=document.createElement("strong");heading.textContent="Share with Friends";heading.style.cssText="font-size:21px;font-weight:750;letter-spacing:-.35px;";
-  const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close share panel");close.style.cssText="width:42px;height:42px;min-width:42px;padding:0;margin:0;border:1px solid rgba(255,255,255,.08);border-radius:50%;background:rgba(126,91,164,.18);color:#fff;font-size:29px;line-height:1;";
+  const heading=document.createElement("strong");heading.textContent="Share with Friends";heading.style.cssText="font-size:21px;font-weight:750;letter-spacing:-.35px;color:"+(isLight?"#241b30":"#fff")+";";
+  const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close share panel");close.style.cssText="width:42px;height:42px;min-width:42px;padding:0;margin:0;border:1px solid "+(isLight?"#e5d9ed":"rgba(255,255,255,.08)")+";border-radius:50%;background:"+(isLight?"#f4eef9":"rgba(126,91,164,.18)")+";color:"+(isLight?"#4b365b":"#fff")+";font-size:29px;line-height:1;";
   close.onclick=()=>closePostSharePanel();header.append(heading,close);
-  const searchWrap=document.createElement("label");searchWrap.style.cssText="height:48px;display:flex;align-items:center;gap:12px;padding:0 15px;margin-bottom:12px;border:1px solid rgba(157,121,193,.28);border-radius:25px;background:rgba(255,255,255,.055);flex:none;";
-  const searchIcon=document.createElement("span");searchIcon.textContent="⌕";searchIcon.style.cssText="font-size:27px;color:#d9c9ed;line-height:1;";
-  const search=document.createElement("input");search.type="search";search.placeholder="Search friends...";search.setAttribute("aria-label","Search friends");search.style.cssText="width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:15px;box-shadow:none;padding:0;margin:0;";
+  const searchWrap=document.createElement("label");searchWrap.style.cssText="height:48px;display:flex;align-items:center;gap:12px;padding:0 15px;margin-bottom:12px;border:1px solid "+(isLight?"#e5d9ed":"rgba(157,121,193,.28)")+";border-radius:25px;background:"+(isLight?"#f7f2fb":"rgba(255,255,255,.055)")+";flex:none;";
+  const searchIcon=document.createElement("span");searchIcon.textContent="⌕";searchIcon.style.cssText="font-size:27px;color:"+(isLight?"#806b91":"#d9c9ed")+";line-height:1;";
+  const search=document.createElement("input");search.type="search";search.placeholder="Search friends...";search.setAttribute("aria-label","Search friends");search.style.cssText="width:100%;min-width:0;border:0;outline:0;background:transparent;color:"+(isLight?"#241b30":"#fff")+";font-size:15px;box-shadow:none;padding:0;margin:0;";search.style.setProperty("color-scheme",isLight?"light":"dark");
   searchWrap.append(searchIcon,search);
-  const list=document.createElement("div");list.style.cssText="overflow-y:auto;overscroll-behavior:contain;min-height:90px;flex:1;padding:0 1px 8px;";
-  const actions=document.createElement("div");actions.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-top:14px;border-top:1px solid rgba(160,130,190,.19);flex:none;";
+  const list=document.createElement("div");list.style.cssText="overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;min-height:0;flex:1;padding:0 1px 8px;";
+  const actions=document.createElement("div");actions.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-top:14px;border-top:1px solid "+(isLight?"#e9e0ef":"rgba(160,130,190,.19)")+";flex:none;";
   function actionButton(symbol,label,handler,extra){
-    const wrap=document.createElement("button");wrap.type="button";wrap.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;margin:0;padding:0 1px;background:transparent;color:#fff;border:0;font-size:12px;font-weight:500;";
-    const circle=document.createElement("span");circle.textContent=symbol;circle.style.cssText="width:54px;height:54px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(166,133,204,.2);border-radius:50%;background:rgba(126,91,164,.2);font-size:25px;line-height:1;"+(extra||"");
-    const caption=document.createElement("span");caption.textContent=label;caption.style.cssText="white-space:nowrap;font-size:11px;";
+    const wrap=document.createElement("button");wrap.type="button";wrap.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;margin:0;padding:0 1px;background:transparent;color:"+(isLight?"#392b46":"#fff")+";border:0;font-size:12px;font-weight:500;";
+    const circle=document.createElement("span");circle.textContent=symbol;circle.style.cssText="width:54px;height:54px;display:flex;align-items:center;justify-content:center;border:1px solid "+(isLight?"#e5d9ed":"rgba(166,133,204,.2)")+";border-radius:50%;background:"+(isLight?"#f2eafa":"rgba(126,91,164,.2)")+";font-size:25px;line-height:1;"+(extra||"");
+    const caption=document.createElement("span");caption.textContent=label;caption.style.cssText="white-space:nowrap;font-size:11px;color:"+(isLight?"#4c3b5a":"#fff")+";";
     wrap.append(circle,caption);wrap.onclick=handler;return wrap;
   }
   async function copyPostLink(){
@@ -6849,6 +6857,8 @@ async function openPostShare(post){
   );
   panel.append(handle,header,searchWrap,list,actions);modal.appendChild(panel);
   modal.addEventListener("click",event=>{if(event.target===modal)closePostSharePanel();});
+  modal.addEventListener("touchmove",event=>{if(!panel.contains(event.target))event.preventDefault();},{passive:false});
+  modal.addEventListener("wheel",event=>{if(!panel.contains(event.target))event.preventDefault();},{passive:false});
   let dragStart=null;
   handle.style.touchAction="none";
   handle.addEventListener("touchstart",event=>{dragStart=event.touches[0]?.clientY??null;},{passive:true});
@@ -6868,13 +6878,13 @@ async function openPostShare(post){
     list.replaceChildren();
     const query=search.value.trim().toLowerCase();
     const visible=(friends||[]).filter(friend=>(friend.username||"JABZY Friend").toLowerCase().includes(query));
-    if(!visible.length){const empty=document.createElement("div");empty.textContent=query?"No friends found.":"No friends yet.";empty.style.cssText="padding:25px 8px;text-align:center;color:#b8a9ca;font-size:14px;";list.appendChild(empty);return;}
+    if(!visible.length){const empty=document.createElement("div");empty.textContent=query?"No friends found.":"No friends yet.";empty.style.cssText="padding:25px 8px;text-align:center;color:"+(isLight?"#786887":"#b8a9ca")+";font-size:14px;";list.appendChild(empty);return;}
     visible.forEach(friend=>{
       const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:12px;min-height:72px;padding:7px 1px;";
       const avatar=document.createElement("span");avatar.style.cssText="width:54px;height:54px;min-width:54px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#8129e8,#5424b5);color:white;font-size:22px;font-weight:600;";
       if(friend.photo_url){const img=document.createElement("img");img.src=friend.photo_url;img.alt="";img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";img.onerror=()=>{img.remove();avatar.textContent=(friend.username||"J").slice(0,1).toUpperCase();};avatar.appendChild(img);}
       else avatar.textContent=(friend.username||"J").slice(0,1).toUpperCase();
-      const name=document.createElement("span");name.textContent=titleCase(friend.username);name.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650;color:#fff;";
+      const name=document.createElement("span");name.textContent=titleCase(friend.username);name.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650;color:"+(isLight?"#2d2237":"#fff")+";";
       const send=document.createElement("button");send.type="button";send.textContent="Send";send.style.cssText="width:auto;min-width:88px;margin:0;padding:10px 16px;border:0;border-radius:10px;background:linear-gradient(100deg,#e51c9a,#c51d9d);color:#fff;font-size:13px;font-weight:650;";
       send.onclick=async()=>{
         if(send.disabled)return;send.disabled=true;send.textContent="Sending...";
