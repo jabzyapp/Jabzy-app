@@ -6775,6 +6775,13 @@ async function openPostShare(post){
   if(!me){appStatus("Please login to share a post.");return;}
   const modal=document.createElement("div");
   modal.id="jabzyPostShareOverlay";
+  const mainBottomNav=document.querySelector(".bottom-nav");
+  const previousBottomNavDisplay=mainBottomNav?mainBottomNav.style.display:"";
+  if(mainBottomNav)mainBottomNav.style.display="none";
+  function closePostSharePanel(){
+    modal.remove();
+    if(mainBottomNav&&mainBottomNav.isConnected)mainBottomNav.style.display=previousBottomNavDisplay;
+  }
   modal.style.cssText="position:fixed;inset:0;z-index:100200;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,12,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);";
   const panel=document.createElement("section");
   panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Share with Friends");
@@ -6785,7 +6792,7 @@ async function openPostShare(post){
   header.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex:none;";
   const heading=document.createElement("strong");heading.textContent="Share with Friends";heading.style.cssText="font-size:21px;font-weight:750;letter-spacing:-.35px;";
   const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Close share panel");close.style.cssText="width:42px;height:42px;min-width:42px;padding:0;margin:0;border:1px solid rgba(255,255,255,.08);border-radius:50%;background:rgba(126,91,164,.18);color:#fff;font-size:29px;line-height:1;";
-  close.onclick=()=>modal.remove();header.append(heading,close);
+  close.onclick=()=>closePostSharePanel();header.append(heading,close);
   const searchWrap=document.createElement("label");searchWrap.style.cssText="height:48px;display:flex;align-items:center;gap:12px;padding:0 15px;margin-bottom:12px;border:1px solid rgba(157,121,193,.28);border-radius:25px;background:rgba(255,255,255,.055);flex:none;";
   const searchIcon=document.createElement("span");searchIcon.textContent="⌕";searchIcon.style.cssText="font-size:27px;color:#d9c9ed;line-height:1;";
   const search=document.createElement("input");search.type="search";search.placeholder="Search friends...";search.setAttribute("aria-label","Search friends");search.style.cssText="width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:15px;box-shadow:none;padding:0;margin:0;";
@@ -6837,12 +6844,12 @@ async function openPostShare(post){
     actionButton("↓","Download",downloadPost)
   );
   panel.append(handle,header,searchWrap,list,actions);modal.appendChild(panel);
-  modal.addEventListener("click",event=>{if(event.target===modal)modal.remove();});
+  modal.addEventListener("click",event=>{if(event.target===modal)closePostSharePanel();});
   let dragStart=null;
   handle.style.touchAction="none";
   handle.addEventListener("touchstart",event=>{dragStart=event.touches[0]?.clientY??null;},{passive:true});
-  handle.addEventListener("touchend",event=>{if(dragStart===null)return;const delta=(event.changedTouches[0]?.clientY??dragStart)-dragStart;dragStart=null;if(delta>65)modal.remove();},{passive:true});
-  document.addEventListener("keydown",function esc(event){if(event.key==="Escape"&&modal.isConnected){modal.remove();document.removeEventListener("keydown",esc);}});
+  handle.addEventListener("touchend",event=>{if(dragStart===null)return;const delta=(event.changedTouches[0]?.clientY??dragStart)-dragStart;dragStart=null;if(delta>65)closePostSharePanel();},{passive:true});
+  document.addEventListener("keydown",function esc(event){if(event.key==="Escape"&&modal.isConnected){closePostSharePanel();document.removeEventListener("keydown",esc);}});
   document.body.appendChild(modal);
   const {data:requests,error}=await db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id);
   if(!modal.isConnected)return;
