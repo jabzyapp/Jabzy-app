@@ -10061,7 +10061,7 @@ async function prepareVoicePeer(makeOffer){
       return;
     }
     let audio=document.getElementById("jabzyVoiceRemoteAudio");
-    if(!audio){audio=document.createElement("audio");audio.id="jabzyVoiceRemoteAudio";audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);}
+    if(!audio){audio=document.createElement("audio");audio.id="jabzyVoiceRemoteAudio";audio.autoplay=true;audio.playsInline=true;audio.volume=0.8;document.body.appendChild(audio);}
     audio.srcObject=event.streams?.[0]||new MediaStream([event.track]);
     audio.muted=!!jabzyRemoteAudioMuted;
     audio.play().catch(()=>appStatus("Audio sunne ke liye screen par tap karein."));
@@ -13570,7 +13570,7 @@ async function startRoomVoice(){
         if(roomVoiceClient!==activeRoomVoiceClient||!currentJoinedRoom||currentJoinedRoom.id!==roomId)return;
         if(user.audioTrack&&!roomRemoteUsers.has(user.uid)){
           roomRemoteUsers.set(user.uid,user);
-          user.audioTrack.setVolume(roomSpeakerOn?100:0);
+          user.audioTrack.setVolume(roomSpeakerOn?80:0);
           user.audioTrack.play();
         }
       }catch(error){console.error("Agora remote audio subscribe error:",error);}
@@ -13648,7 +13648,7 @@ function toggleRoomSpeaker(){
     btn.textContent=roomSpeakerOn?"🔊 Speaker ON":"🔇 Speaker OFF";
   });
   roomRemoteUsers.forEach(user=>{
-    if(user.audioTrack)user.audioTrack.setVolume(roomSpeakerOn?100:0);
+    if(user.audioTrack)user.audioTrack.setVolume(roomSpeakerOn?80:0);
   });
 }
 
