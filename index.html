@@ -2739,6 +2739,18 @@ body:not(.light-theme) #homeFeed .jabzy-skeleton-post{--jabzy-skeleton-fill:#292
 @media(prefers-reduced-motion:reduce){#homeFeed .jabzy-skeleton-avatar,#homeFeed .jabzy-skeleton-head i,#homeFeed .jabzy-skeleton-media,#homeFeed .jabzy-skeleton-actions i,#homeFeed .jabzy-skeleton-line{animation:none}}
 </style>
 
+<style id="jabzy-creator-dashboard-polish-v2">
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(2)>div{min-height:0!important;padding:9px 10px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button{min-height:78px!important;padding:9px!important;border-radius:13px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button:first-child{grid-column:1/-1;min-height:94px!important;background:linear-gradient(115deg,#6d28d9,#8b5cf6)!important;border-color:transparent!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button:first-child span{color:#f3e8ff!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button:first-child b{font-size:26px!important;color:#fff!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(7)>button:last-child{grid-column:1/-1}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(10){padding:9px 11px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(10) small{display:inline-flex!important;padding:3px 7px!important;border-radius:999px!important;background:rgba(139,92,246,.12)!important;color:#8b5cf6!important;font-size:9px!important;font-weight:800!important}
+@media(max-width:360px){#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button{min-height:74px!important;padding:8px!important}}
+</style>
 </head>
 <body class="jabzy-auth-booting">
 <script>
@@ -7587,7 +7599,7 @@ async function openJabzyCreatorDashboard(creator){
     back.onclick=()=>{overlay.remove();window.jabzyCreatorReportOverlay=null;window.jabzyCreatorActiveReport=null;};head.append(back,heading);
     const hint=document.createElement("div");hint.textContent=description;hint.style.cssText="font-size:12px;line-height:1.5;color:"+(light?"#71717a":"#aaa3b5")+";margin:0 0 14px;";
     const list=document.createElement("div");list.style.cssText="display:grid;gap:9px;";
-    if(!rows.length){const empty=document.createElement("div");empty.textContent="Abhi dikhane ke liye data available nahi hai.";empty.style.cssText="padding:18px;border:1px solid "+(light?"#e9e4f0":"#393342")+";border-radius:14px;color:"+(light?"#71717a":"#aaa3b5")+";font-size:13px;";list.append(empty);}
+    if(!rows.length){const empty=document.createElement("div");empty.textContent="No data available for this period yet.";empty.style.cssText="padding:18px;border:1px solid "+(light?"#e9e4f0":"#393342")+";border-radius:14px;color:"+(light?"#71717a":"#aaa3b5")+";font-size:13px;";list.append(empty);}
     rows.forEach((row,index)=>{const item=document.createElement("div");item.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid "+(light?"#e9e4f0":"#393342")+";border-radius:13px;background:"+(light?"#fff":"#211f27")+";";
       const name=document.createElement("div");name.style.cssText="min-width:0;display:flex;flex-direction:column;gap:4px;";
       const main=document.createElement("b");main.textContent=row.label||("Item "+(index+1));main.style.cssText="font-size:13px;overflow-wrap:anywhere;";
@@ -7622,17 +7634,17 @@ async function openJabzyCreatorDashboard(creator){
         arr=arr.filter(x=>x.type!=="Story").map(x=>({...x,hours:milestone(x.type,x.id)})).filter(x=>x.hours!==null).sort((a,b)=>a.hours-b.hours).slice(0,10);
         return arr.map((x,i)=>({label:"#"+(i+1)+" "+x.label,sub:x.type+" · 10 unique viewers in "+x.hours.toFixed(1)+" hours",value:x.count+" views"}));
       }
-      else if(kind==="content")arr.sort((a,b)=>b.count-a.count).slice(0,20);
+      else if(kind==="content")arr=arr.sort((a,b)=>b.count-a.count).slice(0,20);
       else{
         const byDay=new Map();arr.forEach(x=>{if(x.last){const k=x.last.toLocaleDateString("en-IN");byDay.set(k,(byDay.get(k)||0)+x.count);}});
         const daily=new Map();
         const addDay=(date)=>{const k=new Date(date).toLocaleDateString("en-IN");daily.set(k,(daily.get(k)||0)+1);};
         (pv.data||[]).forEach(x=>addDay(x.viewed_at));(rv.data||[]).forEach(x=>addDay(x.first_viewed_at));(sv.data||[]).forEach(x=>addDay(x.viewed_at));
-        return [...daily.entries()].slice(-14).map(([label,value])=>({label,sub:"Recorded unique content views",value}));
+        return [...daily.entries()].sort((a,b)=>{const parse=x=>{const p=x.split("/");return new Date(Number(p[2]),Number(p[1])-1,Number(p[0])).getTime();};return parse(a[0])-parse(b[0]);}).slice(-14).map(([label,value])=>({label,sub:"Recorded content-view events",value}));
       }
       return arr.map((x,i)=>({label:(kind==="top"||kind==="fast"?"#"+(i+1)+" ":"")+x.label,sub:x.type+" · "+(x.first?x.first.toLocaleDateString("en-IN"):""),value:x.count}));
     }
-    if(kind==="engagement"){
+    if(kind==="stories"){const {data,error}=await filter(db.from("story_views").select("story_id,viewed_at,stories!inner(caption,user_id)").eq("stories.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at");if(error){appStatus("Story analytics could not be loaded.");return;}const counts=new Map();(data||[]).forEach(x=>{const id=String(x.story_id);const item=counts.get(id)||{label:safeText(x.stories?.caption),count:0,last:x.viewed_at};item.count++;counts.set(id,item);});return [...counts.values()].sort((a,b)=>b.count-a.count).slice(0,20).map((x,i)=>({label:"#"+(i+1)+" "+x.label,sub:"Story · "+new Date(x.last).toLocaleDateString("en-IN"),value:x.count}));}\n    if(kind==="engagement"){
       return [
         {label:"Post Likes",sub:"Selected date range",value:postLikes.count??0},
         {label:"Post Comments",sub:"Selected date range",value:postComments.count??0},
@@ -7689,7 +7701,7 @@ async function openJabzyCreatorDashboard(creator){
     exportReportButton.disabled=false;exportReportButton.textContent="Export Report (CSV)";
   };
   const reportsGrid=document.createElement("div");reportsGrid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
-  reportsGrid.append(reportTile("Views Growth","Daily recorded views","growth"),reportTile("Top 10 Content","Most-viewed posts and reels","top"),reportTile("Fastest Growing","Time taken to reach 10 unique viewers","fast"),reportTile("Audience","Followers and available audience data","audience"),reportTile("Engagement","Likes and comments breakdown","engagement"),reportTile("Content Analytics","Posts, reels and stories","content"),reportTile("Compare Performance","Last 7 days vs previous 7 days","compare"));
+  reportsGrid.append(reportTile("Views Growth","Daily recorded views","growth"),reportTile("Top 10 Content","Most-viewed posts and reels","top"),reportTile("Fastest Growing","Time to reach 10 unique viewers","fast"),reportTile("Audience","Followers and available audience data","audience"),reportTile("Engagement","Likes and comments breakdown","engagement"),reportTile("Content Analytics","Posts, reels and stories","content"),reportTile("Story Performance","Views by individual story","stories"),reportTile("Compare Performance","Last 7 days vs previous 7 days","compare"));
   const liveMetricEls={};
   const stat=(label,value,glyph,description)=>{ 
     const card=document.createElement("button");card.type="button";card.style.cssText="box-sizing:border-box;min-width:0;min-height:86px;padding:10px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";text-align:left;color:inherit;cursor:pointer;";
@@ -7722,7 +7734,7 @@ async function openJabzyCreatorDashboard(creator){
     button.style.setProperty("color",isLight?"#3f3154":"#eee7f8","important");
   };
   const normal=document.createElement("button");normal.type="button";normal.setAttribute("aria-label","Switch to Normal Account");
-  normal.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M21 3l-7 7"/><path d="M8 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0;color:inherit;"><b style="display:block;font-size:13px;line-height:1.25;font-weight:750;color:inherit;">Switch Account</b><small style="display:block;font-size:11px;line-height:1.25;font-weight:500;color:inherit;opacity:.72;">Personal account par wapas jaayein</small></div><span aria-hidden="true" style="font-size:20px;line-height:1;opacity:.55;">›</span>';
+  normal.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M21 3l-7 7"/><path d="M8 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0;color:inherit;"><b style="display:block;font-size:13px;line-height:1.25;font-weight:750;color:inherit;">Switch Account</b><small style="display:block;font-size:11px;line-height:1.25;font-weight:500;color:inherit;opacity:.72;">Return to your personal account</small></div><span aria-hidden="true" style="font-size:20px;line-height:1;opacity:.55;">›</span>';
   normal.style.cssText="display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:12px 14px;border:1px solid "+(isLight?"#e9d5ff":"#49345f")+";border-radius:16px;background:"+(isLight?"#fff":"#211f27")+";color:"+(isLight?"#6d28d9":"#d8b4fe")+";text-align:left;box-shadow:0 2px 8px rgba(124,58,237,.05);";
   const toolRowStyle="display:flex;align-items:center;gap:11px;width:100%;min-height:54px;margin:0;padding:11px 0;border:0;border-radius:0;background:transparent;color:"+(isLight?"#3f3154":"#eee7f8")+";text-align:left;font-size:13px;font-weight:700;";
   const myContent=document.createElement("button");myContent.type="button";myContent.style.cssText=toolRowStyle;
@@ -7746,7 +7758,7 @@ async function openJabzyCreatorDashboard(creator){
   const profileVisitCard=document.createElement("div");profileVisitCard.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";";
   const profileVisitCopy=document.createElement("div");profileVisitCopy.style.cssText="display:flex;flex-direction:column;gap:4px;min-width:0;";
   const profileVisitTitle=document.createElement("b");profileVisitTitle.textContent="Profile Visits";profileVisitTitle.style.cssText="font-size:13px;color:"+(isLight?"#27212f":"#f4f4f5")+";";
-  const profileVisitHint=document.createElement("small");profileVisitHint.textContent="Tracking not available yet";profileVisitHint.style.cssText="font-size:11px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";
+  const profileVisitHint=document.createElement("small");profileVisitHint.textContent="Coming Soon · Tracking is not enabled yet";profileVisitHint.style.cssText="font-size:11px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";
   const profileVisitValue=document.createElement("b");profileVisitValue.textContent="—";profileVisitValue.style.cssText="font-size:22px;color:"+(isLight?"#71717a":"#aaa3b5")+";";
   profileVisitCopy.append(profileVisitTitle,profileVisitHint);profileVisitCard.append(profileVisitCopy,profileVisitValue);
   const info=document.createElement("div");
@@ -7755,7 +7767,7 @@ async function openJabzyCreatorDashboard(creator){
   const infoTitle=document.createElement("b");infoTitle.textContent="Creator Updates";infoTitle.style.cssText="font-size:12px;color:"+(isLight?"#55318c":"#e9d5ff")+";";
   const infoText=document.createElement("span");infoText.textContent="Views ka count har Post, Reel ya Story par unique viewer records ka total hai; ek hi viewer alag content par alag count ho sakta hai. Yeh overall unique logon ki ginti nahi hai. Profile visits ka tracking abhi enabled nahi hai.";
   infoContent.append(infoTitle,infoText);info.append(infoContent);
-  const postSummary=document.createElement("div");
+  const growthChart=document.createElement("section");growthChart.style.cssText="padding:13px;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:15px;background:"+(isLight?"#fff":"#211f27")+";";\n  const growthHead=document.createElement("div");growthHead.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;";\n  const growthTitle=document.createElement("b");growthTitle.textContent="Views Overview";growthTitle.style.cssText="font-size:13px;font-weight:800;";\n  const growthCaption=document.createElement("small");growthCaption.textContent="Daily recorded views";growthCaption.style.cssText="font-size:10px;color:"+(isLight?"#71717a":"#aaa3b5")+";";growthHead.append(growthTitle,growthCaption);\n  const growthBars=document.createElement("div");growthBars.style.cssText="display:flex;align-items:flex-end;gap:6px;height:104px;padding:5px 1px 0;border-bottom:1px solid "+(isLight?"#eeeaf3":"#393342")+";";\n  const growthLabels=document.createElement("div");growthLabels.style.cssText="display:flex;justify-content:space-between;gap:4px;margin-top:7px;font-size:9px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";\n  growthChart.append(growthHead,growthBars,growthLabels);\n  const renderCreatorGrowthChart=(rows)=>{growthBars.replaceChildren();growthLabels.replaceChildren();const values=(rows||[]).slice(-14);if(!values.length){const empty=document.createElement("div");empty.textContent="No view activity recorded for this period yet.";empty.style.cssText="width:100%;align-self:center;text-align:center;font-size:11px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";growthBars.append(empty);return;}const max=Math.max(1,...values.map(x=>Number(x.value)||0));values.forEach((x,i)=>{const col=document.createElement("div");col.title=x.label+": "+x.value+" views";col.style.cssText="display:flex;flex:1;min-width:0;height:100%;align-items:flex-end;";const bar=document.createElement("div");bar.style.cssText="width:100%;height:"+Math.max(4,((Number(x.value)||0)/max)*94)+"px;min-height:4px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#a78bfa,#7c3aed);";col.append(bar);growthBars.append(col);if(i===0||i===values.length-1||i===Math.floor(values.length/2)){const label=document.createElement("span");label.textContent=x.label;label.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";growthLabels.append(label);}});};\n  const postSummary=document.createElement("div");
   postSummary.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";";
   const postSummaryLabel=document.createElement("span");postSummaryLabel.textContent="▦  Posts + Reels";postSummaryLabel.style.cssText="font-size:12px;font-weight:700;color:"+(isLight?"#52525b":"#a1a1aa")+";";
   const postSummaryValue=document.createElement("div");postSummaryValue.style.cssText="display:flex;align-items:baseline;gap:7px;";
@@ -7772,7 +7784,7 @@ async function openJabzyCreatorDashboard(creator){
   const navContent=navItem("Content",navIcon('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>'),()=>{document.getElementById("jabzyCommunityGroupModal")?.remove();showTab("profile");setTimeout(()=>document.getElementById("myProfilePosts")?.scrollIntoView({behavior:"smooth",block:"start"}),140);});
   const navProfile=navItem("Profile",navIcon('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),()=>navCloseToTab("profile"));
   bottomNav.append(navHome,navInsights,navCreate,navContent,navProfile);
-  panel.append(intro,rangeWrap,grid,contentHeading,postSummary,analyticsHeading,reportsGrid,exportReportButton,profileVisitCard,tools,normal,info,bottomNav);
+  panel.append(intro,rangeWrap,grid,growthChart,contentHeading,postSummary,analyticsHeading,reportsGrid,exportReportButton,profileVisitCard,tools,normal,info,bottomNav);
   showCommunityGroupModal("Creator Dashboard",panel);
   const dashboardModal=document.getElementById("jabzyCommunityGroupModal");
   const dashboardPanel=dashboardModal?.firstElementChild;
@@ -7859,7 +7871,7 @@ async function openJabzyCreatorDashboard(creator){
     if(liveInsightEls.engagement)liveInsightEls.engagement.textContent=String(engagement);
     if(liveInsightEls.posts)liveInsightEls.posts.textContent=String(counts.posts+counts.reels);
     postTotal.textContent=String(counts.posts+counts.reels);
-    postDetail.textContent=counts.posts+" "+(counts.posts===1?"post":"posts")+" · "+counts.reels+" "+(counts.reels===1?"reel":"reels");
+    postDetail.textContent=counts.posts+" "+(counts.posts===1?"post":"posts")+" · "+counts.reels+" "+(counts.reels===1?"reel":"reels");\n    loadCreatorReport("growth").then(renderCreatorGrowthChart).catch(error=>console.warn("Creator views chart refresh:",error));
     const active=window.jabzyCreatorActiveReport;
     if(active&&window.jabzyCreatorReportOverlay?.isConnected){
       const data=await loadCreatorReport(active.kind);
@@ -7888,7 +7900,7 @@ async function openJabzyCreatorDashboard(creator){
     }
   });
   creatorDashboardCleanupObserver.observe(document.body,{childList:true,subtree:true});
-  const postCount=posts.count??0,reelCount=reels.count??0;
+  loadCreatorReport("growth").then(renderCreatorGrowthChart).catch(error=>console.warn("Creator views chart:",error));\n  const postCount=posts.count??0,reelCount=reels.count??0;
   postTotal.textContent=String(postCount+reelCount);
   postDetail.textContent=postCount+" "+(postCount===1?"post":"posts")+" · "+reelCount+" "+(reelCount===1?"reel":"reels");
   const openEditor=()=>{
