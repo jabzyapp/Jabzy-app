@@ -6894,10 +6894,66 @@ async function openPostShare(post){
   modal.addEventListener("click",event=>{if(event.target===modal)closePostSharePanel();});
   modal.addEventListener("touchmove",event=>{if(!panel.contains(event.target))event.preventDefault();},{passive:false});
   modal.addEventListener("wheel",event=>{if(!panel.contains(event.target))event.preventDefault();},{passive:false});
-  let dragStart=null;
-  handle.style.touchAction="none";
-  handle.addEventListener("touchstart",event=>{dragStart=event.touches[0]?.clientY??null;},{passive:true});
-  handle.addEventListener("touchend",event=>{if(dragStart===null)return;const delta=(event.changedTouches[0]?.clientY??dragStart)-dragStart;dragStart=null;if(delta>65)closePostSharePanel();},{passive:true});
+  let shareSwipe=null;
+  let shareSwipeClosing=false;
+  panel.addEventListener("touchstart",event=>{
+    if(shareSwipeClosing||event.touches.length!==1)return;
+    const touch=event.touches[0];
+    const rect=panel.getBoundingClientRect();
+    const startY=touch.clientY;
+    const inTopArea=startY-rect.top<=132;
+    const startedInFriendsList=list.contains(event.target);
+    if(!inTopArea&&(!startedInFriendsList||list.scrollTop>0))return;
+    if(event.target.closest("button,input,a"))return;
+    shareSwipe={startY,lastY:startY,lastTime:performance.now(),velocity:0,dragging:false};
+  },{passive:true});
+  panel.addEventListener("touchmove",event=>{
+    if(!shareSwipe||event.touches.length!==1||shareSwipeClosing)return;
+    const touch=event.touches[0];
+    const now=performance.now();
+    const delta=touch.clientY-shareSwipe.startY;
+    const step=touch.clientY-shareSwipe.lastY;
+    const elapsed=Math.max(1,now-shareSwipe.lastTime);
+    shareSwipe.velocity=step/elapsed;
+    shareSwipe.lastY=touch.clientY;
+    shareSwipe.lastTime=now;
+    if(delta<=0)return;
+    if(!shareSwipe.dragging){
+      if(delta<5)return;
+      shareSwipe.dragging=true;
+      panel.style.transition="none";
+      panel.style.willChange="transform";
+    }
+    event.preventDefault();
+    panel.style.transform="translate3d(0,"+Math.max(0,delta)+"px,0)";
+  },{passive:false});
+  function finishPostShareSwipe(event){
+    if(!shareSwipe)return;
+    const state=shareSwipe;
+    shareSwipe=null;
+    if(!state.dragging)return;
+    const touch=event.changedTouches&&event.changedTouches[0];
+    const endY=touch?touch.clientY:state.lastY;
+    const distance=Math.max(0,endY-state.startY);
+    const speed=Math.max(0,state.velocity);
+    const shouldClose=distance>Math.max(85,panel.getBoundingClientRect().height*.16)||(distance>38&&speed>.65);
+    if(shouldClose){
+      shareSwipeClosing=true;
+      const remaining=Math.max(0,panel.getBoundingClientRect().height-distance);
+      const duration=Math.max(110,Math.min(360,remaining/Math.max(.45,speed||.8)));
+      panel.style.transition="transform "+duration+"ms cubic-bezier(.22,.75,.2,1), opacity "+duration+"ms ease";
+      panel.style.transform="translate3d(0,110%,0)";
+      panel.style.opacity="0.92";
+      window.setTimeout(()=>closePostSharePanel(),duration+25);
+    }else{
+      panel.style.transition="transform 260ms cubic-bezier(.22,.75,.2,1)";
+      panel.style.transform="translate3d(0,0,0)";
+      window.setTimeout(()=>{if(panel.isConnected){panel.style.transition="";panel.style.transform="";panel.style.willChange="";}},280);
+    }
+  }
+  panel.addEventListener("touchend",finishPostShareSwipe,{passive:true});
+  panel.addEventListener("touchcancel",finishPostShareSwipe,{passive:true});
+  handle.style.touchAction="pan-y";
   document.addEventListener("keydown",function esc(event){if(event.key==="Escape"&&modal.isConnected){closePostSharePanel();document.removeEventListener("keydown",esc);}});
   document.body.appendChild(modal);
   const {data:requests,error}=await db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id);
