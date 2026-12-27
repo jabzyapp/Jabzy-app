@@ -2753,6 +2753,27 @@ body:not(.light-theme) #homeFeed .jabzy-skeleton-post{--jabzy-skeleton-fill:#292
 </style>
 </head>
 <body class="jabzy-auth-booting">
+<script id="jabzy-independent-auth-visibility-watchdog">
+/* Independent recovery: this runs before the large app script, so a later
+   script-load or parse failure cannot leave every entry screen hidden. */
+(function(){
+  window.setTimeout(function(){
+    if(!document.body || !document.body.classList.contains("jabzy-auth-booting"))return;
+    if(document.body.classList.contains("jabzy-authenticated"))return;
+    document.body.classList.remove("jabzy-auth-booting");
+    var app=document.getElementById("app");
+    if(app)app.classList.add("hidden");
+    var login=document.getElementById("login");
+    if(login)login.classList.add("hidden");
+    var signup=document.getElementById("signup");
+    if(signup)signup.classList.add("hidden");
+    var welcome=document.getElementById("welcomeScreen");
+    if(welcome){welcome.classList.remove("hidden");welcome.style.setProperty("display","block","important");}
+    var status=document.getElementById("status");
+    if(status)status.textContent="JABZY start nahi ho paya. Page refresh karein; agar phir bhi dikkat ho to internet connection check karein.";
+  },18000);
+})();
+</script>
 <script>
 /* Apply the saved appearance before the page content can paint. */
 (function(){
