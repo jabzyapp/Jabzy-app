@@ -7553,7 +7553,7 @@ async function openJabzyCreatorApplication(){
   };
 }
 
-async function openJabzyCreatorDashboard(creator){
+async async function openJabzyCreatorDashboard(creator){
   if(!me?.id)return;
   const isLight=document.body.classList.contains("light-theme");
   const panel=document.createElement("div");
@@ -7644,7 +7644,8 @@ async function openJabzyCreatorDashboard(creator){
       }
       return arr.map((x,i)=>({label:(kind==="top"||kind==="fast"?"#"+(i+1)+" ":"")+x.label,sub:x.type+" · "+(x.first?x.first.toLocaleDateString("en-IN"):""),value:x.count}));
     }
-    if(kind==="stories"){const {data,error}=await filter(db.from("story_views").select("story_id,viewed_at,stories!inner(caption,user_id)").eq("stories.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at");if(error){appStatus("Story analytics could not be loaded.");return;}const counts=new Map();(data||[]).forEach(x=>{const id=String(x.story_id);const item=counts.get(id)||{label:safeText(x.stories?.caption),count:0,last:x.viewed_at};item.count++;counts.set(id,item);});return [...counts.values()].sort((a,b)=>b.count-a.count).slice(0,20).map((x,i)=>({label:"#"+(i+1)+" "+x.label,sub:"Story · "+new Date(x.last).toLocaleDateString("en-IN"),value:x.count}));}\n    if(kind==="engagement"){
+    if(kind==="stories"){const {data,error}=await filter(db.from("story_views").select("story_id,viewed_at,stories!inner(caption,user_id)").eq("stories.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at");if(error){appStatus("Story analytics could not be loaded.");return;}const counts=new Map();(data||[]).forEach(x=>{const id=String(x.story_id);const item=counts.get(id)||{label:safeText(x.stories?.caption),count:0,last:x.viewed_at};item.count++;counts.set(id,item);});return [...counts.values()].sort((a,b)=>b.count-a.count).slice(0,20).map((x,i)=>({label:"#"+(i+1)+" "+x.label,sub:"Story · "+new Date(x.last).toLocaleDateString("en-IN"),value:x.count}));}
+    if(kind==="engagement"){
       return [
         {label:"Post Likes",sub:"Selected date range",value:postLikes.count??0},
         {label:"Post Comments",sub:"Selected date range",value:postComments.count??0},
@@ -7765,9 +7766,17 @@ async function openJabzyCreatorDashboard(creator){
   info.style.cssText="box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 14px;min-height:82px;overflow:visible;border:1px solid "+(isLight?"#e5dcff":"#49345f")+";border-radius:14px;background:"+(isLight?"#f3efff":"#292135")+";color:"+(isLight?"#65547e":"#c4b5d8")+";font-size:12px;line-height:1.5;";
   const infoContent=document.createElement("div");infoContent.style.cssText="display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;";
   const infoTitle=document.createElement("b");infoTitle.textContent="Creator Updates";infoTitle.style.cssText="font-size:12px;color:"+(isLight?"#55318c":"#e9d5ff")+";";
-  const infoText=document.createElement("span");infoText.textContent="Views ka count har Post, Reel ya Story par unique viewer records ka total hai; ek hi viewer alag content par alag count ho sakta hai. Yeh overall unique logon ki ginti nahi hai. Profile visits ka tracking abhi enabled nahi hai.";
+  const infoText=document.createElement("span");infoText.textContent="Content views are counted per item. The same person may count once on each different post, reel or story, so this is not a count of distinct people across your entire profile. Profile visit tracking is not enabled yet.";
   infoContent.append(infoTitle,infoText);info.append(infoContent);
-  const growthChart=document.createElement("section");growthChart.style.cssText="padding:13px;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:15px;background:"+(isLight?"#fff":"#211f27")+";";\n  const growthHead=document.createElement("div");growthHead.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;";\n  const growthTitle=document.createElement("b");growthTitle.textContent="Views Overview";growthTitle.style.cssText="font-size:13px;font-weight:800;";\n  const growthCaption=document.createElement("small");growthCaption.textContent="Daily recorded views";growthCaption.style.cssText="font-size:10px;color:"+(isLight?"#71717a":"#aaa3b5")+";";growthHead.append(growthTitle,growthCaption);\n  const growthBars=document.createElement("div");growthBars.style.cssText="display:flex;align-items:flex-end;gap:6px;height:104px;padding:5px 1px 0;border-bottom:1px solid "+(isLight?"#eeeaf3":"#393342")+";";\n  const growthLabels=document.createElement("div");growthLabels.style.cssText="display:flex;justify-content:space-between;gap:4px;margin-top:7px;font-size:9px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";\n  growthChart.append(growthHead,growthBars,growthLabels);\n  const renderCreatorGrowthChart=(rows)=>{growthBars.replaceChildren();growthLabels.replaceChildren();const values=(rows||[]).slice(-14);if(!values.length){const empty=document.createElement("div");empty.textContent="No view activity recorded for this period yet.";empty.style.cssText="width:100%;align-self:center;text-align:center;font-size:11px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";growthBars.append(empty);return;}const max=Math.max(1,...values.map(x=>Number(x.value)||0));values.forEach((x,i)=>{const col=document.createElement("div");col.title=x.label+": "+x.value+" views";col.style.cssText="display:flex;flex:1;min-width:0;height:100%;align-items:flex-end;";const bar=document.createElement("div");bar.style.cssText="width:100%;height:"+Math.max(4,((Number(x.value)||0)/max)*94)+"px;min-height:4px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#a78bfa,#7c3aed);";col.append(bar);growthBars.append(col);if(i===0||i===values.length-1||i===Math.floor(values.length/2)){const label=document.createElement("span");label.textContent=x.label;label.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";growthLabels.append(label);}});};\n  const postSummary=document.createElement("div");
+  const growthChart=document.createElement("section");growthChart.style.cssText="padding:13px;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:15px;background:"+(isLight?"#fff":"#211f27")+";";
+  const growthHead=document.createElement("div");growthHead.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;";
+  const growthTitle=document.createElement("b");growthTitle.textContent="Views Overview";growthTitle.style.cssText="font-size:13px;font-weight:800;";
+  const growthCaption=document.createElement("small");growthCaption.textContent="Daily recorded views";growthCaption.style.cssText="font-size:10px;color:"+(isLight?"#71717a":"#aaa3b5")+";";growthHead.append(growthTitle,growthCaption);
+  const growthBars=document.createElement("div");growthBars.style.cssText="display:flex;align-items:flex-end;gap:6px;height:104px;padding:5px 1px 0;border-bottom:1px solid "+(isLight?"#eeeaf3":"#393342")+";";
+  const growthLabels=document.createElement("div");growthLabels.style.cssText="display:flex;justify-content:space-between;gap:4px;margin-top:7px;font-size:9px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";
+  growthChart.append(growthHead,growthBars,growthLabels);
+  const renderCreatorGrowthChart=(rows)=>{growthBars.replaceChildren();growthLabels.replaceChildren();const values=(rows||[]).slice(-14);if(!values.length){const empty=document.createElement("div");empty.textContent="No view activity recorded for this period yet.";empty.style.cssText="width:100%;align-self:center;text-align:center;font-size:11px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";growthBars.append(empty);return;}const max=Math.max(1,...values.map(x=>Number(x.value)||0));values.forEach((x,i)=>{const col=document.createElement("div");col.title=x.label+": "+x.value+" views";col.style.cssText="display:flex;flex:1;min-width:0;height:100%;align-items:flex-end;";const bar=document.createElement("div");bar.style.cssText="width:100%;height:"+Math.max(4,((Number(x.value)||0)/max)*94)+"px;min-height:4px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#a78bfa,#7c3aed);";col.append(bar);growthBars.append(col);if(i===0||i===values.length-1||i===Math.floor(values.length/2)){const label=document.createElement("span");label.textContent=x.label;label.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";growthLabels.append(label);}});};
+  const postSummary=document.createElement("div");
   postSummary.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";";
   const postSummaryLabel=document.createElement("span");postSummaryLabel.textContent="▦  Posts + Reels";postSummaryLabel.style.cssText="font-size:12px;font-weight:700;color:"+(isLight?"#52525b":"#a1a1aa")+";";
   const postSummaryValue=document.createElement("div");postSummaryValue.style.cssText="display:flex;align-items:baseline;gap:7px;";
@@ -7871,7 +7880,8 @@ async function openJabzyCreatorDashboard(creator){
     if(liveInsightEls.engagement)liveInsightEls.engagement.textContent=String(engagement);
     if(liveInsightEls.posts)liveInsightEls.posts.textContent=String(counts.posts+counts.reels);
     postTotal.textContent=String(counts.posts+counts.reels);
-    postDetail.textContent=counts.posts+" "+(counts.posts===1?"post":"posts")+" · "+counts.reels+" "+(counts.reels===1?"reel":"reels");\n    loadCreatorReport("growth").then(renderCreatorGrowthChart).catch(error=>console.warn("Creator views chart refresh:",error));
+    postDetail.textContent=counts.posts+" "+(counts.posts===1?"post":"posts")+" · "+counts.reels+" "+(counts.reels===1?"reel":"reels");
+    loadCreatorReport("growth").then(renderCreatorGrowthChart).catch(error=>console.warn("Creator views chart refresh:",error));
     const active=window.jabzyCreatorActiveReport;
     if(active&&window.jabzyCreatorReportOverlay?.isConnected){
       const data=await loadCreatorReport(active.kind);
@@ -7900,7 +7910,8 @@ async function openJabzyCreatorDashboard(creator){
     }
   });
   creatorDashboardCleanupObserver.observe(document.body,{childList:true,subtree:true});
-  loadCreatorReport("growth").then(renderCreatorGrowthChart).catch(error=>console.warn("Creator views chart:",error));\n  const postCount=posts.count??0,reelCount=reels.count??0;
+  loadCreatorReport("growth").then(renderCreatorGrowthChart).catch(error=>console.warn("Creator views chart:",error));
+  const postCount=posts.count??0,reelCount=reels.count??0;
   postTotal.textContent=String(postCount+reelCount);
   postDetail.textContent=postCount+" "+(postCount===1?"post":"posts")+" · "+reelCount+" "+(reelCount===1?"reel":"reels");
   const openEditor=()=>{
