@@ -7565,6 +7565,16 @@ async function openJabzyCreatorDashboard(creator){
   intro.append(introCopy,roleEdit);
   const grid=document.createElement("div");
   grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;";
+  const creatorRangeDays=Number(window.jabzyCreatorRangeDays||30);
+  const creatorRangeStart=creatorRangeDays>0?new Date(Date.now()-creatorRangeDays*86400000).toISOString():null;
+  const rangeWrap=document.createElement("div");rangeWrap.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:12px;background:"+(isLight?"#fff":"#211f27")+";";
+  const rangeLabel=document.createElement("span");rangeLabel.textContent="Date range";rangeLabel.style.cssText="font-size:11px;font-weight:700;color:"+(isLight?"#71717a":"#aaa3b5")+";";
+  const rangeSelect=document.createElement("select");rangeSelect.setAttribute("aria-label","Analytics date range");rangeSelect.style.cssText="max-width:145px;padding:7px 9px;border:1px solid "+(isLight?"#e4dbea":"#493f55")+";border-radius:9px;background:"+(isLight?"#fff":"#211f27")+";color:inherit;font-size:12px;";
+  [["7","Last 7 days"],["30","Last 30 days"],["90","Last 90 days"],["0","All time"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;rangeSelect.append(o);});
+  rangeSelect.value=String(creatorRangeDays);rangeSelect.onchange=()=>{window.jabzyCreatorRangeDays=Number(rangeSelect.value);document.getElementById("jabzyCommunityGroupModal")?.remove();openJabzyCreatorDashboard(creator);};
+  rangeWrap.append(rangeLabel,rangeSelect);
+  const ranged=(query,column)=>creatorRangeStart?query.gte(column,creatorRangeStart):query;
+
   const reportOverlay=document.createElement("div");
   const openCreatorReport=(title,description,rows=[])=>{
     const light=document.body.classList.contains("light-theme");
@@ -7585,6 +7595,76 @@ async function openJabzyCreatorDashboard(creator){
     });
     overlay.append(head,hint,list);document.body.append(overlay);
   };
+
+  const loadCreatorReport=async(kind)=>{
+    const since=creatorRangeStart;
+    const filter=(q,col)=>since?q.gte(col,since):q;
+    const rows=[];
+    const safeText=(v)=>String(v||"").replace(/\\s+/g," ").trim().slice(0,90)||"Untitled content";
+    if(kind==="top"||kind==="fast"||kind==="growth"||kind==="content"){
+      const [pv,rv,sv]=await Promise.all([
+        filter(db.from("post_views").select("post_id,viewed_at,posts!inner(content,user_id)").eq("posts.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at"),
+        filter(db.from("reel_views").select("reel_id,first_viewed_at,reels!inner(caption,user_id)").eq("reels.user_id",me.id).order("first_viewed_at",{ascending:false}).limit(5000),"first_viewed_at"),
+        filter(db.from("story_views").select("story_id,viewed_at,stories!inner(caption,user_id)").eq("stories.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at")
+      ]);
+      if(pv.error||rv.error||sv.error){appStatus("Analytics data load nahi hua. Please try again.");return;}
+      const map=new Map();
+      const add=(id,type,label,date)=>{const key=type+":"+id;let x=map.get(key);if(!x){x={label:safeText(label),type,count:0,last:null,first:null};map.set(key,x);}x.count++;const d=new Date(date);if(!x.last||d>x.last)x.last=d;if(!x.first||d<x.first)x.first=d;};
+      (pv.data||[]).forEach(x=>add(x.post_id,"Post",x.posts?.content,x.viewed_at));
+      (rv.data||[]).forEach(x=>add(x.reel_id,"Reel",x.reels?.caption,x.first_viewed_at));
+      (sv.data||[]).forEach(x=>add(x.story_id,"Story",x.stories?.caption,x.viewed_at));
+      let arr=[...map.values()];
+      if(kind==="top")arr=arr.filter(x=>x.type!=="Story").sort((a,b)=>b.count-a.count).slice(0,10);
+      else if(kind==="fast")arr=arr.filter(x=>x.type!=="Story").sort((a,b)=>b.count-a.count).slice(0,10);
+      else if(kind==="content")arr.sort((a,b)=>b.count-a.count).slice(0,20);
+      else{
+        const byDay=new Map();arr.forEach(x=>{if(x.last){const k=x.last.toLocaleDateString("en-IN");byDay.set(k,(byDay.get(k)||0)+x.count);}});
+        return [...byDay.entries()].slice(-14).map(([label,value])=>({label,sub:"Recorded content views",value}));
+      }
+      return arr.map((x,i)=>({label:(kind==="top"||kind==="fast"?"#"+(i+1)+" ":"")+x.label,sub:x.type+" · "+(x.first?x.first.toLocaleDateString("en-IN"):""),value:x.count}));
+    }
+    if(kind==="engagement"){
+      return [
+        {label:"Post Likes",sub:"Selected date range",value:postLikes.count??0},
+        {label:"Post Comments",sub:"Selected date range",value:postComments.count??0},
+        {label:"Reel Likes",sub:"Selected date range",value:reelLikes.count??0},
+        {label:"Reel Comments",sub:"Selected date range",value:reelComments.count??0}
+      ];
+    }
+    if(kind==="audience"){
+      return [
+        {label:"Followers gained",sub:"Selected date range",value:followers.count??0},
+        {label:"Following",sub:"Selected date range",value:following.count??0},
+        {label:"Audience breakdown",sub:"Age, gender and location data are not currently collected for creator reports",value:"Not available"}
+      ];
+    }
+    if(kind==="compare"){
+      const now=Date.now(),day=86400000,from=new Date(now-7*day).toISOString(),before=new Date(now-14*day).toISOString();
+      const specs=[
+        ["Post Views","post_views","viewed_at","posts","post_id"],
+        ["Reel Views","reel_views","first_viewed_at","reels","reel_id"],
+        ["Story Views","story_views","viewed_at","stories","story_id"]
+      ];
+      for(const [label,table,col,join,idcol] of specs){
+        const [a,b]=await Promise.all([
+          db.from(table).select("id,"+join+"!inner(user_id)",{count:"exact",head:true}).eq(join+".user_id",me.id).gte(col,from),
+          db.from(table).select("id,"+join+"!inner(user_id)",{count:"exact",head:true}).eq(join+".user_id",me.id).gte(col,before).lt(col,from)
+        ]);
+        if(a.error||b.error){appStatus("Comparison data load nahi hua.");return;}
+        rows.push({label,sub:"Last 7 days vs previous 7 days",value:(a.count??0)+" vs "+(b.count??0)});
+      }
+      return rows;
+    }
+    return rows;
+  };
+  const reportTile=(label,sub,kind)=>{
+    const b=document.createElement("button");b.type="button";b.style.cssText="min-height:64px;padding:10px;text-align:left;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:13px;background:"+(isLight?"#fff":"#211f27")+";color:inherit;";
+    const t=document.createElement("b");t.textContent=label;t.style.cssText="display:block;font-size:12px;font-weight:800;";
+    const d=document.createElement("small");d.textContent=sub;d.style.cssText="display:block;margin-top:4px;font-size:10px;line-height:1.3;color:"+(isLight?"#71717a":"#aaa3b5")+";";
+    b.append(t,d);b.onclick=async()=>{b.disabled=true;const data=await loadCreatorReport(kind);b.disabled=false;openCreatorReport(label,"Based on recorded data for "+(creatorRangeDays?"the selected "+creatorRangeDays+" day range":"all time")+".",data||[]);};return b;
+  };
+  const reportsGrid=document.createElement("div");reportsGrid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
+  reportsGrid.append(reportTile("Views Growth","Daily recorded views","growth"),reportTile("Top 10 Content","Most-viewed posts and reels","top"),reportTile("Fastest Growing","Top content by recorded views","fast"),reportTile("Audience","Followers and available audience data","audience"),reportTile("Engagement","Likes and comments breakdown","engagement"),reportTile("Content Analytics","Posts, reels and stories","content"),reportTile("Compare Performance","Last 7 days vs previous 7 days","compare"));
   const stat=(label,value,glyph,description)=>{ 
     const card=document.createElement("button");card.type="button";card.style.cssText="box-sizing:border-box;min-width:0;min-height:86px;padding:10px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";text-align:left;color:inherit;cursor:pointer;";
     const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:7px;min-width:0;";
@@ -7666,7 +7746,7 @@ async function openJabzyCreatorDashboard(creator){
   const navContent=navItem("Content",navIcon('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>'),()=>{document.getElementById("jabzyCommunityGroupModal")?.remove();showTab("profile");setTimeout(()=>document.getElementById("myProfilePosts")?.scrollIntoView({behavior:"smooth",block:"start"}),140);});
   const navProfile=navItem("Profile",navIcon('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),()=>navCloseToTab("profile"));
   bottomNav.append(navHome,navInsights,navCreate,navContent,navProfile);
-  panel.append(intro,grid,contentHeading,postSummary,analyticsHeading,profileVisitCard,tools,normal,info,bottomNav);
+  panel.append(intro,rangeWrap,grid,contentHeading,postSummary,analyticsHeading,reportsGrid,profileVisitCard,tools,normal,info,bottomNav);
   showCommunityGroupModal("Creator Dashboard",panel);
   const dashboardModal=document.getElementById("jabzyCommunityGroupModal");
   const dashboardPanel=dashboardModal?.firstElementChild;
@@ -7705,17 +7785,17 @@ async function openJabzyCreatorDashboard(creator){
     }
   }
   const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments,postViews,storyViews]=await Promise.all([
-    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),
-    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),
-    db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),
-    db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),
-    db.from("post_likes").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),
-    db.from("post_comments").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),
-    db.from("reel_views").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),
-    db.from("reel_likes").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),
-    db.from("reel_comments").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),
-    db.from("post_views").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),
-    db.from("story_views").select("id,stories!inner(user_id)",{count:"exact",head:true}).eq("stories.user_id",me.id)
+    ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),"created_at"),
+    ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),"created_at"),
+    ranged(db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),"created_at"),
+    ranged(db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),"created_at"),
+    ranged(db.from("post_likes").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"created_at"),
+    ranged(db.from("post_comments").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"created_at"),
+    ranged(db.from("reel_views").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),"first_viewed_at"),
+    ranged(db.from("reel_likes").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),"created_at"),
+    ranged(db.from("reel_comments").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),"created_at"),
+    ranged(db.from("post_views").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"viewed_at"),
+    ranged(db.from("story_views").select("id,stories!inner(user_id)",{count:"exact",head:true}).eq("stories.user_id",me.id),"viewed_at")
   ]);
   const totalViews=(postViews.count??0)+(reelViews.count??0)+(storyViews.count??0);
   const engagement=(postLikes.count??0)+(postComments.count??0)+(reelLikes.count??0)+(reelComments.count??0);
