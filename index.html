@@ -5169,6 +5169,9 @@ document.body.appendChild(toast);
 }
 
 toast.textContent="✦  "+t;
+const creatorDashboardOpen=!!document.getElementById("jabzyCommunityGroupModal")?.classList.contains("jcd-dashboard");
+toast.style.top=creatorDashboardOpen?"calc(64px + env(safe-area-inset-top))":"18px";
+toast.style.zIndex=creatorDashboardOpen?"2147483647":"20000";
 toast.style.opacity="1";
 toast.style.transform="translate(-50%,0)";
 
