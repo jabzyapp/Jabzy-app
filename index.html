@@ -7609,7 +7609,7 @@ async function openJabzyCreatorDashboard(creator){
       ]);
       if(pv.error||rv.error||sv.error){appStatus("Analytics data load nahi hua. Please try again.");return;}
       const map=new Map();
-      const add=(id,type,label,date)=>{const key=type+":"+id;let x=map.get(key);if(!x){x={label:safeText(label),type,count:0,last:null,first:null};map.set(key,x);}x.count++;const d=new Date(date);if(!x.last||d>x.last)x.last=d;if(!x.first||d<x.first)x.first=d;};
+      const add=(id,type,label,date)=>{const key=type+":"+id;let x=map.get(key);if(!x){x={id,typeId:id,label:safeText(label),type,count:0,last:null,first:null};map.set(key,x);}x.count++;const d=new Date(date);if(!x.last||d>x.last)x.last=d;if(!x.first||d<x.first)x.first=d;};
       (pv.data||[]).forEach(x=>add(x.post_id,"Post",x.posts?.content,x.viewed_at));
       (rv.data||[]).forEach(x=>add(x.reel_id,"Reel",x.reels?.caption,x.first_viewed_at));
       (sv.data||[]).forEach(x=>add(x.story_id,"Story",x.stories?.caption,x.viewed_at));
@@ -7623,7 +7623,10 @@ async function openJabzyCreatorDashboard(creator){
       else if(kind==="content")arr.sort((a,b)=>b.count-a.count).slice(0,20);
       else{
         const byDay=new Map();arr.forEach(x=>{if(x.last){const k=x.last.toLocaleDateString("en-IN");byDay.set(k,(byDay.get(k)||0)+x.count);}});
-        return [...byDay.entries()].slice(-14).map(([label,value])=>({label,sub:"Recorded content views",value}));
+        const daily=new Map();
+        const addDay=(date)=>{const k=new Date(date).toLocaleDateString("en-IN");daily.set(k,(daily.get(k)||0)+1);};
+        (pv.data||[]).forEach(x=>addDay(x.viewed_at));(rv.data||[]).forEach(x=>addDay(x.first_viewed_at));(sv.data||[]).forEach(x=>addDay(x.viewed_at));
+        return [...daily.entries()].slice(-14).map(([label,value])=>({label,sub:"Recorded unique content views",value}));
       }
       return arr.map((x,i)=>({label:(kind==="top"||kind==="fast"?"#"+(i+1)+" ":"")+x.label,sub:x.type+" · "+(x.first?x.first.toLocaleDateString("en-IN"):""),value:x.count}));
     }
