@@ -7615,7 +7615,11 @@ async function openJabzyCreatorDashboard(creator){
       (sv.data||[]).forEach(x=>add(x.story_id,"Story",x.stories?.caption,x.viewed_at));
       let arr=[...map.values()];
       if(kind==="top")arr=arr.filter(x=>x.type!=="Story").sort((a,b)=>b.count-a.count).slice(0,10);
-      else if(kind==="fast")arr=arr.filter(x=>x.type!=="Story").sort((a,b)=>b.count-a.count).slice(0,10);
+      else if(kind==="fast"){
+        const milestone=(type,id)=>{const src=type==="Post"?(pv.data||[]):(rv.data||[]);const subset=src.filter(x=>String(type==="Post"?x.post_id:x.reel_id)===String(id)).map(x=>new Date(type==="Post"?x.viewed_at:x.first_viewed_at)).sort((a,b)=>a-b);return subset.length>=10?(subset[9]-subset[0])/3600000:null;};
+        arr=arr.filter(x=>x.type!=="Story").map(x=>({...x,hours:milestone(x.type,x.id)})).filter(x=>x.hours!==null).sort((a,b)=>a.hours-b.hours).slice(0,10);
+        return arr.map((x,i)=>({label:"#"+(i+1)+" "+x.label,sub:x.type+" · 10 unique viewers in "+x.hours.toFixed(1)+" hours",value:x.count+" views"}));
+      }
       else if(kind==="content")arr.sort((a,b)=>b.count-a.count).slice(0,20);
       else{
         const byDay=new Map();arr.forEach(x=>{if(x.last){const k=x.last.toLocaleDateString("en-IN");byDay.set(k,(byDay.get(k)||0)+x.count);}});
@@ -7663,8 +7667,24 @@ async function openJabzyCreatorDashboard(creator){
     const d=document.createElement("small");d.textContent=sub;d.style.cssText="display:block;margin-top:4px;font-size:10px;line-height:1.3;color:"+(isLight?"#71717a":"#aaa3b5")+";";
     b.append(t,d);b.onclick=async()=>{b.disabled=true;const data=await loadCreatorReport(kind);b.disabled=false;openCreatorReport(label,"Based on recorded data for "+(creatorRangeDays?"the selected "+creatorRangeDays+" day range":"all time")+".",data||[]);};return b;
   };
+  const exportReportButton=document.createElement("button");exportReportButton.type="button";exportReportButton.textContent="Export Report (CSV)";exportReportButton.style.cssText="width:100%;min-height:44px;padding:10px;border:1px solid "+(isLight?"#e9e4f0":"#493f55")+";border-radius:12px;background:"+(isLight?"#fff":"#211f27")+";color:inherit;font-size:12px;font-weight:800;";
+  exportReportButton.onclick=async()=>{
+    exportReportButton.disabled=true;exportReportButton.textContent="Preparing report…";
+    const data=[
+      ["Metric","Value"],
+      ["Date range",creatorRangeDays?creatorRangeDays+" days":"All time"],
+      ["Followers gained",followers.count??0],["Following",following.count??0],
+      ["Posts",posts.count??0],["Reels",reels.count??0],
+      ["Post views",postViews.count??0],["Reel unique viewers",reelViews.count??0],["Story viewers",storyViews.count??0],
+      ["Post likes",postLikes.count??0],["Post comments",postComments.count??0],["Reel likes",reelLikes.count??0],["Reel comments",reelComments.count??0]
+    ];
+    const csv=data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jabzy-creator-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    exportReportButton.disabled=false;exportReportButton.textContent="Export Report (CSV)";
+  };
   const reportsGrid=document.createElement("div");reportsGrid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
-  reportsGrid.append(reportTile("Views Growth","Daily recorded views","growth"),reportTile("Top 10 Content","Most-viewed posts and reels","top"),reportTile("Fastest Growing","Top content by recorded views","fast"),reportTile("Audience","Followers and available audience data","audience"),reportTile("Engagement","Likes and comments breakdown","engagement"),reportTile("Content Analytics","Posts, reels and stories","content"),reportTile("Compare Performance","Last 7 days vs previous 7 days","compare"));
+  reportsGrid.append(reportTile("Views Growth","Daily recorded views","growth"),reportTile("Top 10 Content","Most-viewed posts and reels","top"),reportTile("Fastest Growing","Time taken to reach 10 unique viewers","fast"),reportTile("Audience","Followers and available audience data","audience"),reportTile("Engagement","Likes and comments breakdown","engagement"),reportTile("Content Analytics","Posts, reels and stories","content"),reportTile("Compare Performance","Last 7 days vs previous 7 days","compare"));
   const stat=(label,value,glyph,description)=>{ 
     const card=document.createElement("button");card.type="button";card.style.cssText="box-sizing:border-box;min-width:0;min-height:86px;padding:10px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";text-align:left;color:inherit;cursor:pointer;";
     const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:7px;min-width:0;";
@@ -7746,7 +7766,7 @@ async function openJabzyCreatorDashboard(creator){
   const navContent=navItem("Content",navIcon('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>'),()=>{document.getElementById("jabzyCommunityGroupModal")?.remove();showTab("profile");setTimeout(()=>document.getElementById("myProfilePosts")?.scrollIntoView({behavior:"smooth",block:"start"}),140);});
   const navProfile=navItem("Profile",navIcon('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),()=>navCloseToTab("profile"));
   bottomNav.append(navHome,navInsights,navCreate,navContent,navProfile);
-  panel.append(intro,rangeWrap,grid,contentHeading,postSummary,analyticsHeading,reportsGrid,profileVisitCard,tools,normal,info,bottomNav);
+  panel.append(intro,rangeWrap,grid,contentHeading,postSummary,analyticsHeading,reportsGrid,exportReportButton,profileVisitCard,tools,normal,info,bottomNav);
   showCommunityGroupModal("Creator Dashboard",panel);
   const dashboardModal=document.getElementById("jabzyCommunityGroupModal");
   const dashboardPanel=dashboardModal?.firstElementChild;
