@@ -6395,10 +6395,11 @@ async function loadHomePosts(targetPostId=null){
     sharedPost=canViewTarget?target:null;
   }
   const uniquePosts=[...new Map([...(posts||[]),...(sharedPost?[sharedPost]:[])].map(post=>[String(post.id),post])).values()];
-  const [followResult,postLikesResult,postCommentsResult]=await Promise.all([
+  const [followResult,postLikesResult,postCommentsResult,myLikesResult]=await Promise.all([
     db.from("follows").select("following_id").eq("follower_id",me.id),
     uniquePosts.length?db.from("post_likes").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]},
-    uniquePosts.length?db.from("post_comments").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]}
+    uniquePosts.length?db.from("post_comments").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]},
+    uniquePosts.length?db.from("post_likes").select("post_id").eq("user_id",me.id).in("post_id",uniquePosts.map(post=>post.id)):{data:[]}
   ]);
   if(loadToken!==jabzyHomePostsLoadToken)return;
   if(followResult.error)console.warn("Feed followed creators:",followResult.error.message);
@@ -6408,6 +6409,8 @@ async function loadHomePosts(targetPostId=null){
   const interests=[...(jabzyMyInterestSet||new Set())],likes={},comments={};
   (postLikesResult.data||[]).forEach(row=>likes[row.post_id]=(likes[row.post_id]||0)+1);
   (postCommentsResult.data||[]).forEach(row=>comments[row.post_id]=(comments[row.post_id]||0)+1);
+  const myLikedPostIds=new Set((myLikesResult.data||[]).map(row=>String(row.post_id)));
+  if(myLikesResult.error)console.warn("Feed current-user likes:",myLikesResult.error.message);
   const postSignals={followedIds,friendIds:friendIdSet,interests,likes,comments};
   uniquePosts.forEach(post=>post.__jabzyScore=jabzyRecommendationScore(post,postSignals));
   const rankedPosts=jabzyDiversifyFeed(uniquePosts,2);
@@ -6438,6 +6441,13 @@ async function loadHomePosts(targetPostId=null){
   const adminResults=await Promise.all(authorIds.map(id=>db.rpc("is_jabzy_official_admin",{p_user_id:id})));
   if(loadToken!==jabzyHomePostsLoadToken)return;
   const adminMap=new Map(authorIds.map((id,index)=>[id,adminResults[index]?.data===true]));
+  // Resolve private media URLs concurrently instead of blocking the feed once per post.
+  const mediaUrlEntries=await Promise.all(visiblePosts.filter(post=>post.media_url).map(async post=>{
+    try{return [String(post.id),await getJabzyPostMediaUrl(post.media_url)];}
+    catch(error){console.warn("Feed media URL:",error.message);return [String(post.id),null];}
+  }));
+  const mediaUrlMap=new Map(mediaUrlEntries);
+  if(loadToken!==jabzyHomePostsLoadToken)return;
   for(let postIndex=0;postIndex<visiblePosts.length;postIndex++){
     const post=visiblePosts[postIndex];
     if(loadToken!==jabzyHomePostsLoadToken)return;
@@ -6486,8 +6496,8 @@ async function loadHomePosts(targetPostId=null){
       if(textStyle){const textCard=document.createElement("div");textCard.textContent=post.content;textCard.style.cssText="display:flex;align-items:center;justify-content:center;min-height:220px;padding:28px 20px;margin:8px 0 12px;border-radius:14px;background:"+textStyle.bg+";color:"+(["sky","mint"].includes(textStyle.id)?"#21152f":"#fff")+";text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-size:25px;font-weight:800;line-height:1.35;box-sizing:border-box;";card.appendChild(textCard);}
       else{const body=document.createElement("p");body.textContent=post.content;body.className="jabzy-post-caption";body.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.5;margin:8px 0 12px;";card.appendChild(body);}
     }else if(post.content){const body=document.createElement("p");body.textContent=post.content;body.className="jabzy-post-caption";body.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.5;margin:8px 0 12px;";card.appendChild(body);}
-    if(post.media_url){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const media=document.createElement(post.media_type==="video"?"video":"img");media.src=mediaUrl;
+    if(post.media_url&&mediaUrlMap.get(String(post.id))){
+      const mediaUrl=mediaUrlMap.get(String(post.id));const media=document.createElement(post.media_type==="video"?"video":"img");media.src=mediaUrl;
       if(post.media_type==="video"){media.preload="none";media.playsInline=true;}else{media.loading="lazy";media.decoding="async";}
       media.style.cssText="display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:14px;background:#100b1c;margin:8px 0 12px;";
       if(post.media_type==="video"){media.controls=true;media.playsInline=true;}
@@ -6503,12 +6513,8 @@ async function loadHomePosts(targetPostId=null){
     commentButton.type="button";commentButton.className="jabzy-post-action jabzy-post-comment";
     const shareButton=document.createElement("button");
     shareButton.type="button";shareButton.className="jabzy-post-action jabzy-post-share";
-    const {data:likes,error:likesError}=await db.from("post_likes").select("user_id").eq("post_id",post.id);
-    if(loadToken!==jabzyHomePostsLoadToken)return;
-    if(likesError)console.warn("Post likes:",likesError.message);
-    const likeRows=likes||[];
-    let liked=likeRows.some(row=>row.user_id===me.id);
-    let likeCount=likeRows.length;
+    const likeCount=likes[post.id]||0;
+    let liked=myLikedPostIds.has(String(post.id));
     const renderLikeAction=()=>{likeButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg><span>'+likeCount+'</span>';likeButton.classList.toggle("is-liked",liked);likeButton.setAttribute("aria-label",(liked?"Unlike":"Like")+" post, "+likeCount+" likes");};
     renderLikeAction();
     likeButton.onclick=async()=>{
@@ -6522,10 +6528,7 @@ async function loadHomePosts(targetPostId=null){
       liked=nextLiked;likeCount=Math.max(0,likeCount+(liked?1:-1));
       renderLikeAction();likeButton.classList.remove("jabzy-action-pop");void likeButton.offsetWidth;likeButton.classList.add("jabzy-action-pop");
     };
-    const {count:commentCount,error:commentCountError}=await db.from("post_comments").select("id",{count:"exact",head:true}).eq("post_id",post.id);
-    if(loadToken!==jabzyHomePostsLoadToken)return;
-    if(commentCountError)console.warn("Post comments:",commentCountError.message);
-    let commentCountValue=commentCount||0;
+    let commentCountValue=comments[post.id]||0;
     commentButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg><span>'+commentCountValue+'</span>';
     commentButton.setAttribute("aria-label","Comment, "+commentCountValue+" comments");
     commentButton.onclick=()=>{const area=card.querySelector(".post-comment-area");if(area){area.style.display="flex";document.body.style.overflow="hidden";const input=area.querySelector("input");if(input)setTimeout(()=>input.focus(),80);}};
