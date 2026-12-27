@@ -6397,7 +6397,7 @@ async function loadHomePosts(targetPostId=null){
   const uniquePosts=[...new Map([...(posts||[]),...(sharedPost?[sharedPost]:[])].map(post=>[String(post.id),post])).values()];
   const [followResult,postLikesResult,postCommentsResult]=await Promise.all([
     db.from("follows").select("following_id").eq("follower_id",me.id),
-    uniquePosts.length?db.from("post_likes").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]},
+    uniquePosts.length?db.from("post_likes").select("post_id,user_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]},
     uniquePosts.length?db.from("post_comments").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]}
   ]);
   if(loadToken!==jabzyHomePostsLoadToken)return;
@@ -6406,7 +6406,11 @@ async function loadHomePosts(targetPostId=null){
   if(postCommentsResult.error)console.warn("Feed post ranking comments:",postCommentsResult.error.message);
   const followedIds=new Set((followResult.data||[]).map(row=>String(row.following_id))),friendIdSet=new Set(friendIds.map(String));
   const interests=[...(jabzyMyInterestSet||new Set())],likes={},comments={};
-  (postLikesResult.data||[]).forEach(row=>likes[row.post_id]=(likes[row.post_id]||0)+1);
+  const myLikedPostIds=new Set();
+  (postLikesResult.data||[]).forEach(row=>{
+    likes[row.post_id]=(likes[row.post_id]||0)+1;
+    if(String(row.user_id)===String(me.id))myLikedPostIds.add(String(row.post_id));
+  });
   (postCommentsResult.data||[]).forEach(row=>comments[row.post_id]=(comments[row.post_id]||0)+1);
    const postSignals={followedIds,friendIds:friendIdSet,interests,likes,comments};
   uniquePosts.forEach(post=>post.__jabzyScore=jabzyRecommendationScore(post,postSignals));
@@ -6503,12 +6507,8 @@ async function loadHomePosts(targetPostId=null){
     commentButton.type="button";commentButton.className="jabzy-post-action jabzy-post-comment";
     const shareButton=document.createElement("button");
     shareButton.type="button";shareButton.className="jabzy-post-action jabzy-post-share";
-    const {data:likes,error:likesError}=await db.from("post_likes").select("user_id").eq("post_id",post.id);
-    if(loadToken!==jabzyHomePostsLoadToken)return;
-    if(likesError)console.warn("Post likes:",likesError.message);
-    const likeRows=likes||[];
-    let liked=likeRows.some(row=>row.user_id===me.id);
-    let likeCount=likeRows.length;
+    let likeCount=likes[post.id]||0;
+    let liked=myLikedPostIds.has(String(post.id));
     const renderLikeAction=()=>{likeButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg><span>'+likeCount+'</span>';likeButton.classList.toggle("is-liked",liked);likeButton.setAttribute("aria-label",(liked?"Unlike":"Like")+" post, "+likeCount+" likes");};
     renderLikeAction();
     likeButton.onclick=async()=>{
@@ -6522,10 +6522,7 @@ async function loadHomePosts(targetPostId=null){
       liked=nextLiked;likeCount=Math.max(0,likeCount+(liked?1:-1));
       renderLikeAction();likeButton.classList.remove("jabzy-action-pop");void likeButton.offsetWidth;likeButton.classList.add("jabzy-action-pop");
     };
-    const {count:commentCount,error:commentCountError}=await db.from("post_comments").select("id",{count:"exact",head:true}).eq("post_id",post.id);
-    if(loadToken!==jabzyHomePostsLoadToken)return;
-    if(commentCountError)console.warn("Post comments:",commentCountError.message);
-    let commentCountValue=commentCount||0;
+    let commentCountValue=comments[post.id]||0;
     commentButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg><span>'+commentCountValue+'</span>';
     commentButton.setAttribute("aria-label","Comment, "+commentCountValue+" comments");
     commentButton.onclick=()=>{const area=card.querySelector(".post-comment-area");if(area){area.style.display="flex";document.body.style.overflow="hidden";const input=area.querySelector("input");if(input)setTimeout(()=>input.focus(),80);}};
