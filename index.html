@@ -2746,7 +2746,7 @@ body:not(.light-theme) #homeFeed .jabzy-skeleton-post{--jabzy-skeleton-fill:#292
 #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button:first-child{grid-column:1/-1;min-height:94px!important;background:linear-gradient(115deg,#6d28d9,#8b5cf6)!important;border-color:transparent!important}
 #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button:first-child span{color:#f3e8ff!important}
 #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button:first-child b{font-size:26px!important;color:#fff!important}
-#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(7)>button:last-child{grid-column:1/-1}
+#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(8)>button:last-child{grid-column:1/-1}
 #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(10){padding:9px 11px!important}
 #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(10) small{display:inline-flex!important;padding:3px 7px!important;border-radius:999px!important;background:rgba(139,92,246,.12)!important;color:#8b5cf6!important;font-size:9px!important;font-weight:800!important}
 @media(max-width:360px){#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button{min-height:74px!important;padding:8px!important}}
@@ -7621,7 +7621,7 @@ async async function openJabzyCreatorDashboard(creator){
         filter(db.from("reel_views").select("reel_id,first_viewed_at,reels!inner(caption,user_id)").eq("reels.user_id",me.id).order("first_viewed_at",{ascending:false}).limit(5000),"first_viewed_at"),
         filter(db.from("story_views").select("story_id,viewed_at,stories!inner(caption,user_id)").eq("stories.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at")
       ]);
-      if(pv.error||rv.error||sv.error){appStatus("Analytics data load nahi hua. Please try again.");return;}
+      if(pv.error||rv.error||sv.error){appStatus("Analytics data could not be loaded. Please try again.");return;}
       const map=new Map();
       const add=(id,type,label,date)=>{const key=type+":"+id;let x=map.get(key);if(!x){x={id,typeId:id,label:safeText(label),type,count:0,last:null,first:null};map.set(key,x);}x.count++;const d=new Date(date);if(!x.last||d>x.last)x.last=d;if(!x.first||d<x.first)x.first=d;};
       (pv.data||[]).forEach(x=>add(x.post_id,"Post",x.posts?.content,x.viewed_at));
@@ -7672,7 +7672,7 @@ async async function openJabzyCreatorDashboard(creator){
           db.from(table).select("id,"+join+"!inner(user_id)",{count:"exact",head:true}).eq(join+".user_id",me.id).gte(col,from),
           db.from(table).select("id,"+join+"!inner(user_id)",{count:"exact",head:true}).eq(join+".user_id",me.id).gte(col,before).lt(col,from)
         ]);
-        if(a.error||b.error){appStatus("Comparison data load nahi hua.");return;}
+        if(a.error||b.error){appStatus("Comparison data could not be loaded.");return;}
         rows.push({label,sub:"Last 7 days vs previous 7 days",value:(a.count??0)+" vs "+(b.count??0)});
       }
       return rows;
@@ -7920,13 +7920,13 @@ async async function openJabzyCreatorDashboard(creator){
     const bio=document.createElement("textarea");bio.maxLength=1200;bio.rows=4;bio.value=creator.about||"";bio.placeholder="Apne content ke baare mein batayein (Short bio)";
     const save=document.createElement("button");save.type="button";save.textContent="Save Changes";
     editor.append(cat,bio,save);showCommunityGroupModal("Edit Creator Profile",editor);
-    save.onclick=async()=>{if(bio.value.trim().length<30){appStatus("Bio kam se kam 30 characters ka hona chahiye.");return;}save.disabled=true;const {error:saveError}=await db.rpc("activate_creator_account",{p_creator_category:cat.value,p_about:bio.value.trim()});save.disabled=false;if(saveError){appStatus("Changes save nahi hue: "+saveError.message);return;}document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Creator profile updated.");await loadProfile();const {data:updated}=await db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle();if(updated)openJabzyCreatorDashboard(updated);};
+    save.onclick=async()=>{if(bio.value.trim().length<30){appStatus("Bio must contain at least 30 characters.");return;}save.disabled=true;const {error:saveError}=await db.rpc("activate_creator_account",{p_creator_category:cat.value,p_about:bio.value.trim()});save.disabled=false;if(saveError){appStatus("Changes could not be saved: "+saveError.message);return;}document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Creator profile updated.");await loadProfile();const {data:updated}=await db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle();if(updated)openJabzyCreatorDashboard(updated);};
   };
   edit.onclick=openEditor;roleEdit.onclick=openEditor;
   normal.onclick=async()=>{
     const {error:switchError}=await db.rpc("deactivate_creator_account");
-    if(switchError){appStatus("Normal Account par switch nahi hua: "+switchError.message);return;}
-    document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Normal Account active hai.");await loadProfile();
+    if(switchError){appStatus("Could not switch to Personal Account: "+switchError.message);return;}
+    document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Personal Account is now active.");await loadProfile();
   };
 }
 async function loadProfile(){
