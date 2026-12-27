@@ -5684,6 +5684,7 @@ const oldSuspension=document.getElementById("jabzySuspensionScreen");if(oldSuspe
     .maybeSingle();
 
   if(profileError){
+    showAuthScreen("welcome");
     status("Profile check nahi ho saka. Internet check karke dobara try karein.");
     console.error("JABZY Google profile check:",profileError);
     return;
@@ -5696,6 +5697,7 @@ const oldSuspension=document.getElementById("jabzySuspensionScreen");if(oldSuspe
     .maybeSingle();
 
   if(privateProfileError){
+    showAuthScreen("welcome");
     status("Account details verify nahi ho sakin. Dobara try karein.");
     console.error("JABZY private DOB check:",privateProfileError);
     return;
@@ -13186,7 +13188,8 @@ async function restoreJabzyLoginSession(){
     }catch(error){
       console.error("JABZY startApp attempt",attempt,error);
       if(attempt===3){
-        statusBox.innerText="Aapka login session safe hai. Internet check karke page reload karein; dobara login karne ki zaroorat nahi.";
+        showAuthScreen("welcome");
+        statusBox.innerText="Login session safe hai, lekin app start nahi ho paya. Internet check karke dobara Continue with Google karein.";
         return;
       }
       await new Promise(resolve=>setTimeout(resolve,1000*attempt));
@@ -13212,11 +13215,14 @@ const jabzyBootTask=restoreJabzyLoginSession().catch(error=>{
   document.body.classList.remove("jabzy-auth-booting");
 });
 setTimeout(()=>{
-  if(jabzyBootFinished||window.jabzyLoginInProgress)return;
-  // Inform the user about a slow connection without exposing the login screen.
+  if(jabzyBootFinished||window.jabzyLoginInProgress||document.body.classList.contains("jabzy-authenticated"))return;
+  // Fail safely: never leave every auth/app screen hidden if startup stalls.
+  window.jabzyBootTimedOut=true;
+  document.body.classList.remove("jabzy-auth-booting");
+  showAuthScreen("welcome");
   const statusBox=document.getElementById("status");
-  if(statusBox&&!me)statusBox.innerText="Connection slow hai. Aapka login session check ho raha hai; internet aate hi app khul jayega.";
-},10000);
+  if(statusBox)statusBox.innerText="JABZY start hone mein dikkat aa rahi hai. Internet check karke Continue with Google dabayein.";
+},15000);
   
 async function logout(){
 
