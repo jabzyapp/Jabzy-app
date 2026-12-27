@@ -6759,7 +6759,32 @@ async function loadHomePosts(targetPostId=null){
     }
   }
   // Swap the completed feed in one operation to prevent blanking/flicker.
-  if(loadToken===jabzyHomePostsLoadToken){box.replaceChildren(...renderBox.childNodes);box.setAttribute("aria-busy","false");}
+  if(loadToken===jabzyHomePostsLoadToken){
+    box.replaceChildren(...renderBox.childNodes);box.setAttribute("aria-busy","false");
+    try{
+      window.jabzyPostViewObserver?.disconnect();
+      if(me?.id&&"IntersectionObserver" in window){
+        const seen=new Set();
+        window.jabzyPostViewObserver=new IntersectionObserver(entries=>{
+          entries.forEach(entry=>{
+            if(!entry.isIntersecting||entry.intersectionRatio<0.5)return;
+            const card=entry.target,postId=card.dataset.postId;
+            if(!postId||seen.has(String(postId))){window.jabzyPostViewObserver?.unobserve(card);return;}
+            seen.add(String(postId));
+            setTimeout(async()=>{
+              if(!card.isConnected||!me?.id)return;
+              const postOwner=visiblePosts.find(item=>String(item.id)===String(postId))?.user_id;
+              if(!postOwner||String(postOwner)===String(me.id))return;
+              const {error:viewError}=await db.from("post_views").insert({post_id:Number(postId),viewer_id:me.id});
+              if(viewError&&viewError.code!=="23505")console.warn("Post view tracking:",viewError.message);
+            },1000);
+            window.jabzyPostViewObserver?.unobserve(card);
+          });
+        },{threshold:[0.5]});
+        box.querySelectorAll(".jabzy-post-card[data-post-id]").forEach(card=>window.jabzyPostViewObserver.observe(card));
+      }
+    }catch(viewTrackError){console.warn("Post view observer unavailable:",viewTrackError);}
+  }
 }
 async function openSavedPosts(){
   if(!me){appStatus("Please login first.");return;}
@@ -7534,15 +7559,36 @@ async function openJabzyCreatorDashboard(creator){
   intro.append(introCopy,roleEdit);
   const grid=document.createElement("div");
   grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;";
-  const stat=(label,value,glyph)=>{
-    const card=document.createElement("div");
-    card.style.cssText="box-sizing:border-box;min-width:0;min-height:112px;padding:14px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:16px;background:"+(isLight?"#fff":"#211f27")+";";
-    const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:8px;min-width:0;";
-    const icon=document.createElement("span");icon.innerHTML=glyph;icon.style.cssText="display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:"+(isLight?"#f3e8ff":"#352447")+";color:#7c3aed;";
-    const labelEl=document.createElement("span");labelEl.textContent=label;labelEl.style.cssText="color:"+(isLight?"#71717a":"#a1a1aa")+";font-size:12px;font-weight:650;line-height:1.25;";
+  const reportOverlay=document.createElement("div");
+  const openCreatorReport=(title,description,rows=[])=>{
+    const light=document.body.classList.contains("light-theme");
+    const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;overflow:auto;background:"+(light?"#fafafa":"#15131b")+";color:"+(light?"#18181b":"#f4f4f5")+";padding:calc(14px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;";
+    const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;gap:12px;min-height:42px;margin-bottom:14px;";
+    const back=document.createElement("button");back.type="button";back.textContent="‹";back.setAttribute("aria-label","Back to Creator Dashboard");back.style.cssText="width:38px;height:38px;border:1px solid "+(light?"#e4e4e7":"#393342")+";border-radius:50%;background:"+(light?"#fff":"#211f27")+";color:inherit;font-size:25px;";
+    const heading=document.createElement("b");heading.textContent=title;heading.style.cssText="font-size:18px;font-weight:800;";
+    back.onclick=()=>overlay.remove();head.append(back,heading);
+    const hint=document.createElement("div");hint.textContent=description;hint.style.cssText="font-size:12px;line-height:1.5;color:"+(light?"#71717a":"#aaa3b5")+";margin:0 0 14px;";
+    const list=document.createElement("div");list.style.cssText="display:grid;gap:9px;";
+    if(!rows.length){const empty=document.createElement("div");empty.textContent="Abhi dikhane ke liye data available nahi hai.";empty.style.cssText="padding:18px;border:1px solid "+(light?"#e9e4f0":"#393342")+";border-radius:14px;color:"+(light?"#71717a":"#aaa3b5")+";font-size:13px;";list.append(empty);}
+    rows.forEach((row,index)=>{const item=document.createElement("div");item.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid "+(light?"#e9e4f0":"#393342")+";border-radius:13px;background:"+(light?"#fff":"#211f27")+";";
+      const name=document.createElement("div");name.style.cssText="min-width:0;display:flex;flex-direction:column;gap:4px;";
+      const main=document.createElement("b");main.textContent=row.label||("Item "+(index+1));main.style.cssText="font-size:13px;overflow-wrap:anywhere;";
+      const sub=document.createElement("small");sub.textContent=row.sub||"";sub.style.cssText="font-size:10px;color:"+(light?"#71717a":"#aaa3b5")+";";
+      const val=document.createElement("b");val.textContent=String(row.value??"—");val.style.cssText="font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;";
+      name.append(main,sub);item.append(name,val);list.append(item);
+    });
+    overlay.append(head,hint,list);document.body.append(overlay);
+  };
+  const stat=(label,value,glyph,description)=>{ 
+    const card=document.createElement("button");card.type="button";card.style.cssText="box-sizing:border-box;min-width:0;min-height:86px;padding:10px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";text-align:left;color:inherit;cursor:pointer;";
+    const top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:7px;min-width:0;";
+    const icon=document.createElement("span");icon.innerHTML=glyph;icon.style.cssText="display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:"+(isLight?"#f3e8ff":"#352447")+";color:#7c3aed;";
+    const labelEl=document.createElement("span");labelEl.textContent=label;labelEl.style.cssText="color:"+(isLight?"#71717a":"#a1a1aa")+";font-size:10px;font-weight:650;line-height:1.2;";
     top.append(icon,labelEl);
-    const valueEl=document.createElement("b");valueEl.textContent=String(value);valueEl.style.cssText="display:block;margin-top:9px;color:"+(isLight?"#18181b":"#fafafa")+";font-size:24px;font-weight:850;line-height:1.05;font-variant-numeric:tabular-nums;";
-    card.append(top,valueEl);if(Number(value)===0||label==="Engagement"){const helper=document.createElement("small");helper.textContent=label==="Reel Views"?"Upload a Reel to start getting views":label==="Engagement"?"Likes and comments on your content":"Interactions will appear here";helper.style.cssText="display:block;margin-top:5px;font-size:10px;line-height:1.3;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";card.append(helper);}grid.append(card);
+    const valueEl=document.createElement("b");valueEl.textContent=String(value);valueEl.style.cssText="display:block;margin-top:7px;color:"+(isLight?"#18181b":"#fafafa")+";font-size:21px;font-weight:850;line-height:1.05;font-variant-numeric:tabular-nums;";
+    card.append(top,valueEl);card.setAttribute("aria-label",label+" details");
+    card.onclick=()=>openCreatorReport(label,description||"Available analytics for your creator account.",[{label:"Current total",value:value}]);
+    grid.append(card);return {card,value:valueEl};
   };
   const tools=document.createElement("div");tools.style.cssText="display:grid;gap:9px;";
   const toolsHeading=document.createElement("div");toolsHeading.textContent="Creator Tools";toolsHeading.style.cssText="margin:2px 0 1px;font-size:14px;font-weight:800;color:"+(isLight?"#27212f":"#f4f4f5")+";";
