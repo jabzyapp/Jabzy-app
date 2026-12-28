@@ -6355,6 +6355,76 @@ function createJabzyWebTestAdCard(){
   return card;
 }
 
+
+/* JABZY Home-post Video Feed: isolated full-screen player; existing Reels stay untouched. */
+let jabzyPostVideoItems=[],jabzyPostVideoIndex=0,jabzyPostVideoOverlay=null,jabzyPostVideoRetryPosition=0;
+function jabzyPostVideoEnsureOverlay(){
+ if(jabzyPostVideoOverlay)return jabzyPostVideoOverlay;
+ const style=document.createElement("style");style.id="jabzy-post-video-feed-style";
+ style.textContent='#jabzyPostVideoFeed{position:fixed;inset:0;z-index:100200;display:none;flex-direction:column;background:#050505;color:#fff;overflow:hidden;isolation:isolate}#jabzyPostVideoFeed .jpv-top{position:absolute;z-index:5;top:0;left:0;right:0;height:62px;padding:calc(env(safe-area-inset-top) + 7px) 14px 7px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.68),transparent)}#jabzyPostVideoFeed button{width:auto;min-width:38px;min-height:38px;margin:0;padding:7px 10px;border:0;border-radius:12px;background:rgba(20,20,20,.42);color:#fff;font:600 13px/1.2 system-ui;box-shadow:none}#jabzyPostVideoFeed .jpv-close{width:40px;height:40px;padding:0;font-size:27px;font-weight:400;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.16);border-radius:50%}#jabzyPostVideoFeed .jpv-title{font:750 15px/1 system-ui;letter-spacing:.2px;text-shadow:0 1px 5px #000}#jabzyPostVideoFeed .jpv-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050505}#jabzyPostVideoFeed .jpv-video{width:100%;height:100%;object-fit:contain;background:#050505}#jabzyPostVideoFeed .jpv-shade{position:absolute;inset:35% 0 0;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.08) 34%,rgba(0,0,0,.78) 100%)}#jabzyPostVideoFeed .jpv-info{position:absolute;z-index:3;left:15px;right:78px;bottom:calc(24px + env(safe-area-inset-bottom));color:#fff;text-shadow:0 1px 5px #000;pointer-events:none}#jabzyPostVideoFeed .jpv-user{font:750 14px/1.3 system-ui;margin-bottom:7px}#jabzyPostVideoFeed .jpv-caption{font:500 13px/1.45 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;max-height:76px;overflow:hidden}#jabzyPostVideoFeed .jpv-actions{position:absolute;z-index:4;right:10px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:15px}#jabzyPostVideoFeed .jpv-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:48px;min-height:46px;padding:2px;background:transparent;text-shadow:0 1px 5px #000}#jabzyPostVideoFeed .jpv-action svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#jabzyPostVideoFeed .jpv-action small{font:650 10px/1.1 system-ui;color:#fff}#jabzyPostVideoFeed .jpv-loader,#jabzyPostVideoFeed .jpv-disconnect{position:absolute;z-index:6;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.28);text-align:center;padding:24px}#jabzyPostVideoFeed .jpv-spinner{width:42px;height:42px;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;animation:jpvSpin .8s linear infinite}#jabzyPostVideoFeed .jpv-loader span{font:600 12px/1.4 system-ui;color:#fff;text-shadow:0 1px 5px #000}#jabzyPostVideoFeed .jpv-disconnect{background:rgba(0,0,0,.78)}#jabzyPostVideoFeed .jpv-disconnect svg{width:35px;height:35px;stroke:#fff;fill:none;stroke-width:1.8}#jabzyPostVideoFeed .jpv-disconnect strong{font:750 15px/1.3 system-ui}#jabzyPostVideoFeed .jpv-disconnect span{font:500 12px/1.4 system-ui;color:#c9c9ce;max-width:250px}#jabzyPostVideoFeed .jpv-retry{min-width:100px!important;padding:10px 19px!important;border-radius:22px!important;background:linear-gradient(120deg,#7b2cbf,#9b4de0)!important;color:#fff!important}#jabzyPostVideoFeed .jpv-progress{position:absolute;z-index:4;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.18)}#jabzyPostVideoFeed .jpv-progress i{display:block;width:0;height:100%;background:#fff}@keyframes jpvSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#jabzyPostVideoFeed .jpv-spinner{animation:none}}';
+ document.head.appendChild(style);
+ const root=document.createElement("section");root.id="jabzyPostVideoFeed";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","JABZY Video Feed");
+ root.innerHTML='<header class="jpv-top"><button type="button" class="jpv-close" aria-label="Close video feed">×</button><div class="jpv-title">JABZY Videos</div><button type="button" class="jpv-more" aria-label="More options">⋯</button></header><div class="jpv-stage"><video class="jpv-video" playsinline webkit-playsinline preload="auto"></video><div class="jpv-shade"></div><div class="jpv-loader"><i class="jpv-spinner"></i><span>Loading video…</span></div><div class="jpv-disconnect"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0m-10.5 3.3a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/></svg><strong>No Internet Connection</strong><span>Check your connection and try again.</span><button type="button" class="jpv-retry">Retry</button></div><div class="jpv-info"><div class="jpv-user"></div><div class="jpv-caption"></div></div><div class="jpv-actions"><button type="button" class="jpv-action jpv-like" aria-label="Like post"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg><small>Like</small></button><button type="button" class="jpv-action jpv-comment" aria-label="Comment"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg><small>Comment</small></button><button type="button" class="jpv-action jpv-share" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/></svg><small>Share</small></button><button type="button" class="jpv-action jpv-profile" aria-label="Creator profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><small>Profile</small></button></div><div class="jpv-progress"><i></i></div></div>';
+ document.body.appendChild(root);jabzyPostVideoOverlay=root;
+ root.querySelector(".jpv-close").addEventListener("click",closeJabzyPostVideoFeed);
+ root.querySelector(".jpv-retry").addEventListener("click",retryJabzyPostVideo);
+ root.querySelector(".jpv-like").addEventListener("click",()=>jabzyPostVideoProxyAction(".jabzy-post-like"));
+ root.querySelector(".jpv-comment").addEventListener("click",()=>jabzyPostVideoProxyAction(".jabzy-post-comment"));
+ root.querySelector(".jpv-share").addEventListener("click",()=>jabzyPostVideoProxyAction(".jabzy-post-share"));
+ root.querySelector(".jpv-profile").addEventListener("click",()=>{const card=jabzyPostVideoItems[jabzyPostVideoIndex]?.card;const target=card?.querySelector("[aria-label^='Open'][role='button']");if(target)target.click();});
+ root.querySelector(".jpv-more").addEventListener("click",()=>{const card=jabzyPostVideoItems[jabzyPostVideoIndex]?.card;const menu=card?.querySelector(".jabzy-post-more,.post-more-button,[aria-label*='More']");if(menu)menu.click();});
+ const video=root.querySelector("video");
+ video.addEventListener("waiting",()=>jabzyPostVideoShowLoading(true));
+ video.addEventListener("stalled",()=>{if(!navigator.onLine)jabzyPostVideoShowDisconnect(true);else jabzyPostVideoShowLoading(true);});
+ video.addEventListener("playing",()=>{jabzyPostVideoShowLoading(false);jabzyPostVideoShowDisconnect(false);});
+ video.addEventListener("canplay",()=>{if(video.readyState>=3)jabzyPostVideoShowLoading(false);});
+ video.addEventListener("timeupdate",()=>{const bar=root.querySelector(".jpv-progress i");if(bar&&video.duration)bar.style.width=(video.currentTime/video.duration*100)+"%";});
+ video.addEventListener("error",()=>{if(!navigator.onLine)jabzyPostVideoShowDisconnect(true);else{jabzyPostVideoShowLoading(false);jabzyPostVideoShowDisconnect(true,"Video load nahi ho payi. Retry karke dekhein.");}});
+ window.addEventListener("offline",jabzyPostVideoHandleOffline);window.addEventListener("online",jabzyPostVideoHandleOnline);
+ let touchStartY=0;root.addEventListener("touchstart",event=>{if(event.touches.length===1)touchStartY=event.touches[0].clientY;},{passive:true});
+ root.addEventListener("touchend",event=>{if(event.changedTouches.length!==1)return;const delta=event.changedTouches[0].clientY-touchStartY;if(Math.abs(delta)>55){if(delta<0)jabzyPostVideoMove(1);else jabzyPostVideoMove(-1);}},{passive:true});
+ root.addEventListener("keydown",event=>{if(event.key==="Escape")closeJabzyPostVideoFeed();else if(event.key==="ArrowUp")jabzyPostVideoMove(1);else if(event.key==="ArrowDown")jabzyPostVideoMove(-1);});
+ return root;
+}
+function jabzyPostVideoShowLoading(show){const el=jabzyPostVideoOverlay?.querySelector(".jpv-loader");if(el)el.style.display=show?"flex":"none";}
+function jabzyPostVideoShowDisconnect(show=true,message){const el=jabzyPostVideoOverlay?.querySelector(".jpv-disconnect");if(!el)return;el.style.display=show?"flex":"none";if(message){const span=el.querySelector("span");if(span)span.textContent=message;}}
+function jabzyPostVideoHandleOffline(){const video=jabzyPostVideoOverlay?.querySelector("video");if(video){jabzyPostVideoRetryPosition=video.currentTime||0;video.pause();}jabzyPostVideoShowLoading(false);jabzyPostVideoShowDisconnect(true);}
+function jabzyPostVideoHandleOnline(){if(jabzyPostVideoOverlay?.style.display==="flex")retryJabzyPostVideo();}
+function jabzyPostVideoProxyAction(selector){const card=jabzyPostVideoItems[jabzyPostVideoIndex]?.card;const button=card?.querySelector(selector);if(button)button.click();}
+function jabzyPostVideoLoad(index){
+ if(!jabzyPostVideoOverlay||!jabzyPostVideoItems.length)return;
+ jabzyPostVideoIndex=(index+jabzyPostVideoItems.length)%jabzyPostVideoItems.length;
+ const item=jabzyPostVideoItems[jabzyPostVideoIndex],video=jabzyPostVideoOverlay.querySelector("video");
+ video.pause();jabzyPostVideoRetryPosition=0;jabzyPostVideoOverlay.querySelector(".jpv-progress i").style.width="0%";
+ jabzyPostVideoOverlay.querySelector(".jpv-user").textContent=item.username;jabzyPostVideoOverlay.querySelector(".jpv-caption").textContent=item.caption;
+ jabzyPostVideoShowDisconnect(false);jabzyPostVideoShowLoading(true);video.removeAttribute("src");video.load();video.src=item.src;video.load();
+ if(!navigator.onLine){jabzyPostVideoHandleOffline();return;}
+ video.play().catch(()=>{if(!navigator.onLine)jabzyPostVideoShowDisconnect(true);else if(video.error)jabzyPostVideoShowDisconnect(true,"Video load nahi ho payi. Retry karke dekhein.");});
+}
+function jabzyPostVideoMove(direction){if(jabzyPostVideoItems.length>1)jabzyPostVideoLoad(jabzyPostVideoIndex+direction);}
+function retryJabzyPostVideo(){
+ const video=jabzyPostVideoOverlay?.querySelector("video");if(!video)return;
+ if(!navigator.onLine){jabzyPostVideoShowDisconnect(true);return;}
+ const item=jabzyPostVideoItems[jabzyPostVideoIndex];if(!item)return;
+ const resumeAt=jabzyPostVideoRetryPosition||video.currentTime||0;
+ jabzyPostVideoShowDisconnect(false);jabzyPostVideoShowLoading(true);video.pause();video.src=item.src;video.load();
+ video.addEventListener("loadedmetadata",()=>{try{if(resumeAt>0&&Number.isFinite(video.duration))video.currentTime=Math.min(resumeAt,Math.max(0,video.duration-.25));}catch(error){}video.play().catch(()=>{if(!navigator.onLine)jabzyPostVideoShowDisconnect(true);});},{once:true});
+}
+function openJabzyPostVideoFeed(postId){
+ const cards=[...document.querySelectorAll("#homeFeed .jabzy-post-card")];
+ jabzyPostVideoItems=cards.map(card=>{const media=card.querySelector('video[data-jabzy-post-video="1"]');if(!media)return null;const src=media.currentSrc||media.src;if(!src)return null;const header=card.querySelector(":scope > div:first-child");const username=header?.querySelector("div:nth-child(2) div")?.textContent?.trim()||"JABZY Creator";const caption=card.querySelector(".jabzy-post-caption")?.textContent?.trim()||"";return{id:card.dataset.postId,card,src,username,caption};}).filter(Boolean);
+ const start=jabzyPostVideoItems.findIndex(item=>String(item.id)===String(postId));
+ if(start<0){appStatus("Video abhi available nahi hai. Feed refresh karke try karein.");return;}
+ const root=jabzyPostVideoEnsureOverlay();root.style.display="flex";document.body.style.overflow="hidden";
+ const nav=document.querySelector(".bottom-nav");if(nav)nav.style.display="none";jabzyPostVideoLoad(start);
+}
+function closeJabzyPostVideoFeed(){
+ if(!jabzyPostVideoOverlay)return;const video=jabzyPostVideoOverlay.querySelector("video");if(video){video.pause();video.removeAttribute("src");video.load();}
+ jabzyPostVideoOverlay.style.display="none";document.body.style.overflow="";
+ const nav=document.querySelector(".bottom-nav");if(nav&&document.getElementById("homeScreen")&&getComputedStyle(document.getElementById("homeScreen")).display!=="none")nav.style.display="flex";
+ updateHomeFeedVideoPlayback();
+}
+
 async function loadHomePosts(targetPostId=null){
   // Keep a just-opened shared post mounted while its initial scroll settles.
   // Realtime post/comment events during this short focus window must not
@@ -6502,7 +6572,7 @@ async function loadHomePosts(targetPostId=null){
       const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const media=document.createElement(post.media_type==="video"?"video":"img");media.src=mediaUrl;
       if(post.media_type==="video"){media.preload="none";media.playsInline=true;}else{media.loading="lazy";media.decoding="async";}
       media.style.cssText="display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:14px;background:#100b1c;margin:8px 0 12px;";
-      if(post.media_type==="video"){media.controls=true;media.playsInline=true;}
+      if(post.media_type==="video"){media.controls=false;media.playsInline=true;media.dataset.jabzyPostVideo="1";media.setAttribute("aria-label","Open video in JABZY Video Feed");media.style.cursor="pointer";media.addEventListener("click",()=>openJabzyPostVideoFeed(post.id));}
       else media.alt="JABZY post image";
       card.appendChild(media);
     }
