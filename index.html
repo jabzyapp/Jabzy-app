@@ -3146,11 +3146,12 @@ body:not(.light-theme) #homeFeed .jabzy-skeleton-post{--jabzy-skeleton-fill:#292
       </div>
     </div>
   </section>
+  <div class="jabzy-professional-dashboard-entry"><button type="button" id="jabzyCreatorApplyButton" onclick="openJabzyCreatorApplication()" aria-label="Professional Dashboard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/><path d="M15 9h4v4"/></svg><span>Professional Dashboard</span><svg class="jabzy-dashboard-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
   <div class="jabzy-profile-actions">
     <button type="button" onclick="openEditProfile()" aria-label="Edit Profile">✏️ Edit</button>
     <button id="adminButton" type="button" style="display:none" onclick="openAdminDashboard()" aria-label="Admin Dashboard">🛡️ Admin</button>
     <button type="button" onclick="shareMyProfile()" aria-label="Share Profile">↗ Share</button>
-    <button type="button" id="jabzyCreatorApplyButton" onclick="openJabzyCreatorApplication()" aria-label="Creator dashboard"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1 2.5 2 1-2 1-1 2.5-1-2.5-2-1 2-1 1-2.5Z"/></svg><span>Creator</span></button>
+
   </div>
   <div class="jabzy-profile-tabs" role="tablist" aria-label="Profile media">
     <button type="button" class="active" role="tab" aria-selected="true" aria-label="Posts" title="Posts" onclick="switchMyProfileTab('posts')"><span aria-hidden="true">▦</span></button>
@@ -19671,6 +19672,27 @@ body.light-theme #matchesScreen #chatList #friendsChatSection .jabzy-friend-dele
 }
 
 </style>
+
+<style id="jabzy-professional-dashboard-entry-v1">
+/* Single Professional Dashboard entry above profile actions; existing actions and handlers stay unchanged. */
+#profileView .jabzy-professional-dashboard-entry{margin:0 12px 9px!important;padding:0!important;}
+#profileView .jabzy-professional-dashboard-entry #jabzyCreatorApplyButton{
+ width:100%!important;min-height:44px!important;margin:0!important;padding:10px 13px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ border:1px solid #dedede!important;border-radius:11px!important;
+ background:#fff!important;color:#171717!important;
+ box-shadow:0 1px 3px rgba(0,0,0,.04)!important;
+ font-size:13px!important;font-weight:700!important;letter-spacing:.05px!important;line-height:1.2!important;
+}
+#profileView .jabzy-professional-dashboard-entry #jabzyCreatorApplyButton svg{flex:0 0 auto!important;stroke:currentColor!important;}
+#profileView .jabzy-professional-dashboard-entry #jabzyCreatorApplyButton .jabzy-dashboard-chevron{margin-left:auto!important;}
+body:not(.light-theme) #profileView .jabzy-professional-dashboard-entry #jabzyCreatorApplyButton{
+ background:#0B0A10!important;color:#fff!important;border-color:rgba(255,255,255,.16)!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.18)!important;
+}
+@media(max-width:360px){#profileView .jabzy-professional-dashboard-entry #jabzyCreatorApplyButton{min-height:42px!important;font-size:12px!important;}}
+</style>
+
 </body>
   </html>
   
