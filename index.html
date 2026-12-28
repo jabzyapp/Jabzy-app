@@ -6395,6 +6395,7 @@ async function loadHomePosts(targetPostId=null){
   }else{
     const interestsReady=await ensureJabzyInterests();
     if(loadToken!==jabzyHomePostsLoadToken||!interestsReady)return;
+    sharedPost=window.jabzySharedPostData||null;
   }
   renderJabzyVideoCategories();
   let posts=[];
@@ -6405,7 +6406,7 @@ async function loadHomePosts(targetPostId=null){
     if(error){console.error("Home posts loading:",error.message);appStatus("Posts load nahi ho payi. Purani Feed screen par bani rahegi.");return;}
     posts=data||[];
   }
-  const uniquePosts=targetPostId?[sharedPost]:[...new Map([...(posts||[])].map(post=>[String(post.id),post])).values()];
+  const uniquePosts=targetPostId?[sharedPost]:[...new Map([...(posts||[]),...(sharedPost?[sharedPost]:[])].map(post=>[String(post.id),post])).values()];
   const [followResult,postLikesResult,postCommentsResult]=await Promise.all([
     db.from("follows").select("following_id").eq("follower_id",me.id),
     uniquePosts.length?db.from("post_likes").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]},
@@ -6836,6 +6837,18 @@ async function loadHomePosts(targetPostId=null){
         box.querySelectorAll(".jabzy-post-card[data-post-id]").forEach(card=>window.jabzyPostViewObserver.observe(card));
       }
     }catch(viewTrackError){console.warn("Post view observer unavailable:",viewTrackError);}
+    if(targetPostId){
+      // First paint the shared post, then restore the regular feed in background.
+      window.jabzySharedPostData=sharedPost;
+      setTimeout(()=>{
+        if(window.jabzySharedPostData&&String(window.jabzySharedPostData.id)===String(targetPostId)){
+          window.jabzySharedPostFocus=null;
+          loadHomePosts();
+        }
+      },0);
+    }else if(window.jabzySharedPostData){
+      window.jabzySharedPostData=null;
+    }
   }
 }
 async function openSavedPosts(){
