@@ -6369,33 +6369,42 @@ async function loadHomePosts(targetPostId=null){
   const box=document.getElementById("homeFeed");if(!box||!me)return;
   // Build the next feed off-screen; keep the current posts visible during network work.
   const renderBox=document.createElement("div");
-  const [interestsReady,friendsResult]=await Promise.all([
-    ensureJabzyInterests(),
-    db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id)
-  ]);
-  if(loadToken!==jabzyHomePostsLoadToken||!interestsReady)return;
-  renderJabzyVideoCategories();
-  const {data:acceptedFriends,error:friendsError}=friendsResult;
+  // Shared links use a focused fast path: fetch only the requested post first.
+  // Do not wait for interests or the normal 30-post Home feed before showing it.
+  const friendsPromise=db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or("sender_id.eq."+me.id+",receiver_id.eq."+me.id);
+  const targetPromise=targetPostId
+    ? db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").eq("id",targetPostId).maybeSingle()
+    : Promise.resolve({data:null,error:null});
+  const [friendsResult,targetResult]=await Promise.all([friendsPromise,targetPromise]);
   if(loadToken!==jabzyHomePostsLoadToken)return;
+  const {data:acceptedFriends,error:friendsError}=friendsResult;
   if(friendsError){console.error("Friends audience lookup:",friendsError.message);return;}
   const friendIds=[...new Set((acceptedFriends||[]).map(row=>row.sender_id===me.id?row.receiver_id:row.sender_id))];
-  let postsQuery=db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").or("audience.eq.public,user_id.eq."+me.id+(friendIds.length?",and(audience.eq.friends,user_id.in.("+friendIds.join(",")+"))":""));
-  const {data:posts,error}=await postsQuery.order("created_at",{ascending:false}).limit(30);
-  if(loadToken!==jabzyHomePostsLoadToken)return;
-  if(error){console.error("Home posts loading:",error.message);appStatus("Posts load nahi ho payi. Purani Feed screen par bani rahegi.");return;}
   let sharedPost=null;
   if(targetPostId){
-    const {data:target,error:targetError}=await db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").eq("id",targetPostId).maybeSingle();
-    if(loadToken!==jabzyHomePostsLoadToken)return;
-    if(targetError)console.warn("Shared post lookup:",targetError.message);
+    if(targetResult.error)console.warn("Shared post lookup:",targetResult.error.message);
+    const target=targetResult.data;
     const canViewTarget=target&&(
       (target.audience||"public")==="public"||
       String(target.user_id)===String(me.id)||
       ((target.audience||"public")==="friends"&&friendIds.includes(target.user_id))
     );
     sharedPost=canViewTarget?target:null;
+    if(!sharedPost){appStatus("Ye post abhi aapke liye available nahi hai.");return;}
+  }else{
+    const interestsReady=await ensureJabzyInterests();
+    if(loadToken!==jabzyHomePostsLoadToken||!interestsReady)return;
   }
-  const uniquePosts=[...new Map([...(posts||[]),...(sharedPost?[sharedPost]:[])].map(post=>[String(post.id),post])).values()];
+  renderJabzyVideoCategories();
+  let posts=[];
+  if(!targetPostId){
+    const postsQuery=db.from("posts").select("id,user_id,content,media_url,media_type,text_style,created_at,topic,audience,tagged_user_ids,location").or("audience.eq.public,user_id.eq."+me.id+(friendIds.length?",and(audience.eq.friends,user_id.in.("+friendIds.join(",")+"))":""));
+    const {data,error}=await postsQuery.order("created_at",{ascending:false}).limit(30);
+    if(loadToken!==jabzyHomePostsLoadToken)return;
+    if(error){console.error("Home posts loading:",error.message);appStatus("Posts load nahi ho payi. Purani Feed screen par bani rahegi.");return;}
+    posts=data||[];
+  }
+  const uniquePosts=targetPostId?[sharedPost]:[...new Map([...(posts||[])].map(post=>[String(post.id),post])).values()];
   const [followResult,postLikesResult,postCommentsResult]=await Promise.all([
     db.from("follows").select("following_id").eq("follower_id",me.id),
     uniquePosts.length?db.from("post_likes").select("post_id").in("post_id",uniquePosts.map(post=>post.id)):{data:[]},
