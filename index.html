@@ -6383,14 +6383,15 @@ async function loadHomePosts(targetPostId=null){
   let sharedPost=null;
   if(targetPostId){
     if(targetResult.error)console.warn("Shared post lookup:",targetResult.error.message);
-    const target=targetResult.data;
-    const canViewTarget=target&&(
-      (target.audience||"public")==="public"||
-      String(target.user_id)===String(me.id)||
-      ((target.audience||"public")==="friends"&&friendIds.includes(target.user_id))
-    );
-    sharedPost=canViewTarget?target:null;
-    if(!sharedPost){appStatus("Ye post abhi aapke liye available nahi hai.");return;}
+    // The posts query is already protected by Supabase RLS. Trust a row
+    // returned for this signed-in user instead of duplicating audience rules
+    // here (which can reject valid shared posts when IDs/types differ).
+    sharedPost=targetResult.data||null;
+    if(!sharedPost){
+      if(targetResult.error)console.warn("Shared post lookup failed:",targetResult.error.message);
+      appStatus("Post load nahi ho payi. Link dobara open karke dekhein.");
+      return;
+    }
   }else{
     const interestsReady=await ensureJabzyInterests();
     if(loadToken!==jabzyHomePostsLoadToken||!interestsReady)return;
