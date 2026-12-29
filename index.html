@@ -7975,8 +7975,12 @@ async function openJabzyCreatorDashboard(creator){
   const wrapCard=(node)=>{node.classList.add("jcd-card");return node};
   const summary= document.createElement("div");summary.className="jcd-card";summary.append(heading("Views Overview"),rangeWrap,grid);
   overview.append(summary,wrapCard(growthChart),heading("Performance"),wrapCard(profileVisitCard),heading("Top Content"),wrapCard(reportsGrid),info);
-  content.append(heading("Content Performance"),wrapCard(postSummary),heading("Analytics & Insights"),wrapCard(reportsGrid.cloneNode(true)),exportReportButton);
-  audience.append(heading("Audience Overview"),wrapCard(profileVisitCard.cloneNode(true)));
+  const contentReports=document.createElement("div");contentReports.className="jcd-metric-grid";
+  [["Top 10 Content","Most-viewed posts and reels","top"],["Fastest Growing","Time to reach 10 unique viewers","fast"],["Content Analytics","Posts, reels and stories","content"],["Story Performance","Views by individual story","stories"],["Engagement","Likes and comments breakdown","engagement"],["Compare Performance","Compare the last two weeks","compare"]].forEach(([label,sub,key])=>contentReports.append(reportTile(label,sub,key)));
+  content.append(heading("Content Performance"),wrapCard(postSummary),heading("Analytics & Insights"),contentReports,exportReportButton);
+  const audienceSummary=document.createElement("div");audienceSummary.className="jcd-metric-grid";
+  [["Followers gained",followers.count??0],["Following",following.count??0]].forEach(([label,value])=>{const card=document.createElement("div");card.className="jcd-card";card.style.margin="0";const l=document.createElement("small");l.className="jcd-muted";l.textContent=label;const v=document.createElement("b");v.textContent=String(value);v.style.cssText="display:block;margin-top:5px;font-size:21px";card.append(l,v);audienceSummary.append(card);});
+  audience.append(heading("Audience Overview"),audienceSummary);
   const audienceInfo=document.createElement("div");audienceInfo.className="jcd-placeholder";audienceInfo.textContent="Follower totals and available audience reports are shown in the Audience report. Age, gender, location and active-time insights will appear only when JABZY has reliable audience data for them.";
   audience.append(wrapCard(audienceInfo));
   const audienceReportButton=reportTile("Audience Insights","Follower growth and available audience data","audience");audience.append(audienceReportButton);
