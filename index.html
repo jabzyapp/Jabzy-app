@@ -7753,11 +7753,14 @@ async function openJabzyCreatorDashboard(creator){
       }
       else if(kind==="content")arr=arr.sort((a,b)=>b.count-a.count).slice(0,20);
       else{
-        const byDay=new Map();arr.forEach(x=>{if(x.last){const k=x.last.toLocaleDateString("en-IN");byDay.set(k,(byDay.get(k)||0)+x.count);}});
         const daily=new Map();
-        const addDay=(date)=>{const k=new Date(date).toLocaleDateString("en-IN");daily.set(k,(daily.get(k)||0)+1);};
+        const addDay=(date)=>{if(!date)return;const d=new Date(date);if(Number.isNaN(d.getTime()))return;const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");daily.set(key,(daily.get(key)||0)+1);};
         (pv.data||[]).forEach(x=>addDay(x.viewed_at));(rv.data||[]).forEach(x=>addDay(x.first_viewed_at));(sv.data||[]).forEach(x=>addDay(x.viewed_at));
-        return [...daily.entries()].sort((a,b)=>{const parse=x=>{const p=x.split("/");return new Date(Number(p[2]),Number(p[1])-1,Number(p[0])).getTime();};return parse(a[0])-parse(b[0]);}).slice(-14).map(([label,value])=>({label,sub:"Recorded content-view events",value}));
+        const days=creatorRangeDays>0?Math.min(creatorRangeDays,90):30;
+        const end=new Date();end.setHours(0,0,0,0);
+        const result=[];
+        for(let i=days-1;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");result.push({label:key,sub:"Recorded content-view events",value:daily.get(key)||0});}
+        return result;
       }
       return arr.map((x,i)=>({label:(kind==="top"||kind==="fast"?"#"+(i+1)+" ":"")+x.label,sub:x.type+" · "+(x.first?x.first.toLocaleDateString("en-IN"):""),value:x.count}));
     }
@@ -7819,7 +7822,7 @@ async function openJabzyCreatorDashboard(creator){
     exportReportButton.disabled=false;exportReportButton.textContent="Export Report (CSV)";
   };
   const reportsGrid=document.createElement("div");reportsGrid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
-  reportsGrid.append(reportTile("Views Growth","Daily recorded views","growth"),reportTile("Top 10 Content","Most-viewed posts and reels","top"),reportTile("Fastest Growing","Time to reach 10 unique viewers","fast"),reportTile("Audience","Followers and available audience data","audience"),reportTile("Engagement","Likes and comments breakdown","engagement"),reportTile("Content Analytics","Posts, reels and stories","content"),reportTile("Story Performance","Views by individual story","stories"),reportTile("Compare Performance","Last 7 days vs previous 7 days","compare"));
+  reportsGrid.append(reportTile("Views Growth","Daily recorded views","growth"),reportTile("Top 10 Content","Most-viewed posts and reels","top"),reportTile("Fastest Growing","Time to reach 10 unique viewers","fast"),reportTile("Audience","Followers and available audience data","audience"),reportTile("Engagement","Likes and comments breakdown","engagement"),reportTile("Content Analytics","Posts, reels and stories","content"),reportTile("Story Performance","Views by individual story","stories"),reportTile("Compare Performance","Last 7 days vs previous 7 days","compare"));reportsGrid.lastElementChild.previousElementSibling.style.gridColumn="1 / -1";
   const liveMetricEls={};
   const stat=(label,value,glyph,description)=>{ 
     const card=document.createElement("button");card.type="button";card.style.cssText="box-sizing:border-box;min-width:0;min-height:86px;padding:10px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";text-align:left;color:inherit;cursor:pointer;";
@@ -7856,14 +7859,14 @@ async function openJabzyCreatorDashboard(creator){
   normal.style.cssText="display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:12px 14px;border:1px solid "+(isLight?"#e9d5ff":"#49345f")+";border-radius:16px;background:"+(isLight?"#fff":"#211f27")+";color:"+(isLight?"#6d28d9":"#d8b4fe")+";text-align:left;box-shadow:0 2px 8px rgba(124,58,237,.05);";
   const toolRowStyle="display:flex;align-items:center;gap:11px;width:100%;min-height:54px;margin:0;padding:11px 0;border:0;border-radius:0;background:transparent;color:"+(isLight?"#3f3154":"#eee7f8")+";text-align:left;font-size:13px;font-weight:700;";
   const myContent=document.createElement("button");myContent.type="button";myContent.style.cssText=toolRowStyle;
-  myContent.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg><div style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;color:inherit;"><b style="display:block;font-size:13px;line-height:1.25;font-weight:750;color:inherit;">My Content</b><small style="display:block;font-size:11px;line-height:1.25;font-weight:500;color:inherit;opacity:.72;">Apne Posts aur Reels dekhein</small></div><span aria-hidden="true" style="font-size:20px;line-height:1;opacity:.55;">›</span>';
+  myContent.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg><div style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;color:inherit;"><b style="display:block;font-size:13px;line-height:1.25;font-weight:750;color:inherit;">My Content</b><small style="display:block;font-size:11px;line-height:1.25;font-weight:500;color:inherit;opacity:.72;">View your posts and reels</small></div><span aria-hidden="true" style="font-size:20px;line-height:1;opacity:.55;">›</span>';
   myContent.onclick=()=>{document.getElementById("jabzyCommunityGroupModal")?.remove();showTab("profile");setTimeout(()=>document.getElementById("myProfilePosts")?.scrollIntoView({behavior:"smooth",block:"start"}),120);};
   const insights=document.createElement("button");insights.type="button";insights.style.cssText=toolRowStyle;
   insights.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m18 9-5 5-4-4-4 4"/></svg><div style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;color:inherit;"><b style="display:block;font-size:13px;line-height:1.25;font-weight:750;color:inherit;">Analytics &amp; Insights</b><small style="display:block;font-size:11px;line-height:1.25;font-weight:500;color:inherit;opacity:.72;">Creator performance ka overview</small></div><span class="jct-insights-arrow" aria-hidden="true" style="font-size:16px;">⌄</span>';
   const insightsPanel=document.createElement("div");insightsPanel.style.cssText="display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:14px;background:"+(isLight?"#f8f6fc":"#1b1922")+";";
   const insightValues={followers:"—",views:"—",engagement:"—",posts:"—"};
   const insightCards=[];const liveInsightEls={};
-  [["Followers Gained","followers"],["Unique Content Views","views"],["Engagement","engagement"],["Posts + Reels","posts"]].forEach(([label,key])=>{const card=document.createElement("div");card.style.cssText="padding:10px;border-radius:11px;background:"+(isLight?"#fff":"#25212d")+";";const name=document.createElement("div");name.textContent=label;name.style.cssText="font-size:11px;color:"+(isLight?"#71717a":"#aaa3b5")+";";const value=document.createElement("b");value.textContent="—";value.style.cssText="display:block;margin-top:5px;font-size:20px;font-weight:850;color:"+(isLight?"#18181b":"#fff")+";font-variant-numeric:tabular-nums;";card.append(name,value);insightsPanel.append(card);insightCards.push({key,value});liveInsightEls[key]=value;});
+  [["Followers Gained","followers"],["Content Views","views"],["Engagement","engagement"],["Posts + Reels","posts"]].forEach(([label,key])=>{const card=document.createElement("div");card.style.cssText="padding:10px;border-radius:11px;background:"+(isLight?"#fff":"#25212d")+";";const name=document.createElement("div");name.textContent=label;name.style.cssText="font-size:11px;color:"+(isLight?"#71717a":"#aaa3b5")+";";const value=document.createElement("b");value.textContent="—";value.style.cssText="display:block;margin-top:5px;font-size:20px;font-weight:850;color:"+(isLight?"#18181b":"#fff")+";font-variant-numeric:tabular-nums;";card.append(name,value);insightsPanel.append(card);insightCards.push({key,value});liveInsightEls[key]=value;});
   insights.onclick=()=>{const open=insightsPanel.style.display!=="grid";insightsPanel.style.display=open?"grid":"none";const arrow=insights.querySelector(".jct-insights-arrow");if(arrow)arrow.textContent=open?"⌃":"⌄";};
   const toolDivider=document.createElement("div");toolDivider.style.cssText="height:1px;background:"+(isLight?"#eeeaf3":"#393342")+";";
   const toolDivider2=toolDivider.cloneNode();
@@ -7883,7 +7886,7 @@ async function openJabzyCreatorDashboard(creator){
   info.style.cssText="box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 14px;min-height:82px;overflow:visible;border:1px solid "+(isLight?"#e5dcff":"#49345f")+";border-radius:14px;background:"+(isLight?"#f3efff":"#292135")+";color:"+(isLight?"#65547e":"#c4b5d8")+";font-size:12px;line-height:1.5;";
   const infoContent=document.createElement("div");infoContent.style.cssText="display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;";
   const infoTitle=document.createElement("b");infoTitle.textContent="Creator Updates";infoTitle.style.cssText="font-size:12px;color:"+(isLight?"#55318c":"#e9d5ff")+";";
-  const infoText=document.createElement("span");infoText.textContent="Content views are counted per item. The same person may count once on each different post, reel or story, so this is not a count of distinct people across your entire profile. Profile visit tracking is not enabled yet.";
+  const infoText=document.createElement("span");infoText.textContent="Views are counted separately for each post, reel and story. The same person can generate a view on multiple items; this total is not the number of unique visitors to your profile. Profile visit tracking is not enabled yet.";
   infoContent.append(infoTitle,infoText);info.append(infoContent);
   const growthChart=document.createElement("section");growthChart.style.cssText="padding:13px;border:1px solid "+(isLight?"#e9e4f0":"#393342")+";border-radius:15px;background:"+(isLight?"#fff":"#211f27")+";";
   const growthHead=document.createElement("div");growthHead.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;";
@@ -7892,7 +7895,7 @@ async function openJabzyCreatorDashboard(creator){
   const growthBars=document.createElement("div");growthBars.style.cssText="display:flex;align-items:flex-end;gap:6px;height:104px;padding:5px 1px 0;border-bottom:1px solid "+(isLight?"#eeeaf3":"#393342")+";";
   const growthLabels=document.createElement("div");growthLabels.style.cssText="display:flex;justify-content:space-between;gap:4px;margin-top:7px;font-size:9px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";
   growthChart.append(growthHead,growthBars,growthLabels);
-  const renderCreatorGrowthChart=(rows)=>{growthBars.replaceChildren();growthLabels.replaceChildren();const values=(rows||[]).slice(-14);if(!values.length){const empty=document.createElement("div");empty.textContent="No view activity recorded for this period yet.";empty.style.cssText="width:100%;align-self:center;text-align:center;font-size:11px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";growthBars.append(empty);return;}const max=Math.max(1,...values.map(x=>Number(x.value)||0));values.forEach((x,i)=>{const col=document.createElement("div");col.title=x.label+": "+x.value+" views";col.style.cssText="display:flex;flex:1;min-width:0;height:100%;align-items:flex-end;";const bar=document.createElement("div");bar.style.cssText="width:100%;height:"+Math.max(4,((Number(x.value)||0)/max)*94)+"px;min-height:4px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#a78bfa,#7c3aed);";col.append(bar);growthBars.append(col);if(i===0||i===values.length-1||i===Math.floor(values.length/2)){const label=document.createElement("span");label.textContent=x.label;label.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";growthLabels.append(label);}});};
+  const renderCreatorGrowthChart=(rows)=>{growthBars.replaceChildren();growthLabels.replaceChildren();const values=Array.isArray(rows)?rows:[];if(!values.length){const empty=document.createElement("div");empty.textContent="No view activity recorded for this period yet.";empty.style.cssText="width:100%;align-self:center;text-align:center;font-size:11px;color:"+(isLight?"#8b7b9e":"#aaa3b5")+";";growthBars.append(empty);return;}const max=Math.max(1,...values.map(x=>Number(x.value)||0));values.forEach((x,i)=>{const col=document.createElement("div");col.title=x.label+": "+x.value+" views";col.style.cssText="display:flex;flex:1 1 0;min-width:0;height:100%;align-items:flex-end;position:relative;";const bar=document.createElement("div");const count=Number(x.value)||0;bar.style.cssText="display:block;width:100%;height:"+Math.max(3,(count/max)*92)+"px;min-height:3px;max-height:92px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#a78bfa,#7c3aed);";col.append(bar);growthBars.append(col);if(i===0||i===values.length-1||i===Math.floor((values.length-1)/4)||i===Math.floor((values.length-1)/2)||i===Math.floor((values.length-1)*3/4)){const label=document.createElement("span");const d=new Date(x.label+"T00:00:00");label.textContent=Number.isNaN(d.getTime())?x.label:d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"});label.style.cssText="flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";growthLabels.append(label);}});};
   const postSummary=document.createElement("div");
   postSummary.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid "+(isLight?"#f4f4f5":"rgba(255,255,255,.10)")+";border-radius:14px;background:"+(isLight?"#fff":"#211f27")+";";
   const postSummaryLabel=document.createElement("span");postSummaryLabel.textContent="▦  Posts + Reels";postSummaryLabel.style.cssText="font-size:12px;font-weight:700;color:"+(isLight?"#52525b":"#a1a1aa")+";";
@@ -7956,8 +7959,8 @@ async function openJabzyCreatorDashboard(creator){
   const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments,postViews,storyViews]=await Promise.all([
     ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),"created_at"),
     ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),"created_at"),
-    ranged(db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),"created_at"),
-    ranged(db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),"created_at"),
+    db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),
+    db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),
     ranged(db.from("post_likes").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"created_at"),
     ranged(db.from("post_comments").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"created_at"),
     ranged(db.from("reel_views").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),"first_viewed_at"),
@@ -7969,7 +7972,7 @@ async function openJabzyCreatorDashboard(creator){
   const totalViews=(postViews.count??0)+(reelViews.count??0)+(storyViews.count??0);
   const engagement=(postLikes.count??0)+(postComments.count??0)+(reelLikes.count??0)+(reelComments.count??0);
   insightCards.forEach(({key,value})=>{value.textContent=String(({followers:followers.count??0,views:totalViews,engagement,posts:(posts.count??0)+(reels.count??0)})[key]);});
-  stat("Total Unique Content Views",totalViews,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>');
+  stat("Total Content Views",totalViews,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>');
   stat("Followers",followers.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>');
   stat("Following",following.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></svg>');
   stat("Reel Views",reelViews.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg>');
@@ -7981,8 +7984,8 @@ async function openJabzyCreatorDashboard(creator){
     const [f1,f2,p1,r1,pl,pc,rv,rl,rc,pv,sv]=await Promise.all([
       ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),"created_at"),
       ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),"created_at"),
-      ranged(db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),"created_at"),
-      ranged(db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),"created_at"),
+      db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),
+      db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),
       ranged(db.from("post_likes").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"created_at"),
       ranged(db.from("post_comments").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"created_at"),
       ranged(db.from("reel_views").select("id,reels!inner(user_id)",{count:"exact",head:true}).eq("reels.user_id",me.id),"first_viewed_at"),
@@ -7996,7 +7999,7 @@ async function openJabzyCreatorDashboard(creator){
     const total=counts.postViews+counts.reelViews+counts.storyViews;
     const engagement=counts.postLikes+counts.postComments+counts.reelLikes+counts.reelComments;
     const set=(key,value)=>{if(liveMetricEls[key])liveMetricEls[key].textContent=String(value);};
-    set("Total Unique Content Views",total);set("Followers",counts.followers);set("Following",counts.following);set("Reel Views",counts.reelViews);set("Post Views",counts.postViews);set("Story Views",counts.storyViews);set("Engagement",engagement);
+    set("Total Content Views",total);set("Followers",counts.followers);set("Following",counts.following);set("Reel Views",counts.reelViews);set("Post Views",counts.postViews);set("Story Views",counts.storyViews);set("Engagement",engagement);
     if(liveInsightEls.followers)liveInsightEls.followers.textContent=String(counts.followers);
     if(liveInsightEls.views)liveInsightEls.views.textContent=String(total);
     if(liveInsightEls.engagement)liveInsightEls.engagement.textContent=String(engagement);
