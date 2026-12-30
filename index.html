@@ -7623,7 +7623,7 @@ async function openJabzyCreatorApplication(){
   }
   window.jabzyCreatorOpening=false;
   if(error){document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Creator status load nahi hua: "+error.message);return;}
-  if(creator?.status&&String(creator.status).toLowerCase()==="active"){try{await openJabzyCreatorDashboard(creator);}catch(dashboardError){const failure=document.createElement("div");failure.style.cssText="padding:16px;border:1px solid #ef4444;border-radius:14px;background:var(--jabzy-panel,#21152f);color:var(--jabzy-text,#fff);font-size:13px;line-height:1.5;";failure.textContent="Creator Dashboard open nahi hua: "+(dashboardError?.message||"Unknown error");showCommunityGroupModal("Creator Dashboard",failure);}return;}
+  if(creator){try{await openJabzyCreatorDashboard(creator);}catch(dashboardError){const failure=document.createElement("div");failure.style.cssText="padding:16px;border:1px solid #ef4444;border-radius:14px;background:var(--jabzy-panel,#21152f);color:var(--jabzy-text,#fff);font-size:13px;line-height:1.5;";failure.textContent="Creator Dashboard open nahi hua: "+(dashboardError?.message||"Unknown error");showCommunityGroupModal("Creator Dashboard",failure);}return;}
   const form=document.createElement("div");
   form.style.cssText="display:flex;flex-direction:column;gap:10px;color:var(--jabzy-text,#fff);";
   const category=document.createElement("select");
