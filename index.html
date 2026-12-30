@@ -7602,8 +7602,27 @@ await loadPeople();
 
 async function openJabzyCreatorApplication(){
   if(!me?.id){appStatus("Please sign in first.");return;}
-  const {data:creator,error}=await db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle();
-  if(error){appStatus("Creator status load nahi hua: "+error.message);return;}
+  if(window.jabzyCreatorOpening)return;
+  window.jabzyCreatorOpening=true;
+  const loading=document.createElement("div");
+  loading.style.cssText="display:flex;align-items:center;gap:12px;padding:18px 4px;color:var(--jabzy-text,#fff);font-size:13px;";
+  loading.innerHTML='<span aria-hidden="true" style="width:19px;height:19px;border:2px solid rgba(160,120,210,.25);border-top-color:#8b5cf6;border-radius:50%;animation:jcdEntrySpin .8s linear infinite"></span><span>Loading your Creator Dashboard…</span>';
+  showCommunityGroupModal("Creator Dashboard",loading);
+  let creator=null,error=null;
+  try{
+    const result=await Promise.race([
+      db.from("creators").select("status,creator_category,about").eq("user_id",me.id).maybeSingle(),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("Creator status request timed out. Check your connection and try again.")),15000))
+    ]);
+    creator=result.data;error=result.error;
+  }catch(fetchError){
+    document.getElementById("jabzyCommunityGroupModal")?.remove();
+    appStatus("Creator Dashboard load nahi hua: "+(fetchError?.message||"Network request failed"));
+    window.jabzyCreatorOpening=false;
+    return;
+  }
+  window.jabzyCreatorOpening=false;
+  if(error){document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Creator status load nahi hua: "+error.message);return;}
   if(creator?.status==="active"){await openJabzyCreatorDashboard(creator);return;}
   const form=document.createElement("div");
   form.style.cssText="display:flex;flex-direction:column;gap:10px;color:var(--jabzy-text,#fff);";
