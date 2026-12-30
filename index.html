@@ -7693,24 +7693,24 @@ async function openJabzyCreatorApplication(){
 
 
 window.openJabzyCreatorApplication=openJabzyCreatorApplication;
-document.addEventListener("click",function(event){
-  const trigger=event.target?.closest?.("#jabzyCreatorApplyButton");
-  if(!trigger)return;
-  if(trigger.dataset.jabzyHandled==="1")return;
-  trigger.dataset.jabzyHandled="1";
-  event.preventDefault();
-  event.stopPropagation();
-  Promise.resolve(window.openJabzyCreatorApplication()).catch(error=>{
-    console.error("JABZY Creator Dashboard click handler:",error);
-    const box=document.createElement("div");
-    box.style.cssText="position:fixed;z-index:2147483647;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65);";
-    const card=document.createElement("div");
-    card.style.cssText="max-width:420px;padding:18px;border-radius:14px;background:#21152f;color:#fff;overflow-wrap:anywhere;";
-    card.textContent="Creator Dashboard open nahi hua: "+(error?.message||"Unknown error");
-    box.append(card);document.body.append(box);
-    box.addEventListener("click",()=>box.remove());
-  }).finally(()=>{trigger.dataset.jabzyHandled="";});
-},true);
+const jabzyCreatorEntryButton=document.getElementById("jabzyCreatorApplyButton");
+if(jabzyCreatorEntryButton){
+  jabzyCreatorEntryButton.removeAttribute("onclick");
+  jabzyCreatorEntryButton.addEventListener("click",function(event){
+    event.preventDefault();
+    if(window.jabzyCreatorOpening)return;
+    Promise.resolve().then(()=>window.openJabzyCreatorApplication()).catch(error=>{
+      console.error("JABZY Creator Dashboard click handler:",error);
+      const box=document.createElement("div");
+      box.style.cssText="position:fixed;z-index:2147483647;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65);";
+      const card=document.createElement("div");
+      card.style.cssText="max-width:420px;padding:18px;border-radius:14px;background:#21152f;color:#fff;overflow-wrap:anywhere;";
+      card.textContent="Creator Dashboard open nahi hua: "+(error?.message||"Unknown error");
+      box.append(card);document.body.append(box);
+      box.addEventListener("click",()=>box.remove());
+    });
+  });
+}
 
 async function openJabzyCreatorDashboard(creator){
   if(!me?.id)return;
