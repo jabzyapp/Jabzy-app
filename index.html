@@ -7674,6 +7674,7 @@ async function openJabzyCreatorApplication(){
 
 async function openJabzyCreatorDashboard(creator){
   if(!me?.id)return;
+  try{
   const isLight=document.body.classList.contains("light-theme");
   const panel=document.createElement("div");
   panel.className="jabzy-creator-dashboard-panel";
@@ -8136,6 +8137,10 @@ async function openJabzyCreatorDashboard(creator){
     if(switchError){appStatus("Could not switch to Personal Account: "+switchError.message);return;}
     document.getElementById("jabzyCommunityGroupModal")?.remove();appStatus("Personal Account is now active.");await loadProfile();
   };
+  }catch(error){
+    console.error("JABZY Creator Dashboard open failed:",error);
+    appStatus("Creator Dashboard open nahi hua: "+(error?.message||"Unknown error"));
+  }
 }
 async function loadProfile(){
 const {data,error}=await db.from("profiles")
