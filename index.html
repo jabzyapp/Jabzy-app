@@ -7979,7 +7979,8 @@ async function openJabzyCreatorDashboard(creator){
   [["Top 10 Content","Most-viewed posts and reels","top"],["Fastest Growing","Time to reach 10 unique viewers","fast"],["Content Analytics","Posts, reels and stories","content"],["Story Performance","Views by individual story","stories"],["Engagement","Likes and comments breakdown","engagement"],["Compare Performance","Compare the last two weeks","compare"]].forEach(([label,sub,key])=>contentReports.append(reportTile(label,sub,key)));
   content.append(heading("Content Performance"),wrapCard(postSummary),heading("Analytics & Insights"),contentReports,exportReportButton);
   const audienceSummary=document.createElement("div");audienceSummary.className="jcd-metric-grid";
-  [["Followers gained",followers.count??0],["Following",following.count??0]].forEach(([label,value])=>{const card=document.createElement("div");card.className="jcd-card";card.style.margin="0";const l=document.createElement("small");l.className="jcd-muted";l.textContent=label;const v=document.createElement("b");v.textContent=String(value);v.style.cssText="display:block;margin-top:5px;font-size:21px";card.append(l,v);audienceSummary.append(card);});
+  const audienceCountValues={};
+  [["Followers gained","followers"],["Following","following"]].forEach(([label,key])=>{const card=document.createElement("div");card.className="jcd-card";card.style.margin="0";const l=document.createElement("small");l.className="jcd-muted";l.textContent=label;const v=document.createElement("b");v.textContent="—";v.style.cssText="display:block;margin-top:5px;font-size:21px";card.append(l,v);audienceSummary.append(card);audienceCountValues[key]=v;});
   audience.append(heading("Audience Overview"),audienceSummary);
   const audienceInfo=document.createElement("div");audienceInfo.className="jcd-placeholder";audienceInfo.textContent="Follower totals and available audience reports are shown in the Audience report. Age, gender, location and active-time insights will appear only when JABZY has reliable audience data for them.";
   audience.append(wrapCard(audienceInfo));
@@ -8048,6 +8049,8 @@ async function openJabzyCreatorDashboard(creator){
     ranged(db.from("post_views").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"viewed_at"),
     ranged(db.from("story_views").select("id,stories!inner(user_id)",{count:"exact",head:true}).eq("stories.user_id",me.id),"viewed_at")
   ]);
+  audienceCountValues.followers.textContent=String(followers.count??0);
+  audienceCountValues.following.textContent=String(following.count??0);
   identityMeta.textContent=(creator.creator_category||"Creator")+" · "+(followers.count??0).toLocaleString("en-IN")+" Followers";
   const totalViews=(postViews.count??0)+(reelViews.count??0)+(storyViews.count??0);
   const engagement=(postLikes.count??0)+(postComments.count??0)+(reelLikes.count??0)+(reelComments.count??0);
