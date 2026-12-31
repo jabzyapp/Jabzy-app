@@ -6883,27 +6883,29 @@ async function loadHomePosts(targetPostId=null){
     try{
       window.jabzyPostViewObserver?.disconnect();
       if(me?.id&&"IntersectionObserver" in window){
-        const seen=new Set();
+        const seen=new Set(),pending=new Set();
         window.jabzyPostViewObserver=new IntersectionObserver(entries=>{
           entries.forEach(entry=>{
             if(!entry.isIntersecting||entry.intersectionRatio<0.5)return;
-            const card=entry.target,postId=card.dataset.postId;
-            if(!postId||seen.has(String(postId))){window.jabzyPostViewObserver?.unobserve(card);return;}
-            seen.add(String(postId));
+            const card=entry.target,postId=card.dataset.postId,key=String(postId||"");
+            if(!postId||seen.has(key)){window.jabzyPostViewObserver?.unobserve(card);return;}
+            if(pending.has(key))return;
+            pending.add(key);
             const observer=window.jabzyPostViewObserver;
             const viewerId=me.id;
             setTimeout(async()=>{
-              if(!card.isConnected||!me?.id||me.id!==viewerId)return;
+              if(!card.isConnected||!me?.id||me.id!==viewerId){pending.delete(key);return;}
               const rect=card.getBoundingClientRect();
               const visibleHeight=Math.max(0,Math.min(rect.bottom,window.innerHeight)-Math.max(rect.top,0));
               const visibleRatio=rect.height>0?visibleHeight/rect.height:0;
-              if(visibleRatio<0.5)return;
-              const postOwner=visiblePosts.find(item=>String(item.id)===String(postId))?.user_id;
-              if(!postOwner||String(postOwner)===String(viewerId))return;
+              if(visibleRatio<0.5){pending.delete(key);observer?.observe(card);return;}
+              const postOwner=visiblePosts.find(item=>String(item.id)===key)?.user_id;
+              if(!postOwner||String(postOwner)===String(viewerId)){pending.delete(key);seen.add(key);observer?.unobserve(card);return;}
               const {error:viewError}=await db.from("post_views").insert({post_id:Number(postId),viewer_id:viewerId});
-              if(viewError&&viewError.code!=="23505")console.warn("Post view tracking:",viewError.message);
+              pending.delete(key);
+              if(!viewError||viewError.code==="23505"){seen.add(key);observer?.unobserve(card);}
+              else{console.warn("Post view tracking:",viewError.message);observer?.observe(card);}
             },2000);
-            observer?.unobserve(card);
           });
         },{threshold:[0.5]});
         box.querySelectorAll(".jabzy-post-card[data-post-id]").forEach(card=>window.jabzyPostViewObserver.observe(card));
@@ -7770,6 +7772,18 @@ async function openJabzyCreatorDashboard(creator){
     overlay.append(head,hint,list);document.body.append(overlay);
   };
 
+  const fetchAllCreatorViewRows=async(makeQuery)=>{
+    const all=[];
+    const pageSize=1000;
+    for(let offset=0;offset<1000000;offset+=pageSize){
+      const {data,error}=await makeQuery().range(offset,offset+pageSize-1);
+      if(error)return {data:all,error};
+      const page=data||[];
+      all.push(...page);
+      if(page.length<pageSize)return {data:all,error:null};
+    }
+    return {data:all,error:new Error("Creator analytics pagination safety limit reached.")};
+  };
   const loadCreatorReport=async(kind)=>{
     const since=creatorRangeStart;
     const filter=(q,col)=>since?q.gte(col,since):q;
@@ -7777,9 +7791,9 @@ async function openJabzyCreatorDashboard(creator){
     const safeText=(v)=>String(v||"").replace(/\\s+/g," ").trim().slice(0,90)||"Untitled content";
     if(kind==="top"||kind==="fast"||kind==="growth"||kind==="content"){
       const [pv,rv,sv]=await Promise.all([
-        filter(db.from("post_views").select("post_id,viewed_at,posts!inner(content,user_id)").eq("posts.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at"),
-        filter(db.from("reel_views").select("reel_id,first_viewed_at,reels!inner(caption,user_id)").eq("reels.user_id",me.id).order("first_viewed_at",{ascending:false}).limit(5000),"first_viewed_at"),
-        filter(db.from("story_views").select("story_id,viewed_at,stories!inner(caption,user_id)").eq("stories.user_id",me.id).order("viewed_at",{ascending:false}).limit(5000),"viewed_at")
+        fetchAllCreatorViewRows(()=>filter(db.from("post_views").select("post_id,viewed_at,posts!inner(content,user_id)").eq("posts.user_id",me.id).order("viewed_at",{ascending:false}),"viewed_at")),
+        fetchAllCreatorViewRows(()=>filter(db.from("reel_views").select("reel_id,first_viewed_at,reels!inner(caption,user_id)").eq("reels.user_id",me.id).order("first_viewed_at",{ascending:false}),"first_viewed_at")),
+        fetchAllCreatorViewRows(()=>filter(db.from("story_views").select("story_id,viewed_at,stories!inner(caption,user_id)").eq("stories.user_id",me.id).order("viewed_at",{ascending:false}),"viewed_at"))
       ]);
       if(pv.error||rv.error||sv.error){appStatus("Analytics data could not be loaded. Please try again.");return;}
       const map=new Map();
@@ -8304,9 +8318,17 @@ async function loadMyProfileReels(mode){
   if(error){console.warn("Profile Reels:",error.message);box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Videos load nahi ho paaye. Please try again.</div>';return;}
   if(!reels?.length){
     box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();box.innerHTML=mode==="videos"?'<div class="jabzy-profile-empty">🎬<br><strong>No videos yet</strong><br>Your uploaded Reels will appear here. Photos are not shown.</div>':'<div class="jabzy-profile-empty">♙<br><strong>No tagged Reels yet</strong><br>Reels you are tagged in will appear here.</div>';return;}
-  const {data:viewRows,error:viewError}=await db.from("reel_views").select("reel_id").in("reel_id",reels.map(reel=>reel.id));
-  if(viewError)console.warn("Profile Reel view counts:",viewError.message);
-  const counts={};(viewRows||[]).forEach(row=>counts[row.reel_id]=(counts[row.reel_id]||0)+1);
+  const counts={};
+  const profileReelIds=reels.map(reel=>reel.id);
+  for(let start=0;start<profileReelIds.length;start+=100){
+    const ids=profileReelIds.slice(start,start+100);
+    for(let offset=0;offset<1000000;offset+=1000){
+      const {data:viewRows,error:viewError}=await db.from("reel_views").select("reel_id").in("reel_id",ids).range(offset,offset+999);
+      if(viewError){console.warn("Profile Reel view counts:",viewError.message);break;}
+      (viewRows||[]).forEach(row=>counts[row.reel_id]=(counts[row.reel_id]||0)+1);
+      if(!viewRows||viewRows.length<1000)break;
+    }
+  }
   const resolvedMedia=[];
   for(let start=0;start<reels.length;start+=8){
     const batch=await Promise.all(reels.slice(start,start+8).map(async reel=>({reel,mediaUrl:await getJabzyPrivateMediaUrl("reels",reel.media_url),posterUrl:reel.thumbnail_url?await getJabzyPrivateMediaUrl("reels",reel.thumbnail_url):""})));
