@@ -8005,7 +8005,7 @@ async function openJabzyCreatorDashboard(creator){
     .jcd-overview-card>div:nth-child(2){min-height:54px!important;padding:10px 12px!important;border-radius:15px!important}
     .jcd-overview-card>section{border:0!important;background:transparent!important;padding:18px 2px 4px!important;border-radius:0!important}
     .jcd-overview-card>section>div:first-child{margin-bottom:14px!important}
-    .jcd-overview-card>section>div:first-child b{font-size:0!important}
+    .jcd-overview-card>section>div:first-child b{font-size:13px!important;font-weight:800!important;line-height:1.3!important;color:var(--jcd-text)!important}
     .jcd-overview-card>section>div:first-child small{font-size:11px!important}
     .jcd-overview-card>section>div:nth-child(3){height:150px!important;gap:3px!important;border-bottom:1px solid var(--jcd-line)!important}
     .jcd-overview-card>section>div:nth-child(3) button{align-items:stretch!important}
@@ -8046,7 +8046,7 @@ async function openJabzyCreatorDashboard(creator){
   const activate=(name)=>{Object.entries({Overview:overview,Content:content,Audience:audience,Revenue:revenue}).forEach(([k,node])=>{node.classList.toggle("active",k===name);tabButtons[k].setAttribute("aria-selected",String(k===name))});settingsArea.classList.remove("open");tabBar.style.display="flex";};
   const heading=(label)=>{const h=document.createElement("div");h.className="jcd-section-title";h.textContent=label;h.style.margin="2px 0 10px";return h};
   const wrapCard=(node)=>{node.classList.add("jcd-card");return node};
-  const summary= document.createElement("div");summary.className="jcd-card jcd-overview-card";summary.append(heading("Views Overview"),rangeWrap,growthChart,grid);
+  const summary= document.createElement("div");summary.className="jcd-card jcd-overview-card";summary.append(rangeWrap,growthChart,grid);
   overview.append(summary,heading("Top Content"),reportTile("See All","Most-viewed posts and reels","top"));
   const contentReports=document.createElement("div");contentReports.className="jcd-metric-grid";
   [["Top 10 Content","Most-viewed posts and reels","top"],["Fastest Growing","Time to reach 10 unique viewers","fast"],["Content Analytics","Posts, reels and stories","content"],["Story Performance","Views by individual story","stories"],["Engagement","Likes and comments breakdown","engagement"],["Compare Performance","Compare the last two weeks","compare"]].forEach(([label,sub,key])=>contentReports.append(reportTile(label,sub,key)));
