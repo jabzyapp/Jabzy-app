@@ -7980,7 +7980,7 @@ async function openJabzyCreatorDashboard(creator){
     .jcd-headline b{display:block!important;position:absolute;left:50%;transform:translateX(-50%);font-size:15px;white-space:nowrap;color:var(--jcd-text)}
     .jcd-headline>button:first-child{display:grid!important;flex:0 0 38px;width:38px;height:38px;place-items:center;font-size:25px;line-height:1}
     .jcd-iconbtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--jcd-pill);color:var(--jcd-text);display:grid;place-items:center;font-size:22px}
-    .jcd-profile{display:flex;align-items:center;gap:14px;padding:12px 4px 18px;min-height:92px}
+    .jcd-profile{display:flex;align-items:center;gap:14px;padding:12px 4px 18px;min-height:92px;min-width:0;flex-wrap:nowrap}.jcd-profile-name{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jcd-avatar{overflow:hidden}
     .jcd-avatar{width:82px;height:82px;flex:0 0 82px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#a020e8,#6415b8 70%,#401078);color:#fff;font-size:36px;font-weight:900;box-shadow:0 3px 12px #7c3aed33}
     .jcd-profile-name{font-size:18px;font-weight:850;line-height:1.3}
     .jcd-profile-meta{font-size:13px;color:var(--jcd-muted);margin-top:5px}
@@ -8031,9 +8031,9 @@ async function openJabzyCreatorDashboard(creator){
   headline.append(backBtn,headerTitle,settingsBtn);
   const identity=document.createElement("div");identity.className="jcd-profile";
   const avatar=document.createElement("div");avatar.className="jcd-avatar";const profilePhoto=document.getElementById("myPhoto");const profilePhotoUrl=profilePhoto&&!profilePhoto.classList.contains("hidden")?profilePhoto.src:"";if(profilePhotoUrl){const avatarImage=document.createElement("img");avatarImage.src=profilePhotoUrl;avatarImage.alt="Creator profile photo";avatarImage.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%;";avatar.append(avatarImage);}else{avatar.textContent=(document.getElementById("viewUsername")?.textContent?.trim()?.charAt(0)||"J").toUpperCase();}
-  const identityCopy=document.createElement("div");identityCopy.style.minWidth="0";
-  const identityName=document.createElement("div");identityName.className="jcd-profile-name";identityName.textContent=me.user_metadata?.full_name||document.getElementById("viewUsername")?.textContent?.trim()||creator.display_name||creator.username||"Creator";
-  const identityMeta=document.createElement("div");identityMeta.className="jcd-profile-meta";identityMeta.textContent=(creator.creator_category||"Creator")+" · Professional account";
+  const identityCopy=document.createElement("div");identityCopy.style.cssText="display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1 1 auto;min-width:0;max-width:100%;";
+  const identityName=document.createElement("div");identityName.className="jcd-profile-name";identityName.textContent=document.getElementById("viewUsername")?.textContent?.trim()||creator.display_name||creator.username||"Creator";
+  const identityMeta=document.createElement("div");identityMeta.className="jcd-profile-meta";identityMeta.textContent=(creator.creator_category||"Creator")+" · Professional account";identityMeta.style.cssText="font-size:12px;line-height:1.35;color:"+(isLight?"#64748b":"#aaa3b5")+";overflow-wrap:anywhere;";
   identityCopy.append(identityName,identityMeta);identity.append(avatar,identityCopy);
   const tabBar=document.createElement("div");tabBar.className="jcd-tabs";const sections={};
   const makeTab=(name)=>{const btn=document.createElement("button");btn.type="button";btn.className="jcd-tab";btn.textContent=name;btn.setAttribute("aria-selected","false");btn.onclick=()=>activate(name);tabBar.append(btn);return btn};
@@ -8098,6 +8098,18 @@ async function openJabzyCreatorDashboard(creator){
       #jabzyCommunityGroupModal.jcd-dashboard [aria-label="Creator dashboard navigation"]{left:0!important;right:0!important;bottom:0!important;z-index:2147483646!important;}
       body.light-theme #jabzyCommunityGroupModal.jcd-dashboard{background:#fafafa!important;}
       body.light-theme #jabzyCommunityGroupModal.jcd-dashboard>div{background:#fafafa!important;color:#18181b!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-profile{min-width:0!important;align-items:center!important;gap:12px!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-profile>div:last-child{flex:1 1 auto!important;min-width:0!important;max-width:100%!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-profile-name{display:block!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-avatar{overflow:hidden!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-iconbtn{background:#e9e5f2!important;color:#312044!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-tabs .jcd-tab:not([aria-selected="true"]){color:#334155!important;background:#e9e7ef!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:last-child button{color:#334155!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:nth-child(3){align-items:flex-end!important;overflow:hidden!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:nth-child(3)>button{height:100%!important;min-height:0!important;align-self:stretch!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:hidden!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:nth-child(3)>button>span{display:block!important;flex:0 0 auto!important;max-height:92%!important;min-height:3px!important;}
+      #jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>.jcd-metric-grid>.jcd-card:last-child{grid-column:1/-1!important;}
     `.replaceAll("__BG__",isLight?"#fafafa":"#15131b").replaceAll("__TEXT__",isLight?"#18181b":"#f4f4f5").replaceAll("__TOOL__",isLight?"#3f3154":"#eee7f8").replaceAll("__SWITCH__",isLight?"#6d28d9":"#d8b4fe");
     document.head.appendChild(dashboardStyle);
     [edit,myContent,insights].forEach(button=>{button.classList.add("jcd-tool-row");forceToolTextVisible(button);button.querySelectorAll("div").forEach(node=>node.style.setProperty("color",isLight?"#3f3154":"#eee7f8","important"));});
@@ -8112,8 +8124,8 @@ async function openJabzyCreatorDashboard(creator){
     }
   }
   const [followers,following,posts,reels,postLikes,postComments,reelViews,reelLikes,reelComments,postViews,storyViews]=await Promise.all([
-    ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),"created_at"),
-    ranged(db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),"created_at"),
+    db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",me.id),
+    db.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",me.id),
     db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",me.id),
     db.from("reels").select("id",{count:"exact",head:true}).eq("user_id",me.id),
     ranged(db.from("post_likes").select("id,posts!inner(user_id)",{count:"exact",head:true}).eq("posts.user_id",me.id),"created_at"),
@@ -8126,12 +8138,12 @@ async function openJabzyCreatorDashboard(creator){
   ]);
   audienceCountValues.followers.textContent=String(followers.count??0);
   audienceCountValues.following.textContent=String(following.count??0);
-  identityMeta.textContent=(creator.creator_category||"Creator")+" · "+(followers.count??0).toLocaleString("en-IN")+" Followers";
+  identityMeta.textContent=(creator.creator_category||"Creator")+" · "+(followers.count??0).toLocaleString("en-IN")+" "+((followers.count??0)===1?"Follower":"Followers");
   const totalViews=(postViews.count??0)+(reelViews.count??0)+(storyViews.count??0);
   const engagement=(postLikes.count??0)+(postComments.count??0)+(reelLikes.count??0)+(reelComments.count??0);
   insightCards.forEach(({key,value})=>{value.textContent=String(({followers:followers.count??0,views:totalViews,engagement,posts:(posts.count??0)+(reels.count??0)})[key]);});
   const totalContentViewsStat=stat("Total Content Views",totalViews,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>');totalContentViewsStat.card.style.background=isLight?"#fff":"#211f27";totalContentViewsStat.card.style.borderColor=isLight?"#e9e4f0":"rgba(255,255,255,.10)";totalContentViewsStat.card.classList.add("jcd-total-content-views");
-  stat("Followers",followers.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>');
+  stat((followers.count??0)===1?"Follower":"Followers",followers.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>');
   stat("Following",following.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></svg>');
   stat("Reel Views",reelViews.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg>');
   stat("Post Views",postViews.count??0,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h7"/></svg>');
