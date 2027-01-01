@@ -2752,6 +2752,45 @@ body:not(.light-theme) #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-da
 #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(10){padding:9px 11px!important}
 #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(10) small{display:inline-flex!important;padding:3px 7px!important;border-radius:999px!important;background:rgba(139,92,246,.12)!important;color:#8b5cf6!important;font-size:9px!important;font-weight:800!important}
 @media(max-width:360px){#jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-dashboard-panel>div:nth-child(3)>button{min-height:74px!important;padding:8px!important}}
+
+/* Creator Dashboard visual refresh — scoped only to the dashboard modal */
+#jabzyCommunityGroupModal.jcd-dashboard{background:#f5f3ff!important;color:#18131f!important}
+#jabzyCommunityGroupModal.jcd-dashboard>div{background:#f5f3ff!important;color:#18131f!important;padding:calc(10px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom))!important;gap:10px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-head{background:transparent!important;padding:2px 2px 0!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-headline{height:42px!important;min-height:42px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-headline>b{font-size:15px!important;font-weight:850!important;letter-spacing:-.2px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-iconbtn{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:0!important;background:#fff!important;border:1px solid #eae6f2!important;color:#35204f!important;box-shadow:0 2px 8px rgba(48,27,76,.06)!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-profile{padding:10px 3px 13px!important;min-height:76px!important;gap:12px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-avatar{width:64px!important;height:64px!important;flex-basis:64px!important;font-size:28px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-profile-name{font-size:17px!important;font-weight:850!important;line-height:1.25!important;color:#21152e!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-profile-meta{font-size:11px!important;color:#766b83!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-profile:after{top:14px!important;right:0!important;padding:5px 9px!important;background:#f3e8ff!important;color:#7c3aed!important;font-size:10px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:7px 0 11px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-tab{min-width:0!important;min-height:40px!important;padding:9px 2px!important;border:1px solid #e9e4f0!important;border-radius:12px!important;background:#fff!important;color:#62566f!important;font-size:11px!important;font-weight:750!important;box-shadow:0 2px 7px rgba(48,27,76,.035)!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-tab[aria-selected=true]{background:linear-gradient(110deg,#7c3aed,#9333ea)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 11px rgba(124,58,237,.2)!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-content{padding:3px 0 calc(92px + env(safe-area-inset-bottom))!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-section-title{font-size:16px!important;font-weight:850!important;color:#21152e!important;letter-spacing:-.25px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-card,#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card{background:#fff!important;border:1px solid #eae6f2!important;border-radius:17px!important;box-shadow:0 3px 12px rgba(48,27,76,.045)!important;color:#21152e!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card{padding:13px!important;margin-bottom:10px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>div:first-child{background:#faf9fd!important;border-color:#eeeaf4!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section{padding:14px 1px 3px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:first-child b{font-size:13px!important;color:#2b2036!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:nth-child(3){height:132px!important;border-bottom-color:#eeeaf4!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent 32px,#f0edf5 33px,#f0edf5 34px)!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:nth-child(3)>button>span{background:linear-gradient(180deg,#a78bfa,#7c3aed)!important;border-radius:7px 7px 2px 2px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>section>div:nth-child(4) button{color:#786b87!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-metric-grid{gap:8px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>.jcd-metric-grid>.jcd-card{min-height:91px!important;padding:11px!important;background:#fff!important;border:1px solid #eeeaf4!important;border-radius:14px!important;box-shadow:none!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>.jcd-metric-grid>.jcd-card b{color:#21152e!important;font-size:20px!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card>.jcd-metric-grid>.jcd-card span{color:#756a80!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-overview-card .jcd-total-content-views{background:#fff!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-placeholder{background:#fff!important;border:1px solid #eae6f2!important;border-radius:15px!important;color:#766b83!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-content>button{background:#fff!important;border:1px solid #eae6f2!important;border-radius:14px!important;color:#21152e!important;box-shadow:0 2px 8px rgba(48,27,76,.035)!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-content>button b{color:#21152e!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-content>button small{color:#766b83!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-dashboard-nav{background:rgba(255,255,255,.98)!important;border-top:1px solid #eae6f2!important;box-shadow:0 -4px 16px rgba(48,27,76,.05)!important}
+#jabzyCommunityGroupModal.jcd-dashboard .jcd-dashboard-nav button{color:#756a80!important}
+@media(max-width:360px){#jabzyCommunityGroupModal.jcd-dashboard .jcd-tabs{gap:4px!important}#jabzyCommunityGroupModal.jcd-dashboard .jcd-tab{font-size:10px!important}}
+
 </style>
 </head>
 <body class="jabzy-auth-booting">
