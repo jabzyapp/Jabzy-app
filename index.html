@@ -4666,7 +4666,10 @@ table:"messages"
   // A locally sent message is refreshed by sendMessage() after the
   // database confirms it. Skip the realtime echo during that send so the
   // same bubble is not rendered twice for a moment.
-  if(isCurrentChat && !chatSendInProgress){
+  if(isCurrentChat && payload.eventType==="DELETE" && m.id){
+    const messagesBox=document.getElementById("messages");
+    messagesBox?.querySelector('[data-message-id="'+CSS.escape(String(m.id))+'"]')?.remove();
+  }else if(isCurrentChat && !chatSendInProgress){
     loadMessages(true);
   }
 
@@ -16551,7 +16554,7 @@ async function loadOpenedCommunityGroup(){
     previousWasMessage=!isPost;previousMessageUserId=isPost?null:item.user_id;
   }
   if(nearBottom||timeline.scrollHeight===timeline.clientHeight)timeline.scrollTop=timeline.scrollHeight;
-  else timeline.scrollTop=Math.max(0,previousScrollTop+(timeline.scrollHeight-previousScrollHeight));
+  else timeline.scrollTop=previousScrollTop;
 }
 function previewCommunityGroupPostFile(event){
   const file=event.target.files?.[0],preview=document.getElementById("communityGroupPostMediaPreview");
