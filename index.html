@@ -4652,7 +4652,7 @@ chatChannel=null;
 
 if(!me||!selected)return;
 
-chatChannel=db.channel("chat-"+[me.id,selected].sort().join("-"))
+chatChannel=db.channel("chat-"+[me.id,selected].sort().join("-"),{config:{broadcast:{self:false},presence:{key:String(me.id)}}})
 .on("postgres_changes",{
 event:"*",
 schema:"public",
@@ -4709,7 +4709,18 @@ table:"messages"
     tick.setAttribute("aria-label",isRead?"Read":"Sent");
   });
 })
-.on("broadcast",{event:"chat_read"},event=>{
+.on("broadcast",{event:"typing"},event=>{
+   const typing=event.payload||{};
+   if(typing.user_id===me?.id||typing.user_id!==selected)return;
+   const typingElement=document.getElementById("typingStatus");
+   if(!typingElement)return;
+   typingElement.textContent="✍️ Typing...";
+   clearTimeout(window.jabzyChatTypingHideTimer);
+   window.jabzyChatTypingHideTimer=setTimeout(()=>{
+     if(typingElement.isConnected)typingElement.textContent="";
+   },2800);
+ })
+ .on("broadcast",{event:"chat_read"},event=>{
   const receipt=event.payload||{};
   if(receipt.reader_id!==selected || receipt.other_user_id!==me.id)return;
   const readAt=receipt.last_read_at?new Date(receipt.last_read_at).getTime():0;
@@ -5890,7 +5901,6 @@ setTimeout(showJabzyFirstNotificationPrompt,900);
 if(!window.jabzyTimersStarted){
   window.jabzyTimersStarted=true;
   setInterval(updateOnlineStatus,60000);
-  setInterval(checkTypingStatus,2000);
   setInterval(()=>{
     if(selected&&document.getElementById("chatWindow")?.style.display!=="none"){
       refreshChatOnlineStatus();
@@ -7468,6 +7478,42 @@ function scheduleJabzyRealtimeRefresh(key,callback,delay=180){
 function jabzyElementVisible(id){
   const el=document.getElementById(id);return !!(el&&el.getClientRects().length&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden");
 }
+function showJabzyNewPostsButton(){
+  if(!jabzyElementVisible("homeScreen"))return;
+  let button=document.getElementById("jabzyNewPostsButton");
+  if(!button){
+    button=document.createElement("button");
+    button.id="jabzyNewPostsButton";
+    button.type="button";
+    button.setAttribute("aria-live","polite");
+    button.textContent="↑ New Posts";
+    button.style.cssText="position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:9999;width:auto;min-width:116px;margin:0;padding:9px 17px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(108,43,217,.94);color:#fff;font-size:13px;font-weight:750;line-height:1.25;box-shadow:0 6px 22px rgba(40,15,75,.24);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);";
+    button.addEventListener("click",()=>{
+      button.hidden=true;
+      button.dataset.pending="0";
+      window.scrollTo({top:0,behavior:"smooth"});
+      setTimeout(()=>{if(jabzyElementVisible("homeScreen"))loadHomePosts();},180);
+    });
+    document.body.appendChild(button);
+  }
+  const pending=(Number(button.dataset.pending)||0)+1;
+  button.dataset.pending=String(pending);
+  button.textContent=pending>1?"↑ New Posts ("+pending+")":"↑ New Posts";
+  button.hidden=false;
+}
+async function refreshJabzyHomePostActionCount(table,payload){
+  const row=payload?.new||payload?.old||{},postId=row.post_id;
+  if(!postId)return;
+  const card=[...document.querySelectorAll("#homeFeed .jabzy-post-card")].find(item=>String(item.dataset.postId)===String(postId));
+  if(!card)return;
+  const selector=table==="post_likes"?".jabzy-post-like":".jabzy-post-comment";
+  const button=card.querySelector(selector);
+  if(!button)return;
+  const {count,error}=await db.from(table).select("id",{count:"exact",head:true}).eq("post_id",postId);
+  if(error||!button.isConnected)return;
+  const value=button.querySelector("span");
+  if(value)value.textContent=String(count||0);
+}
 async function setupJabzyGlobalDataRealtime(){
   if(!me||!db)return;
   if(jabzyGlobalDataChannel&&jabzyGlobalDataUserId===me.id)return;
@@ -7618,7 +7664,29 @@ async function setupJabzyGlobalDataRealtime(){
     if(selected&&jabzyElementVisible("chatWindow"))scheduleJabzyRealtimeRefresh("chat-gifts",()=>loadMessages(),350);
     if(jabzyElementVisible("chatsScreen"))scheduleJabzyRealtimeRefresh("chat-list-gifts",()=>loadChatList(),450);
   });
-  channel.on("postgres_changes",{event:"*",schema:"public",table:"posts"},()=>{if(jabzyElementVisible("homeScreen"))scheduleJabzyRealtimeRefresh("home-feed",()=>loadHomePosts(),300);});
+  channel.on("postgres_changes",{event:"*",schema:"public",table:"posts"},payload=>{
+    const post=payload.new||payload.old||{};
+    if(payload.eventType==="INSERT"){
+      if(post.user_id!==me?.id)showJabzyNewPostsButton();
+      return;
+    }
+    if(payload.eventType==="DELETE"){
+      const card=[...document.querySelectorAll("#homeFeed .jabzy-post-card")].find(item=>String(item.dataset.postId)===String(post.id));
+      card?.remove();
+      return;
+    }
+    if(payload.eventType==="UPDATE"){
+      const card=[...document.querySelectorAll("#homeFeed .jabzy-post-card")].find(item=>String(item.dataset.postId)===String(post.id));
+      const caption=card?.querySelector(".jabzy-post-caption");
+      if(caption&&typeof post.content==="string")caption.textContent=post.content;
+    }
+  });
+  channel.on("postgres_changes",{event:"*",schema:"public",table:"post_likes"},payload=>{
+    refreshJabzyHomePostActionCount("post_likes",payload).catch(error=>console.warn("Home post like count:",error));
+  });
+  channel.on("postgres_changes",{event:"*",schema:"public",table:"post_comments"},payload=>{
+    refreshJabzyHomePostActionCount("post_comments",payload).catch(error=>console.warn("Home post comment count:",error));
+  });
   channel.on("postgres_changes",{event:"*",schema:"public",table:"stories"},()=>{if(jabzyElementVisible("homeScreen"))scheduleJabzyRealtimeRefresh("stories",()=>loadJabzyStories(),300);});
   channel.on("postgres_changes",{event:"*",schema:"public",table:"story_views"},payload=>{
     if(activeJabzyStory&&(payload.new?.story_id===activeJabzyStory.id||payload.old?.story_id===activeJabzyStory.id)){
@@ -8343,7 +8411,7 @@ async function openJabzyCreatorDashboard(creator){
   if(window.jabzyCreatorDashboardTimer)clearTimeout(window.jabzyCreatorDashboardTimer);
   const scheduleCreatorLiveRefresh=()=>{
     clearTimeout(window.jabzyCreatorDashboardTimer);
-    window.jabzyCreatorDashboardTimer=setTimeout(()=>refreshCreatorLiveCounts().catch(error=>console.warn("Creator live analytics:",error)),250);
+    window.jabzyCreatorDashboardTimer=setTimeout(()=>refreshCreatorLiveCounts().catch(error=>console.warn("Creator live analytics:",error)),700);
   };
   const creatorLiveChannel=db.channel("creator-dashboard-live-"+me.id);
   ["follows","posts","post_likes","post_comments","post_views","reels","reel_views","reel_likes","reel_comments","stories","story_views"].forEach(table=>{
@@ -11177,6 +11245,9 @@ document.getElementById("chatList").style.display="block";
 const nav=document.querySelector(".bottom-nav");
 if(nav) nav.style.setProperty("display","flex","important");
 selected=null;
+clearTimeout(window.jabzyChatTypingHideTimer);
+const previousChatChannel=chatChannel;chatChannel=null;
+if(previousChatChannel)db.removeChannel(previousChatChannel).catch(error=>console.warn("Chat channel cleanup:",error));
 loadChatList();
 }
 
@@ -11397,21 +11468,21 @@ async function refreshChatReadReceipts(){
   });
 }
   
-async function checkTypingStatus(){
-if(!me||!selected)return;
-
-const {data,error}=await db.from("typing_status")
-.select("updated_at")
-.eq("user_id",selected)
-.eq("receiver_id",me.id)
-.maybeSingle();
-
-if(error)return;
-
-const typing=data && (Date.now()-new Date(data.updated_at).getTime()<4000);
-
-const typingElement=document.getElementById("typingStatus");
-if(typingElement)typingElement.innerText=typing?"✍️ Typing...":"";
+let jabzyChatTypingLastSentAt=0;
+async function updateTypingStatus(){
+  if(!me||!selected||!chatChannel)return;
+  const now=Date.now();
+  if(now-jabzyChatTypingLastSentAt<500)return;
+  jabzyChatTypingLastSentAt=now;
+  try{
+    await chatChannel.send({
+      type:"broadcast",
+      event:"typing",
+      payload:{user_id:me.id,conversation_user_id:selected}
+    });
+  }catch(error){
+    console.warn("JABZY chat typing broadcast:",error);
+  }
 }
   
 async function toggleChatReaction(messageId,emoji){
@@ -15807,6 +15878,7 @@ let communityGroupRealtimeChannel = null;
 let communityGroupMembersCache = [];
 
 function closeCommunityGroup(){
+  clearTimeout(window.jabzyGroupTypingHideTimer);
   document.getElementById("jabzyGroupInfoScreen")?.remove();
   document.getElementById("jabzyCommunityGroupModal")?.remove();
   if(window.jabzyGroupCountTimer){clearInterval(window.jabzyGroupCountTimer);window.jabzyGroupCountTimer=null;}
@@ -16259,12 +16331,35 @@ async function openCommunityGroup(group){
   document.querySelectorAll(".bottom-nav").forEach(nav=>{if(nav.dataset.groupPrevDisplay===undefined)nav.dataset.groupPrevDisplay=getComputedStyle(nav).display;nav.style.setProperty("display","none","important");});
   await loadOpenedCommunityGroup();
   if(communityGroupRealtimeChannel)await db.removeChannel(communityGroupRealtimeChannel);
-  communityGroupRealtimeChannel=db.channel("jabzy-group-"+group.id)
-    .on("postgres_changes",{event:"*",schema:"public",table:"community_group_messages",filter:"group_id=eq."+group.id},()=>loadOpenedCommunityGroup())
-    .on("postgres_changes",{event:"*",schema:"public",table:"community_group_posts",filter:"group_id=eq."+group.id},()=>loadOpenedCommunityGroup())
-    .on("postgres_changes",{event:"*",schema:"public",table:"community_group_members",filter:"group_id=eq."+group.id},()=>loadOpenedCommunityGroup())
-    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"community_groups",filter:"id=eq."+group.id},()=>refreshOpenedCommunityGroupCounts())
-    .subscribe();
+  communityGroupRealtimeChannel=db.channel("jabzy-group-"+group.id,{config:{broadcast:{self:false},presence:{key:String(me.id)}}})
+    .on("postgres_changes",{event:"*",schema:"public",table:"community_group_messages",filter:"group_id=eq."+group.id},()=>scheduleJabzyRealtimeRefresh("opened-group-timeline",()=>{if(currentOpenedCommunityGroup?.id===group.id)loadOpenedCommunityGroup();},140))
+    .on("postgres_changes",{event:"*",schema:"public",table:"community_group_posts",filter:"group_id=eq."+group.id},()=>scheduleJabzyRealtimeRefresh("opened-group-timeline",()=>{if(currentOpenedCommunityGroup?.id===group.id)loadOpenedCommunityGroup();},140))
+    .on("postgres_changes",{event:"*",schema:"public",table:"community_group_members",filter:"group_id=eq."+group.id},()=>scheduleJabzyRealtimeRefresh("opened-group-counts",()=>{if(currentOpenedCommunityGroup?.id===group.id)refreshOpenedCommunityGroupCounts();},180))
+    .on("broadcast",{event:"typing"},event=>{
+      const typing=event.payload||{};
+      if(typing.user_id===me?.id||typing.group_id!==group.id)return;
+      const input=document.getElementById("communityGroupChatInput");
+      if(!input)return;
+      if(!input.dataset.originalPlaceholder)input.dataset.originalPlaceholder=input.placeholder||"Message...";
+      input.placeholder="Someone is typing...";
+      clearTimeout(window.jabzyGroupTypingHideTimer);
+      window.jabzyGroupTypingHideTimer=setTimeout(()=>{if(input.isConnected)input.placeholder=input.dataset.originalPlaceholder||"Message...";},2800);
+    })
+    .on("presence",{event:"sync"},()=>refreshOpenedCommunityGroupCounts())
+    .subscribe(status=>{
+      if(status==="SUBSCRIBED"){
+        communityGroupRealtimeChannel.track({user_id:me.id,group_id:group.id,online_at:new Date().toISOString()});
+      }
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("JABZY group realtime:",status);
+    });
+  const groupInput=document.getElementById("communityGroupChatInput");
+  if(groupInput){
+    groupInput.dataset.originalPlaceholder=groupInput.placeholder||"Message...";
+    groupInput.oninput=()=>{
+      if(!communityGroupRealtimeChannel||currentOpenedCommunityGroup?.id!==group.id)return;
+      communityGroupRealtimeChannel.send({type:"broadcast",event:"typing",payload:{user_id:me.id,group_id:group.id}}).catch(error=>console.warn("Group typing broadcast:",error));
+    };
+  }
   if(window.jabzyGroupCountTimer)clearInterval(window.jabzyGroupCountTimer);
   window.jabzyGroupCountTimer=setInterval(()=>refreshOpenedCommunityGroupCounts(),30000);
 }
@@ -16404,7 +16499,8 @@ async function loadOpenedCommunityGroup(){
   const {data:authorProfiles}=authorIds.length?await db.from("profiles").select("id,username,photo_url").in("id",authorIds):{data:[]};
   const authorMap=new Map((authorProfiles||[]).map(p=>[p.id,p]));
   const canOpenAuthorProfile=group.created_by===me.id||group.membership?.role==="admin";
-  const nearBottom=timeline.scrollHeight-timeline.scrollTop-timeline.clientHeight<120;
+  const previousScrollTop=timeline.scrollTop,previousScrollHeight=timeline.scrollHeight;
+  const nearBottom=previousScrollHeight-previousScrollTop-timeline.clientHeight<120;
   timeline.replaceChildren();
   if(!items.length){const empty=document.createElement("div");empty.textContent="Abhi group chat khaali hai.";empty.style.cssText="padding:14px;text-align:center;opacity:.7;";timeline.appendChild(empty);}
   timeline.style.display="flex";timeline.style.flexDirection="column";timeline.style.alignItems="stretch";
@@ -16455,6 +16551,7 @@ async function loadOpenedCommunityGroup(){
     previousWasMessage=!isPost;previousMessageUserId=isPost?null:item.user_id;
   }
   if(nearBottom||timeline.scrollHeight===timeline.clientHeight)timeline.scrollTop=timeline.scrollHeight;
+  else timeline.scrollTop=Math.max(0,previousScrollTop+(timeline.scrollHeight-previousScrollHeight));
 }
 function previewCommunityGroupPostFile(event){
   const file=event.target.files?.[0],preview=document.getElementById("communityGroupPostMediaPreview");
@@ -16514,7 +16611,7 @@ async function sendCommunityGroupMessage(){
   const canChat=isOwner||isAdmin||(isApproved&&group.chat_access_mode!=="admins"&&group.membership?.can_chat===true);
   if(!canChat){input.placeholder=group.chat_access_mode==="admins"?"Only Owner & Admins can send messages":"Only Owner can send messages";input.disabled=true;return;}
   input.dataset.sending="1";if(button){button.disabled=true;button.style.opacity=".6";}
-  try{const {error}=await db.from("community_group_messages").insert({group_id:group.id,user_id:me.id,message});if(error){alert("Message nahi bheja: "+error.message);return;}input.value="";await loadOpenedCommunityGroup();}
+  try{const {error}=await db.from("community_group_messages").insert({group_id:group.id,user_id:me.id,message});if(error){alert("Message nahi bheja: "+error.message);return;}input.value="";scheduleJabzyRealtimeRefresh("opened-group-timeline",()=>{if(currentOpenedCommunityGroup?.id===group.id)loadOpenedCommunityGroup();},140);}
   finally{input.dataset.sending="0";if(button){button.disabled=false;button.style.opacity="1";}}
 }
 async function joinCommunityGroup(group){
