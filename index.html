@@ -2791,6 +2791,12 @@ body:not(.light-theme) #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-da
 #jabzyCommunityGroupModal.jcd-dashboard .jcd-dashboard-nav button{color:#756a80!important}
 @media(max-width:360px){#jabzyCommunityGroupModal.jcd-dashboard .jcd-tabs{gap:4px!important}#jabzyCommunityGroupModal.jcd-dashboard .jcd-tab{font-size:10px!important}}
 
+#profileView .jabzy-profile-grid-item{position:relative;overflow:hidden;border-radius:10px;background:#17131f}
+#profileView .jabzy-profile-grid-item video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+#profileView .jabzy-grid-video{pointer-events:none}
+.jabzy-profile-video-viewer video::-webkit-media-controls-panel{background:linear-gradient(transparent,rgba(0,0,0,.55))}
+@media(prefers-reduced-motion:no-preference){.jabzy-profile-video-viewer{animation:jabzyProfileViewerIn .16s ease-out}}
+@keyframes jabzyProfileViewerIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body class="jabzy-auth-booting">
@@ -8357,6 +8363,31 @@ document.getElementById("myFollowers").innerText=followersResult.count||0;
 document.getElementById("myFollowing").innerText=followingResult.count||0;
   }
 
+function openJabzyProfileVideoViewer({src,poster="",username="JABZY Creator",caption="",kind="post",id=""}={}){
+  if(!src){appStatus("Video abhi available nahi hai.");return;}
+  const oldOverflow=document.body.style.overflow;
+  const overlay=document.createElement("div");overlay.className="jabzy-profile-video-viewer";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Video playback");
+  overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080510;color:#fff;";
+  const video=document.createElement("video");video.src=src;video.poster=poster||"";video.controls=true;video.autoplay=true;video.playsInline=true;video.preload="auto";video.style.cssText="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#080510;";
+  const top=document.createElement("div");top.style.cssText="position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 14px;pointer-events:none;";
+  const close=document.createElement("button");close.type="button";close.setAttribute("aria-label","Close video");close.textContent="×";close.style.cssText="pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(12,8,22,.62);color:#fff;font-size:30px;line-height:1;backdrop-filter:blur(12px);";
+  const brand=document.createElement("span");brand.textContent="JABZY";brand.style.cssText="padding:8px 12px;border-radius:999px;background:rgba(12,8,22,.55);font-size:11px;font-weight:850;letter-spacing:1px;";
+  top.append(close,brand);
+  const footer=document.createElement("div");footer.style.cssText="position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:46px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,3,12,.88));pointer-events:none;";
+  const details=document.createElement("div");details.style.cssText="display:flex;flex-direction:column;gap:7px;min-width:0;max-width:82%;";
+  const name=document.createElement("b");name.textContent=username;name.style.cssText="font-size:14px;font-weight:850;overflow-wrap:anywhere;";
+  const text=document.createElement("div");text.textContent=caption||"";text.style.cssText="font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:90px;overflow:auto;";
+  const type=document.createElement("small");type.textContent=kind==="reel"?"Reel":"Post";type.style.cssText="font-size:10px;color:#d8b4fe;font-weight:750;";
+  details.append(name,text,type);
+  const share=document.createElement("button");share.type="button";share.textContent="↗";share.setAttribute("aria-label","Share video");share.style.cssText="pointer-events:auto;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(12,8,22,.62);color:#fff;font-size:22px;";
+  share.onclick=async()=>{const url=window.location.origin+window.location.pathname+(kind==="reel"?"#reel-":"#post-")+encodeURIComponent(id||"");try{if(navigator.share)await navigator.share({title:username,text:caption||"Watch on JABZY",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);appStatus("Video link copied.");}else window.prompt("Copy video link:",url);}catch(error){if(error?.name!=="AbortError")appStatus("Share nahi ho paya.");}};
+  footer.append(details,share);
+  const closeViewer=()=>{video.pause();video.removeAttribute("src");video.load();overlay.remove();document.body.style.overflow=oldOverflow;};
+  close.onclick=closeViewer;overlay.addEventListener("click",event=>{if(event.target===overlay)closeViewer();});
+  const onKey=event=>{if(event.key==="Escape"&&overlay.isConnected){closeViewer();document.removeEventListener("keydown",onKey);}};
+  document.addEventListener("keydown",onKey);overlay.append(video,top,footer);document.body.appendChild(overlay);document.body.style.overflow="hidden";
+  video.play().catch(()=>{video.controls=true;});
+}
 async function refreshMyPostCount(){
   if(!me)return;
   const [postsResult,reelsResult]=await Promise.all([
@@ -8383,7 +8414,7 @@ async function loadMyProfilePosts(){
     if(post.media_url&&post.media_type==="image"){
       const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const img=document.createElement("img");img.src=mediaUrl;img.alt="Your post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Your post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(post.media_url&&post.media_type==="video"){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="none";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
+      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{
       const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);
@@ -8435,7 +8466,7 @@ async function loadMyProfileReels(mode){
     const video=document.createElement("video");video.src=mediaUrl;video.poster=posterUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",reel.caption||"JABZY Reel");
     const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
     const views=document.createElement("span");views.className="jabzy-profile-view-count";views.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span></span>';views.querySelector("span").textContent=(counts[reel.id]||0).toLocaleString("en-IN");
-    const open=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};
+    const open=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:posterUrl,username:me?.user_metadata?.username||"Your Profile",caption:reel.caption||"",kind:"reel",id:reel.id});
     tile.onclick=open;tile.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}};
     tile.append(video,play,views);box.appendChild(tile);
   }
@@ -8496,7 +8527,7 @@ async function loadPublicProfilePosts(userId){
       video.poster=item.thumbnail_url?await getJabzyPrivateMediaUrl("reels",item.thumbnail_url):"";
       video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",item.caption||"JABZY Reel");
       const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
-      const open=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};
+      const open=()=>openJabzyProfileVideoViewer({src:video.src,poster:video.poster,username:"JABZY Creator",caption:item.caption||"",kind:"reel",id:item.id});
       tile.setAttribute("role","button");tile.tabIndex=0;tile.onclick=open;
       tile.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}};
       tile.append(video,play);
@@ -8505,7 +8536,7 @@ async function loadPublicProfilePosts(userId){
       const img=document.createElement("img");img.src=mediaUrl;img.alt="Profile post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Profile post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(item.media_url&&item.media_type==="video"){
       const mediaUrl=await getJabzyPostMediaUrl(item.media_url);
-      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="none";video.onclick=()=>{video.controls=true;video.muted=false;video.play().catch(()=>{});};tile.appendChild(video);
+      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,username:"JABZY Creator",caption:item.content||"",kind:"post",id:item.id});tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{
       const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=item.content||"JABZY";tile.appendChild(content);
