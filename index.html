@@ -4714,7 +4714,7 @@ table:"messages"
 })
 .on("broadcast",{event:"typing"},event=>{
    const typing=event.payload||{};
-   if(typing.user_id===me?.id||typing.user_id!==selected)return;
+   if(typing.user_id===me?.id||typing.conversation_user_id!==me?.id||typing.user_id!==selected)return;
    const typingElement=document.getElementById("typingStatus");
    if(!typingElement)return;
    typingElement.textContent="✍️ Typing...";
