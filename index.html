@@ -8549,10 +8549,18 @@ async function loadMyProfilePosts(force=false){
     if(mediaUrl&&post.media_type==="image"){
       const img=document.createElement("img");img.src=mediaUrl;img.alt="Your post";img.loading="eager";img.decoding="async";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Your post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(mediaUrl&&post.media_type==="video"){
-      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";video.setAttribute("playsinline","");
-      const cachedPoster=getJabzyCachedProfilePoster(mediaUrl);if(posterUrl)video.poster=posterUrl;else if(cachedPoster)video.poster=cachedPoster;
-      video.addEventListener("loadeddata",()=>cacheJabzyProfileVideoPoster(video,mediaUrl),{once:true});
-      video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:video.poster||"",username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.appendChild(video);
+      const cachedPoster=getJabzyCachedProfilePoster(mediaUrl);
+      if(posterUrl||cachedPoster){
+        // Render the saved thumbnail as an image, not a video poster frame.
+        // This avoids black tiles while mobile browsers initialize video decoding.
+        const cover=document.createElement("img");cover.src=posterUrl||cachedPoster;cover.alt=post.content||"JABZY video thumbnail";cover.loading="eager";cover.decoding="async";
+        cover.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:cover.src,username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.appendChild(cover);
+      }else{
+        const fallback=document.createElement("div");fallback.className="jabzy-grid-text";fallback.textContent=post.content||"Video";tile.appendChild(fallback);
+        const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";
+        video.addEventListener("loadeddata",()=>{cacheJabzyProfileVideoPoster(video,mediaUrl);if(video.poster){const cover=document.createElement("img");cover.src=video.poster;cover.alt=post.content||"JABZY video thumbnail";cover.loading="eager";cover.decoding="async";cover.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:cover.src,username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.replaceChildren(cover);const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);}}, {once:true});
+        video.style.cssText="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;";tile.appendChild(video);
+      }
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);}
     box.appendChild(tile);
