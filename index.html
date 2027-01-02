@@ -6151,6 +6151,64 @@ function showJabzyFeedUploadLine(message){
   line.style.display="block";
 }
 function hideJabzyFeedUploadLine(){const line=document.getElementById("jabzyFeedUploadLine");if(line)line.style.display="none";}
+
+/* JABZY upload-time video thumbnail generation: sample frames and prefer a clear, well-lit frame. */
+async function makeJabzyBestVideoThumbnail(file){
+  if(!file||!String(file.type||"").startsWith("video/"))return null;
+  const objectUrl=URL.createObjectURL(file),video=document.createElement("video");
+  video.muted=true;video.playsInline=true;video.preload="auto";
+  try{
+    video.src=objectUrl;
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error("Video thumbnail metadata timeout")),12000);
+      video.onloadedmetadata=()=>{clearTimeout(timer);resolve();};
+      video.onerror=()=>{clearTimeout(timer);reject(new Error("Video thumbnail decode failed"));};
+      video.load();
+    });
+    const duration=Number(video.duration);
+    if(!Number.isFinite(duration)||duration<=0)return null;
+    const candidates=[.12,.22,.34,.46,.58,.70,.82].map(x=>Math.min(Math.max(.08,duration*x),Math.max(.08,duration-.12)));
+    let best=null,bestScore=-Infinity;
+    const canvas=document.createElement("canvas");canvas.width=320;canvas.height=320;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return null;
+    for(const time of [...new Set(candidates)]){
+      try{
+        await new Promise((resolve,reject)=>{
+          const timer=setTimeout(()=>reject(new Error("Frame seek timeout")),4500);
+          const done=()=>{clearTimeout(timer);resolve();};
+          video.addEventListener("seeked",done,{once:true});
+          video.addEventListener("error",()=>{clearTimeout(timer);reject(new Error("Frame decode failed"));},{once:true});
+          video.currentTime=time;
+        });
+        const vw=video.videoWidth||320,vh=video.videoHeight||320;
+        const scale=Math.min(320/vw,320/vh),w=Math.max(1,Math.round(vw*scale)),h=Math.max(1,Math.round(vh*scale));
+        ctx.fillStyle="#111";ctx.fillRect(0,0,320,320);ctx.drawImage(video,(320-w)/2,(320-h)/2,w,h);
+        const pixels=ctx.getImageData(0,0,320,320).data;let sum=0,sumSq=0,edges=0,count=0,prev=0;
+        for(let y=4;y<316;y+=4)for(let x=4;x<316;x+=4){
+          const i=(y*320+x)*4,l=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
+          sum+=l;sumSq+=l*l;if(count&&Math.abs(l-prev)>13)edges++;prev=l;count++;
+        }
+        const mean=sum/count,variance=Math.max(0,sumSq/count-mean*mean),brightnessPenalty=Math.abs(mean-122)*.42;
+        const score=Math.min(65,Math.sqrt(variance))*.9+Math.min(22,edges/count*110)-brightnessPenalty;
+        if(score>bestScore){bestScore=score;best=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.84));}
+      }catch(frameError){console.warn("JABZY thumbnail frame skipped:",frameError.message);}
+    }
+    return best;
+  }finally{video.pause();video.removeAttribute("src");video.load();URL.revokeObjectURL(objectUrl);}
+}
+async function uploadJabzyMediaThumbnail(bucket,ownerId,videoFile){
+  try{
+    const blob=await makeJabzyBestVideoThumbnail(videoFile);
+    if(!blob)return {url:null,path:null};
+    const path=ownerId+"/thumb_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+".jpg";
+    const {error}=await db.storage.from(bucket).upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
+    if(error)throw error;
+    const url=db.storage.from(bucket).getPublicUrl(path).data?.publicUrl||null;
+    if(!url)throw new Error("Thumbnail URL create nahi hua.");
+    return {url,path};
+  }catch(error){console.warn("JABZY thumbnail generation/upload skipped:",error);return {url:null,path:null};}
+}
+
 let jabzyHomePostPublishing=false;
 async function publishJabzyEditedPost(){
   if(!me){appStatus("Please login first.");return;}
@@ -6169,9 +6227,9 @@ async function publishJabzyEditedPost(){
   const topic=document.getElementById("homePostTopic")?.value||null;
   jabzyHomePostPublishing=true;
   button.disabled=true;button.textContent="Publishing…";
-  let uploadedPath=null,postCreated=false;
+  let uploadedPath=null,postThumbnailPath=null,postCreated=false;
   try{
-    let mediaUrl=null,mediaType=null;
+    let mediaUrl=null,mediaType=null,thumbnailUrl=null;
     if(file){
       const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":file.type==="image/gif"?"gif":file.type.startsWith("video/")?(file.type.includes("mp4")?"mp4":"webm"):"jpg";
       uploadedPath=me.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_post."+ext;
@@ -6181,9 +6239,11 @@ async function publishJabzyEditedPost(){
       mediaUrl=publicData?.publicUrl||null;
       if(!mediaUrl)throw new Error("Media URL create nahi ho paya. Dobara try karein.");
       mediaType=file.type.startsWith("video/")?"video":"image";
+      if(mediaType==="image")thumbnailUrl=mediaUrl;
+      else{const thumb=await uploadJabzyMediaThumbnail("posts",me.id,file);thumbnailUrl=thumb.url;postThumbnailPath=thumb.path;}
     }
     const textStyle=!file&&jabzySelectedTextPostStyle!=="none"?jabzySelectedTextPostStyle:null;
-    const {error:insertError}=await db.from("posts").insert({user_id:me.id,content,media_url:mediaUrl,media_type:mediaType,topic,audience,text_style:textStyle});
+    const {error:insertError}=await db.from("posts").insert({user_id:me.id,content,media_url:mediaUrl,media_type:mediaType,thumbnail_url:thumbnailUrl,topic,audience,text_style:textStyle});
     if(insertError)throw insertError;
     postCreated=true;
     textBox.value="";
@@ -6198,8 +6258,9 @@ async function publishJabzyEditedPost(){
     try{await refreshMyPostCount();}catch(countError){console.warn("Post published; profile count refresh failed:",countError);}
   }catch(error){
     console.error("JABZY Create Post failed:",error);
-    if(uploadedPath&&!postCreated){
-      try{await db.storage.from("posts").remove([uploadedPath]);}catch(cleanupError){console.warn("Post media cleanup failed:",cleanupError);}
+    if(!postCreated){
+      const cleanupPaths=[uploadedPath,postThumbnailPath].filter(Boolean);
+      if(cleanupPaths.length)try{await db.storage.from("posts").remove(cleanupPaths);}catch(cleanupError){console.warn("Post media cleanup failed:",cleanupError);}
     }
     const detail=error?.message||error?.details||error?.hint||"Network ya server error. Internet check karke dobara try karein.";
     appStatus("Post publish nahi hui: "+detail);
@@ -16967,11 +17028,13 @@ async function uploadJabzyStory(){
     const {error:upErr}=await db.storage.from("stories").upload(path,file,{contentType:file.type,upsert:false});
     if(upErr){status.textContent=upErr.message;btn.disabled=false;return;}
     const {data:urlData}=db.storage.from("stories").getPublicUrl(path);
+    let thumbnailUrl=file.type.startsWith("image/")?urlData.publicUrl:null,storyThumbnailPath=null;
+    if(file.type.startsWith("video/")){const thumb=await uploadJabzyMediaThumbnail("stories",me.id,file);thumbnailUrl=thumb.url;storyThumbnailPath=thumb.path;}
     const audience=document.getElementById("storyAudience")?.value||getJabzyStoryAudiencePreference();
     const safeAudience=["public","friends","followers","close_friends"].includes(audience)?audience:"public";
     saveJabzyStoryAudiencePreference(safeAudience);
-    const {error:insertErr}=await db.from("stories").insert({user_id:me.id,media_url:urlData.publicUrl,media_type:file.type.startsWith("video/")?"video":"image",caption:caption||null,audience:safeAudience});
-    if(insertErr){await db.storage.from("stories").remove([path]);status.textContent=insertErr.message;btn.disabled=false;return;}
+    const {error:insertErr}=await db.from("stories").insert({user_id:me.id,media_url:urlData.publicUrl,thumbnail_url:thumbnailUrl,media_type:file.type.startsWith("video/")?"video":"image",caption:caption||null,audience:safeAudience});
+    if(insertErr){await db.storage.from("stories").remove([path,...(storyThumbnailPath?[storyThumbnailPath]:[])]);status.textContent=insertErr.message;btn.disabled=false;return;}
     document.getElementById("storyMediaFile").value="";document.getElementById("storyCaption").value="";window.jabzySelectedStoryOriginalFile=null;
     await loadJabzyStories();removeJabzyStoryUploading();
   }catch(err){removeJabzyStoryUploading();alert("Story upload nahi hui: "+(err.message||"Please try again."));}
@@ -20847,7 +20910,7 @@ const duration=await jabzyGetVideoDuration(file);if(!Number.isFinite(duration)||
 const unique=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2),ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
 storagePath=me.id+"/"+unique()+"."+ext;const {error:uploadError}=await db.storage.from("reels").upload(storagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(uploadError)throw uploadError;
 const mediaUrl=db.storage.from("reels").getPublicUrl(storagePath).data?.publicUrl;if(!mediaUrl)throw new Error("Video URL create nahi hua.");
-let thumbnailUrl=null;if(coverFile){if(coverFile.size>5*1024*1024)throw new Error("Cover image 5 MB se chhoti honi chahiye.");const ce=(coverFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";coverPath=me.id+"/"+unique()+"-cover."+ce;const {error}=await db.storage.from("reels").upload(coverPath,coverFile,{cacheControl:"3600",upsert:false,contentType:coverFile.type});if(error)throw error;thumbnailUrl=db.storage.from("reels").getPublicUrl(coverPath).data?.publicUrl||null;}
+let thumbnailUrl=null;if(coverFile){if(coverFile.size>5*1024*1024)throw new Error("Cover image 5 MB se chhoti honi chahiye.");const ce=(coverFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";coverPath=me.id+"/"+unique()+"-cover."+ce;const {error}=await db.storage.from("reels").upload(coverPath,coverFile,{cacheControl:"3600",upsert:false,contentType:coverFile.type});if(error)throw error;thumbnailUrl=db.storage.from("reels").getPublicUrl(coverPath).data?.publicUrl||null;}else{const thumb=await uploadJabzyMediaThumbnail("reels",me.id,file);thumbnailUrl=thumb.url;coverPath=thumb.path;}
 let taggedIds=[];if(tagsValue){const names=tagsValue.split(",").map(x=>x.trim().replace(/^@/,"")).filter(Boolean).slice(0,10);const {data:tagged,error}=await db.from("profiles").select("id,username").in("username",names);if(error)throw error;const found=new Map((tagged||[]).map(x=>[x.username.toLowerCase(),x.id]));const missing=names.filter(x=>!found.has(x.toLowerCase()));if(missing.length)throw new Error("Username nahi mila: "+missing.join(", "));taggedIds=[...new Set(names.map(x=>found.get(x.toLowerCase())))];}
 const {error:insertError}=await db.from("reels").insert({user_id:me.id,caption,media_url:mediaUrl,media_path:storagePath,thumbnail_url:thumbnailUrl,duration_seconds:Math.round(duration),status:"published",location:locationValue||null,tagged_user_ids:taggedIds,audience});if(insertError)throw insertError;
 closeJabzyReelUpload();await loadJabzyReels(true);await refreshMyPostCount();hideJabzyReelUploadLine();appStatus("Your Reel is shared!");
