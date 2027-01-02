@@ -7700,7 +7700,7 @@ async function setupJabzyGlobalDataRealtime(){
   channel.on("postgres_changes",{event:"*",schema:"public",table:"story_comments"},payload=>{
     if(activeJabzyStory&&(payload.new?.story_id===activeJabzyStory.id||payload.old?.story_id===activeJabzyStory.id)&&activeJabzyStoryOwner&&jabzyElementVisible("storyOwnerPanel"))scheduleJabzyRealtimeRefresh("story-owner-comments",()=>openStoryOwnerPanel("comments",false));
   });
-  channel.on("postgres_changes",{event:"*",schema:"public",table:"post_comments"},()=>{if(jabzyElementVisible("homeScreen"))scheduleJabzyRealtimeRefresh("home-comments",()=>loadHomePosts(),350);});
+
   jabzyGlobalDataChannel=channel;
   channel.subscribe(status=>{
     if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("JABZY global data realtime:",status);
