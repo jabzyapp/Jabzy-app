@@ -6331,8 +6331,12 @@ function renderJabzyVideoCategories(){
     bar.appendChild(chip);
   });
 }
+const jabzySignedMediaUrlCache=new Map();
 async function getJabzyPrivateMediaUrl(bucket,mediaUrl){
   if(!mediaUrl)return null;
+  const cacheKey=String(bucket)+"|"+String(mediaUrl);
+  const cached=jabzySignedMediaUrlCache.get(cacheKey);
+  if(cached&&cached.expiresAt>Date.now())return cached.url;
   const marker="/storage/v1/object/public/"+bucket+"/";
   let path=String(mediaUrl);
   const at=path.indexOf(marker);
@@ -6342,6 +6346,7 @@ async function getJabzyPrivateMediaUrl(bucket,mediaUrl){
   try{path=decodeURIComponent(path);}catch(error){}
   const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);
   if(error||!data?.signedUrl)throw error||new Error("Private media access denied.");
+  jabzySignedMediaUrlCache.set(cacheKey,{url:data.signedUrl,expiresAt:Date.now()+50*60*1000});
   return data.signedUrl;
 }
 async function getJabzyPostMediaUrl(mediaUrl){
@@ -6783,7 +6788,7 @@ async function loadHomePosts(targetPostId=null){
         if(error){appStatus("Post delete nahi hui: "+error.message);return;}
         if(!deletedRows||deletedRows.length===0){appStatus("Post delete confirm nahi hui. Refresh karke dobara try karein.");return;}
         appStatus("Post deleted successfully.");
-        await Promise.all([loadHomePosts(),loadMyProfilePosts()]);
+        await Promise.all([loadHomePosts(),loadMyProfilePosts(true)]);
       };
       const isPostOwner=Boolean(me&&post.user_id&&String(post.user_id)===String(me.id));
       // Menu items have inline display:flex styles, so the HTML hidden attribute alone cannot hide them.
@@ -8440,10 +8445,33 @@ async function refreshMyPostCount(){
   const count=document.getElementById("myPostCount");
   if(count){const total=(postsResult.count||0)+(reelsResult.count||0);count.textContent=total.toLocaleString("en-IN");const label=count.parentElement?.querySelector("span");if(label)label.textContent=total===1?"Post":"Posts";}
 }
+const jabzyProfileVideoPosterCache=new Map();
+function jabzyProfilePosterKey(src){return "jabzy_profile_poster_"+String(src||"").split("?")[0].slice(-180);}
+function getJabzyCachedProfilePoster(src){
+  if(!src)return "";
+  const key=jabzyProfilePosterKey(src);
+  if(jabzyProfileVideoPosterCache.has(key))return jabzyProfileVideoPosterCache.get(key);
+  try{const value=sessionStorage.getItem(key)||"";if(value){jabzyProfileVideoPosterCache.set(key,value);return value;}}catch(error){}
+  return "";
+}
+function cacheJabzyProfileVideoPoster(video,src){
+  if(!video||!src||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
+  const key=jabzyProfilePosterKey(src);if(getJabzyCachedProfilePoster(src))return;
+  try{
+    const canvas=document.createElement("canvas"),scale=Math.min(1,360/Math.max(video.videoWidth,video.videoHeight));
+    canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+    canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+    const poster=canvas.toDataURL("image/jpeg",.68);jabzyProfileVideoPosterCache.set(key,poster);
+    try{sessionStorage.setItem(key,poster);}catch(error){}
+    video.poster=poster;
+  }catch(error){console.warn("Profile video poster cache:",error.message);}
+}
 let jabzyMyProfileGridLoadToken=0;
-async function loadMyProfilePosts(){
+async function loadMyProfilePosts(force=false){
   const box=document.getElementById("myProfilePosts");if(!box||!me)return;
-  const token=++jabzyMyProfileGridLoadToken,userId=me.id;
+  const userId=me.id;
+  if(!force&&box.dataset.profileGridMode==="posts"&&box.dataset.profileLoadedUserId===String(userId)&&box.children.length)return;
+  const token=++jabzyMyProfileGridLoadToken;
   box.innerHTML=Array.from({length:6},()=>'<i class="jabzy-profile-grid-skeleton-tile"></i>').join("");box.classList.add("jabzy-profile-skeleton-grid");box.setAttribute("aria-busy","true");
   const {data:posts,error}=await db.from("posts").select("id,content,media_url,media_type,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(100);
   if(token!==jabzyMyProfileGridLoadToken||me?.id!==userId)return;
@@ -8460,11 +8488,15 @@ async function loadMyProfilePosts(){
     if(mediaUrl&&post.media_type==="image"){
       const img=document.createElement("img");img.src=mediaUrl;img.alt="Your post";img.loading="eager";img.decoding="async";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Your post");img.style.cursor="zoom-in";tile.appendChild(img);
     }else if(mediaUrl&&post.media_type==="video"){
-      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";video.setAttribute("playsinline","");video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.appendChild(video);
+      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";video.setAttribute("playsinline","");
+      const cachedPoster=getJabzyCachedProfilePoster(mediaUrl);if(cachedPoster)video.poster=cachedPoster;
+      video.addEventListener("loadeddata",()=>cacheJabzyProfileVideoPoster(video,mediaUrl),{once:true});
+      video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:video.poster||"",username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
     }else{const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);}
     box.appendChild(tile);
   });
+  box.dataset.profileGridMode="posts";box.dataset.profileLoadedUserId=String(userId);
 }
 
 let jabzyMyProfileActiveTab="posts";
@@ -8487,6 +8519,7 @@ async function loadMyProfileReels(mode){
   const {data:reels,error}=await query;
   if(error){console.warn("Profile Reels:",error.message);box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Videos load nahi ho paaye. Please try again.</div>';return;}
   if(!reels?.length){
+    box.dataset.profileGridMode=mode;box.dataset.profileLoadedUserId=String(me.id);
     box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();box.innerHTML=mode==="videos"?'<div class="jabzy-profile-empty">🎬<br><strong>No videos yet</strong><br>Your uploaded Reels will appear here. Photos are not shown.</div>':'<div class="jabzy-profile-empty">♙<br><strong>No tagged Reels yet</strong><br>Reels you are tagged in will appear here.</div>';return;}
   const counts={};
   const profileReelIds=reels.map(reel=>reel.id);
@@ -8508,13 +8541,14 @@ async function loadMyProfileReels(mode){
   for(const {reel,mediaUrl,posterUrl} of resolvedMedia){
     const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";tile.dataset.reelId=String(reel.id);tile.setAttribute("role","button");tile.tabIndex=0;
     if(posterUrl){const img=document.createElement("img");img.src=posterUrl;img.alt=reel.caption||"JABZY Reel thumbnail";img.loading="eager";img.decoding="async";tile.appendChild(img);}
-    else{const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";tile.appendChild(video);}
+    else{const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";const cachedPoster=getJabzyCachedProfilePoster(mediaUrl);if(cachedPoster)video.poster=cachedPoster;video.addEventListener("loadeddata",()=>cacheJabzyProfileVideoPoster(video,mediaUrl),{once:true});tile.appendChild(video);}
     const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
     const views=document.createElement("span");views.className="jabzy-profile-view-count";views.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span></span>';views.querySelector("span").textContent=(counts[reel.id]||0).toLocaleString("en-IN");
     const open=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:posterUrl,username:me?.user_metadata?.username||"Your Profile",caption:reel.caption||"",kind:"reel",id:reel.id});
     tile.onclick=open;tile.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}};
     tile.append(play,views);box.appendChild(tile);
   }
+  box.dataset.profileGridMode=mode;box.dataset.profileLoadedUserId=String(me.id);
 }
 async function refreshPublicProfilePostCount(userId,friendView=false){
   const count=document.getElementById("publicPostCount");
@@ -17761,8 +17795,7 @@ if(tab==="rooms"){
         else await loadActiveRooms();
       }else if(tab==="profile"){
         await loadProfile();
-        if(jabzyMyProfileActiveTab==="posts")await loadMyProfilePosts();
-        else await loadMyProfileReels(jabzyMyProfileActiveTab);
+        if(jabzyMyProfileActiveTab!=="posts")await loadMyProfileReels(jabzyMyProfileActiveTab);
       }
     });
   }
@@ -19721,7 +19754,7 @@ body.light-theme #jabzyPullRefreshIndicator{background:rgba(255,255,255,.96);col
      }else if(tab==="rooms"){
        await Promise.all([loadActiveRooms(),loadMyPrivateRooms()]);
      }else if(tab==="profile"){
-       await Promise.all([loadProfile(),refreshMyPostCount(),loadMyProfilePosts()]);
+       await Promise.all([loadProfile(),refreshMyPostCount()]);
      }else if(tab==="notifications"){
        const previousReturn=notificationReturnTab;
        await openNotifications();
