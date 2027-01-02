@@ -12707,17 +12707,7 @@ await loadMessages(false,false,false,true);
 }
   
   
-async function updateTypingStatus(){
-if(!me||!selected)return;
-
-const {error}=await db.from("typing_status").upsert({
-user_id:me.id,
-receiver_id:selected,
-updated_at:new Date().toISOString()
-});
-
-if(error)appStatus(error.message);
-}
+// Typing indicators now use the chat channel's ephemeral Broadcast event; no database writes.
   
 async function sendChatPhoto(){
   if(window.jabzyMessageRequestMode){appStatus("Pehle message request accept hone ka intezar karein. Abhi sirf 1 text message allowed hai.");return;}
