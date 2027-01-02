@@ -2793,6 +2793,10 @@ body:not(.light-theme) #jabzyCommunityGroupModal.jcd-dashboard .jabzy-creator-da
 
 #profileView .jabzy-profile-grid-item{position:relative;overflow:hidden;border-radius:10px;background:#17131f}
 #profileView .jabzy-profile-grid-item video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+#profileView .jabzy-profile-grid-item img{display:block;width:100%;height:100%;object-fit:cover;background:#21172d}
+#profileView .jabzy-profile-grid-item video{background:#21172d;object-fit:cover}
+.jabzy-profile-video-viewer .jabzy-profile-viewer-like{cursor:pointer}
+.jabzy-profile-video-viewer .jabzy-profile-viewer-like:active{transform:scale(.94)}
 #profileView .jabzy-grid-video{pointer-events:none}
 .jabzy-profile-video-viewer video::-webkit-media-controls-panel{background:linear-gradient(transparent,rgba(0,0,0,.55))}
 @media(prefers-reduced-motion:no-preference){.jabzy-profile-video-viewer{animation:jabzyProfileViewerIn .16s ease-out}}
@@ -8382,29 +8386,47 @@ document.getElementById("myFollowing").innerText=followingResult.count||0;
 
 function openJabzyProfileVideoViewer({src,poster="",username="JABZY Creator",caption="",kind="post",id=""}={}){
   if(!src){appStatus("Video abhi available nahi hai.");return;}
+  document.querySelector(".jabzy-profile-video-viewer")?.remove();
   const oldOverflow=document.body.style.overflow;
-  const overlay=document.createElement("div");overlay.className="jabzy-profile-video-viewer";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Video playback");
-  overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080510;color:#fff;";
-  const video=document.createElement("video");video.src=src;video.poster=poster||"";video.controls=true;video.autoplay=true;video.playsInline=true;video.preload="auto";video.style.cssText="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#080510;";
-  const top=document.createElement("div");top.style.cssText="position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 14px;pointer-events:none;";
-  const close=document.createElement("button");close.type="button";close.setAttribute("aria-label","Close video");close.textContent="×";close.style.cssText="pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(12,8,22,.62);color:#fff;font-size:30px;line-height:1;backdrop-filter:blur(12px);";
-  const brand=document.createElement("span");brand.textContent="JABZY";brand.style.cssText="padding:8px 12px;border-radius:999px;background:rgba(12,8,22,.55);font-size:11px;font-weight:850;letter-spacing:1px;";
-  top.append(close,brand);
-  const footer=document.createElement("div");footer.style.cssText="position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:46px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,3,12,.88));pointer-events:none;";
-  const details=document.createElement("div");details.style.cssText="display:flex;flex-direction:column;gap:7px;min-width:0;max-width:82%;";
-  const name=document.createElement("b");name.textContent=username;name.style.cssText="font-size:14px;font-weight:850;overflow-wrap:anywhere;";
-  const text=document.createElement("div");text.textContent=caption||"";text.style.cssText="font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:90px;overflow:auto;";
-  const type=document.createElement("small");type.textContent=kind==="reel"?"Reel":"Post";type.style.cssText="font-size:10px;color:#d8b4fe;font-weight:750;";
-  details.append(name,text,type);
-  const share=document.createElement("button");share.type="button";share.textContent="↗";share.setAttribute("aria-label","Share video");share.style.cssText="pointer-events:auto;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(12,8,22,.62);color:#fff;font-size:22px;";
-  share.onclick=async()=>{const url=window.location.origin+window.location.pathname+(kind==="reel"?"#reel-":"#post-")+encodeURIComponent(id||"");try{if(navigator.share)await navigator.share({title:username,text:caption||"Watch on JABZY",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);appStatus("Video link copied.");}else window.prompt("Copy video link:",url);}catch(error){if(error?.name!=="AbortError")appStatus("Share nahi ho paya.");}};
-  footer.append(details,share);
-  const closeViewer=()=>{video.pause();video.removeAttribute("src");video.load();overlay.remove();document.body.style.overflow=oldOverflow;};
-  close.onclick=closeViewer;overlay.addEventListener("click",event=>{if(event.target===overlay)closeViewer();});
-  const onKey=event=>{if(event.key==="Escape"&&overlay.isConnected){closeViewer();document.removeEventListener("keydown",onKey);}};
-  document.addEventListener("keydown",onKey);overlay.append(video,top,footer);document.body.appendChild(overlay);document.body.style.overflow="hidden";
+  const overlay=document.createElement("div");overlay.className="jabzy-profile-video-viewer";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",kind==="reel"?"Reel playback":"Post playback");
+  overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#090512;color:#fff;";
+  const video=document.createElement("video");video.src=src;video.poster=poster||"";video.controls=false;video.autoplay=true;video.loop=kind==="reel";video.playsInline=true;video.preload="auto";video.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#090512;";
+  const shade=document.createElement("div");shade.style.cssText="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,4,16,.62),transparent 24%,transparent 55%,rgba(8,4,16,.82));";
+  const top=document.createElement("header");top.style.cssText="position:absolute;z-index:4;top:calc(8px + env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;gap:12px;padding:8px 14px;";
+  const back=document.createElement("button");back.type="button";back.setAttribute("aria-label","Back to profile");back.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';back.style.cssText="display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:rgba(12,8,22,.58);color:#fff;padding:0;";
+  const title=document.createElement("div");title.style.cssText="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;text-shadow:0 1px 4px #000;";
+  const author=document.createElement("b");author.textContent=username;author.style.cssText="font-size:12px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+  const label=document.createElement("small");label.textContent=kind==="reel"?"Reels":"Post";label.style.cssText="font-size:10px;color:#e9d5ff;";
+  title.append(author,label);
+  const mute=document.createElement("button");mute.type="button";mute.setAttribute("aria-label","Unmute video");mute.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 4 6m0-6-4 6"/></svg>';mute.style.cssText="display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:rgba(12,8,22,.58);color:#fff;padding:0;";
+  mute.onclick=()=>{video.muted=!video.muted;mute.setAttribute("aria-label",video.muted?"Unmute video":"Mute video");mute.innerHTML=video.muted?'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 4 6m0-6-4 6"/></svg>':'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>';};
+  top.append(back,title,mute);
+  const rail=document.createElement("div");rail.style.cssText="position:absolute;z-index:4;right:12px;bottom:calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:18px;";
+  const makeRail=(symbol,caption,action)=>{const b=document.createElement("button");b.type="button";b.style.cssText="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:42px;padding:3px;border:0;background:transparent;color:#fff;text-shadow:0 1px 4px #000;";const ico=document.createElement("span");ico.textContent=symbol;ico.style.cssText="font-size:27px;line-height:1.1;";const txt=document.createElement("small");txt.textContent=caption;txt.style.cssText="font-size:10px;font-weight:750;";b.append(ico,txt);b.onclick=action;return b;};
+  const share=makeRail("↗","Share",async()=>{const url=window.location.origin+window.location.pathname+(kind==="reel"?"#reel-":"#post-")+encodeURIComponent(id||"");try{if(navigator.share)await navigator.share({title:username,text:caption||"Watch on JABZY",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);appStatus("Video link copied.");}else window.prompt("Copy video link:",url);}catch(error){if(error?.name!=="AbortError")appStatus("Share nahi ho paya.");}});
+  rail.appendChild(share);
+  if(kind==="reel"&&id){
+    const like=makeRail("♡","Like",()=>toggleJabzyReelLike(id,like));like.classList.add("jabzy-profile-viewer-like");
+    const comment=makeRail("☏","Comment",()=>openJabzyReelComments(id));
+    const save=makeRail("▣","Save",()=>{const key="jabzy_saved_reels_"+(me?.id||"guest");let ids=[];try{ids=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(ids))ids=[];}catch(error){}const exists=ids.includes(String(id));ids=exists?ids.filter(x=>x!==String(id)):[...ids,String(id)];try{localStorage.setItem(key,JSON.stringify(ids));save.querySelector("small").textContent=exists?"Save":"Saved";}catch(error){appStatus("Save storage unavailable on this device.");}});
+    rail.append(like,comment,save);
+  }
+  const bottom=document.createElement("div");bottom.style.cssText="position:absolute;z-index:3;left:0;right:64px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;padding:34px 16px 10px;pointer-events:none;";
+  const handle=document.createElement("b");handle.textContent="@"+String(username||"JABZY Creator").replace(/^@/,"");handle.style.cssText="font-size:14px;font-weight:850;text-shadow:0 1px 4px #000;";
+  const copy=document.createElement("div");copy.textContent=caption||"";copy.style.cssText="font-size:12px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:74px;overflow:hidden;text-shadow:0 1px 4px #000;";
+  const audio=document.createElement("small");audio.textContent="♫ Original audio · "+username;audio.style.cssText="font-size:10px;color:#eee;text-shadow:0 1px 4px #000;";
+  const progress=document.createElement("div");progress.style.cssText="height:2px;width:100%;background:#ffffff55;border-radius:9px;overflow:hidden;margin-top:5px;";
+  const fill=document.createElement("span");fill.style.cssText="display:block;width:0;height:100%;background:#fff;";progress.appendChild(fill);
+  const updateProgress=()=>{if(video.duration&&Number.isFinite(video.duration))fill.style.width=(video.currentTime/video.duration*100)+"%";};video.addEventListener("timeupdate",updateProgress);
+  bottom.append(handle,copy,audio,progress);
+  const closeViewer=()=>{video.pause();video.removeAttribute("src");video.load();overlay.remove();document.body.style.overflow=oldOverflow;document.removeEventListener("keydown",onKey);};
+  back.onclick=closeViewer;overlay.addEventListener("click",event=>{if(event.target===overlay){if(video.paused)video.play().catch(()=>{});else video.pause();}});
+  const onKey=event=>{if(event.key==="Escape"&&overlay.isConnected)closeViewer();};
+  document.addEventListener("keydown",onKey);
+  overlay.append(video,shade,top,rail,bottom);document.body.appendChild(overlay);document.body.style.overflow="hidden";
   video.play().catch(()=>{video.controls=true;});
 }
+
 async function refreshMyPostCount(){
   if(!me)return;
   const [postsResult,reelsResult]=await Promise.all([
@@ -8418,24 +8440,29 @@ async function refreshMyPostCount(){
   const count=document.getElementById("myPostCount");
   if(count){const total=(postsResult.count||0)+(reelsResult.count||0);count.textContent=total.toLocaleString("en-IN");const label=count.parentElement?.querySelector("span");if(label)label.textContent=total===1?"Post":"Posts";}
 }
+let jabzyMyProfileGridLoadToken=0;
 async function loadMyProfilePosts(){
   const box=document.getElementById("myProfilePosts");if(!box||!me)return;
+  const token=++jabzyMyProfileGridLoadToken,userId=me.id;
   box.innerHTML=Array.from({length:6},()=>'<i class="jabzy-profile-grid-skeleton-tile"></i>').join("");box.classList.add("jabzy-profile-skeleton-grid");box.setAttribute("aria-busy","true");
-  const {data:posts,error}=await db.from("posts").select("id,content,media_url,media_type,created_at").eq("user_id",me.id).order("created_at",{ascending:false});
+  const {data:posts,error}=await db.from("posts").select("id,content,media_url,media_type,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(100);
+  if(token!==jabzyMyProfileGridLoadToken||me?.id!==userId)return;
   if(error){console.warn("My profile posts:",error.message);box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye. Please try again.</div>';return;}
   await refreshMyPostCount();
+  if(token!==jabzyMyProfileGridLoadToken||me?.id!==userId)return;
+  const uniquePosts=[...new Map((posts||[]).filter(post=>post?.id).map(post=>[String(post.id),post])).values()];
   box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
-  if(!posts||!posts.length){box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No posts yet</strong><br>Your photos and videos will appear here.</div>';return;}
-  posts.forEach(async post=>{
-    const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";
-    if(post.media_url&&post.media_type==="image"){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const img=document.createElement("img");img.src=mediaUrl;img.alt="Your post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Your post");img.style.cursor="zoom-in";tile.appendChild(img);
-    }else if(post.media_url&&post.media_type==="video"){
-      const mediaUrl=await getJabzyPostMediaUrl(post.media_url);const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.appendChild(video);
+  if(!uniquePosts.length){box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No posts yet</strong><br>Your photos and videos will appear here.</div>';return;}
+  const prepared=await Promise.all(uniquePosts.map(async post=>{try{return {post,mediaUrl:post.media_url?await getJabzyPostMediaUrl(post.media_url):null};}catch(error){console.warn("Profile post media:",error.message);return {post,mediaUrl:null};}}));
+  if(token!==jabzyMyProfileGridLoadToken||me?.id!==userId)return;
+  prepared.forEach(({post,mediaUrl})=>{
+    const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";tile.dataset.postId=String(post.id);
+    if(mediaUrl&&post.media_type==="image"){
+      const img=document.createElement("img");img.src=mediaUrl;img.alt="Your post";img.loading="eager";img.decoding="async";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Your post");img.style.cursor="zoom-in";tile.appendChild(img);
+    }else if(mediaUrl&&post.media_type==="video"){
+      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";video.setAttribute("playsinline","");video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,username:me?.user_metadata?.username||"Your Profile",caption:post.content||"",kind:"post",id:post.id});tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
-    }else{
-      const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);
-    }
+    }else{const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=post.content||"JABZY";tile.appendChild(content);}
     box.appendChild(tile);
   });
 }
@@ -8479,13 +8506,14 @@ async function loadMyProfileReels(mode){
   }
   box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
   for(const {reel,mediaUrl,posterUrl} of resolvedMedia){
-    const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";tile.setAttribute("role","button");tile.tabIndex=0;
-    const video=document.createElement("video");video.src=mediaUrl;video.poster=posterUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",reel.caption||"JABZY Reel");
+    const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";tile.dataset.reelId=String(reel.id);tile.setAttribute("role","button");tile.tabIndex=0;
+    if(posterUrl){const img=document.createElement("img");img.src=posterUrl;img.alt=reel.caption||"JABZY Reel thumbnail";img.loading="eager";img.decoding="async";tile.appendChild(img);}
+    else{const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";tile.appendChild(video);}
     const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
     const views=document.createElement("span");views.className="jabzy-profile-view-count";views.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span></span>';views.querySelector("span").textContent=(counts[reel.id]||0).toLocaleString("en-IN");
     const open=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:posterUrl,username:me?.user_metadata?.username||"Your Profile",caption:reel.caption||"",kind:"reel",id:reel.id});
     tile.onclick=open;tile.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}};
-    tile.append(video,play,views);box.appendChild(tile);
+    tile.append(play,views);box.appendChild(tile);
   }
 }
 async function refreshPublicProfilePostCount(userId,friendView=false){
@@ -8504,14 +8532,14 @@ async function refreshPublicProfilePostCount(userId,friendView=false){
   }
   count.textContent=((postsResult.count||0)+(reelsResult.count||0)).toLocaleString("en-IN");
 }
+let jabzyPublicProfileGridLoadToken=0;
 async function loadPublicProfilePosts(userId){
   const box=document.getElementById("publicProfilePosts");if(!box||!userId)return;
+  const token=++jabzyPublicProfileGridLoadToken;
   box.innerHTML=Array.from({length:6},()=>'<i></i>').join("");box.classList.add("jabzy-profile-skeleton-grid");box.setAttribute("aria-busy","true");
   let friendView=false;
   if(me&&me.id!==userId){
-    const {data:friendRows,error:friendError}=await db.from("friend_requests")
-      .select("id").eq("status","accepted")
-      .or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`).limit(1);
+    const {data:friendRows,error:friendError}=await db.from("friend_requests").select("id").eq("status","accepted").or(`and(sender_id.eq.${me.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${me.id})`).limit(1);
     if(friendError)console.warn("Public profile friendship check:",friendError.message);
     friendView=!friendError&&!!friendRows?.length;
   }
@@ -8519,47 +8547,34 @@ async function loadPublicProfilePosts(userId){
   let reelsQuery=db.from("reels").select("id,user_id,caption,media_url,thumbnail_url,created_at,audience,status").eq("user_id",userId).eq("status","published");
   postsQuery=friendView?postsQuery.in("audience",["public","friends"]):postsQuery.eq("audience","public");
   reelsQuery=friendView?reelsQuery.in("audience",["everyone","followers"]):reelsQuery.eq("audience","everyone");
-  const [postsResult,reelsResult]=await Promise.all([
-    postsQuery.order("created_at",{ascending:false}).limit(100),
-    reelsQuery.order("created_at",{ascending:false}).limit(100)
-  ]);
+  const [postsResult,reelsResult]=await Promise.all([postsQuery.order("created_at",{ascending:false}).limit(100),reelsQuery.order("created_at",{ascending:false}).limit(100)]);
+  if(token!==jabzyPublicProfileGridLoadToken||window.jabzyCurrentPublicProfileId!==userId)return;
   if(postsResult.error||reelsResult.error){
     console.warn("Public profile content:",postsResult.error?.message||reelsResult.error?.message);
     box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.innerHTML='<div class="jabzy-profile-empty">Posts load nahi ho paaye.</div>';return;
   }
-  const items=[
-    ...(postsResult.data||[]).map(item=>({...item,_kind:"post"})),
-    ...(reelsResult.data||[]).map(item=>({...item,_kind:"reel"}))
-  ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  const items=[...(postsResult.data||[]).map(item=>({...item,_kind:"post"})),...(reelsResult.data||[]).map(item=>({...item,_kind:"reel"}))];
+  const uniqueItems=[...new Map(items.filter(item=>item?.id).map(item=>[item._kind+":"+String(item.id),item])).values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  const prepared=await Promise.all(uniqueItems.map(async item=>{try{return {item,mediaUrl:item.media_url?(item._kind==="reel"?await getJabzyPrivateMediaUrl("reels",item.media_url):await getJabzyPostMediaUrl(item.media_url)):null,posterUrl:item._kind==="reel"&&item.thumbnail_url?await getJabzyPrivateMediaUrl("reels",item.thumbnail_url):null};}catch(error){console.warn("Public profile media:",error.message);return {item,mediaUrl:null,posterUrl:null};}}));
+  if(token!==jabzyPublicProfileGridLoadToken||window.jabzyCurrentPublicProfileId!==userId)return;
   box.classList.remove("jabzy-profile-skeleton-grid");box.removeAttribute("aria-busy");box.replaceChildren();
-  if(!items.length){
-    box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No public posts yet</strong></div>';
-    await refreshPublicProfilePostCount(userId,friendView);return;
-  }
-  for(const item of items){
-    const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";
-    if(item._kind==="reel"){
-      const video=document.createElement("video");
-      video.src=await getJabzyPrivateMediaUrl("reels",item.media_url);
-      video.poster=item.thumbnail_url?await getJabzyPrivateMediaUrl("reels",item.thumbnail_url):"";
-      video.muted=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",item.caption||"JABZY Reel");
-      const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";
-      const open=()=>openJabzyProfileVideoViewer({src:video.src,poster:video.poster,username:"JABZY Creator",caption:item.caption||"",kind:"reel",id:item.id});
-      tile.setAttribute("role","button");tile.tabIndex=0;tile.onclick=open;
-      tile.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}};
-      tile.append(video,play);
-    }else if(item.media_url&&item.media_type==="image"){
-      const mediaUrl=await getJabzyPostMediaUrl(item.media_url);
-      const img=document.createElement("img");img.src=mediaUrl;img.alt="Profile post";img.loading="lazy";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Profile post");img.style.cursor="zoom-in";tile.appendChild(img);
-    }else if(item.media_url&&item.media_type==="video"){
-      const mediaUrl=await getJabzyPostMediaUrl(item.media_url);
-      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.playsInline=true;video.preload="metadata";video.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,username:"JABZY Creator",caption:item.content||"",kind:"post",id:item.id});tile.appendChild(video);
+  if(!prepared.length){box.innerHTML='<div class="jabzy-profile-empty">📸<br><strong>No public posts yet</strong></div>';await refreshPublicProfilePostCount(userId,friendView);return;}
+  prepared.forEach(({item,mediaUrl,posterUrl})=>{
+    const tile=document.createElement("div");tile.className="jabzy-profile-grid-item";tile.dataset.contentId=String(item.id);
+    if(item._kind==="reel"&&mediaUrl){
+      if(posterUrl){const img=document.createElement("img");img.src=posterUrl;img.alt=item.caption||"JABZY Reel thumbnail";img.loading="eager";img.decoding="async";tile.appendChild(img);}
+      else{const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";tile.appendChild(video);}
+      const play=document.createElement("span");play.className="jabzy-grid-video";play.textContent="▶";tile.appendChild(play);
+      tile.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,poster:posterUrl||"",username:"JABZY Creator",caption:item.caption||"",kind:"reel",id:item.id});
+    }else if(mediaUrl&&item.media_type==="image"){
+      const img=document.createElement("img");img.src=mediaUrl;img.alt="Profile post";img.loading="eager";img.decoding="async";img.onclick=()=>openJabzyPhotoViewer(mediaUrl,"Profile post");tile.appendChild(img);
+    }else if(mediaUrl&&item.media_type==="video"){
+      const video=document.createElement("video");video.src=mediaUrl;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=true;video.preload="auto";tile.appendChild(video);
       const mark=document.createElement("span");mark.className="jabzy-grid-video";mark.textContent="▶";tile.appendChild(mark);
-    }else{
-      const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=item.content||"JABZY";tile.appendChild(content);
-    }
-    box.appendChild(tile);
-  }
+      tile.onclick=()=>openJabzyProfileVideoViewer({src:mediaUrl,username:"JABZY Creator",caption:item.content||"",kind:"post",id:item.id});
+    }else{const content=document.createElement("div");content.className="jabzy-grid-text";content.textContent=item.content||"JABZY";tile.appendChild(content);}
+  });
+  prepared.forEach(({item})=>{const tile=box.querySelector('[data-content-id="'+String(item.id).replace(/"/g,"")+'"]');if(tile)box.appendChild(tile);});
   await refreshPublicProfilePostCount(userId,friendView);
 }
 async function shareMyProfile(){
